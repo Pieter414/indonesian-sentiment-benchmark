@@ -4,7 +4,7 @@ Use this directory for thin entry points that reproduce audits, experiment grids
 
 ## Remote handoff
 
-Before the first run, record the remote host, repository path, run prefix, and approved result-return method in the [project instructions](../CLAUDE.md).
+The researcher runs commands from `~/nlp/` on the GPU server and pastes aggregate output in chat. See the [project instructions](../CLAUDE.md#remote).
 
 1. Record the protocol and code revision. Sync that revision on the server and run `uv sync --locked --extra hf` for Hugging Face inference.
 2. Check GPU availability with `nvidia-smi`. Record hardware and software versions.
@@ -16,6 +16,7 @@ Before the first run, record the remote host, repository path, run prefix, and a
 First [review the fixture](../docs/stages/03-correctness.md#review-the-smoke-suite) and record the review and run budget in the [experiment log](../research/experiment_log.md). Commit and push the approved configuration before collecting results. On the confirmed server, from the project checkout:
 
 ```bash
+cd ~/nlp/
 git pull --ff-only
 git status --short --branch
 git rev-parse HEAD
@@ -24,7 +25,7 @@ free -h
 df -h .
 ```
 
-Check that the working tree is clean, the commit matches the approved revision, and the selected GPU is free. Confirm available RAM, storage and the [compute allowance](../docs/research/feasibility.md#compute). The example below assumes direct shell access and device 0. Use the approved execution prefix and device. The three models run sequentially. Runtime has not been measured; allow for first-time checkpoint downloads.
+Check that the working tree is clean, the commit matches the approved revision, and the selected GPU is free. Confirm available RAM and storage. The examples use GPU 0. If you choose GPU 1, change both `CUDA_VISIBLE_DEVICES` assignments. The three models run sequentially. Runtime has not been measured; allow for first-time checkpoint downloads.
 
 ```bash
 uv sync --locked --extra hf
@@ -36,7 +37,7 @@ uv run --no-sync --offline python -m sentbench.release0
 
 Stop on any error. Keep `results/release0/` and `results/.cache/` private. The last command checks the baseline and prints aggregate JSON. `shuffled: not checked` means the second GPU pass is outstanding. Do not overwrite the baseline or change revisions between passes.
 
-**With approval for a second pass per model**, vary order and batch size on the same device:
+After the baseline verifier passes, run the approved second pass on the same GPU to vary order and batch size:
 
 ```bash
 uv run --no-sync sentbench validate --experiment release0_shuffled
@@ -44,7 +45,7 @@ CUDA_VISIBLE_DEVICES=0 uv run --no-sync sentbench predict --experiment release0_
 uv run --no-sync --offline python -m sentbench.release0 --shuffled
 ```
 
-The second run writes `results/release0_shuffled/`. Return only the verifier's aggregate JSON and approved runtime notes via the agreed channel. On failure, include the failing command and sanitized traceback without texts, row-level predictions, credentials or host identifiers. Record results in a separate revision of the experiment log.
+The second run writes `results/release0_shuffled/`. Paste the final verifier's aggregate JSON and any runtime notes in chat. On failure, include the failing command and sanitized traceback without texts, row-level predictions, credentials or host identifiers. Record results in a separate revision of the experiment log.
 
 ## Optional single-checkpoint preflight
 

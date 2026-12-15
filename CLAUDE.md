@@ -10,4 +10,6 @@ Start with [docs/README.md](docs/README.md) and the [roadmap](docs/roadmap.md). 
 
 ## Remote
 
-The planned server has two NVIDIA RTX 3060 GPUs with 12 GB of VRAM each. Budget each job for one device. Verify availability, the host, repository path, execution prefix, GPU allowance, and aggregate-result return method before Stage 3. Record run summaries in [research/experiment_log.md](research/experiment_log.md). See [scripts/README.md](scripts/README.md) for the handoff procedure.
+The researcher runs commands directly on the GPU server from `~/nlp/` and pastes aggregate terminal output in chat. Provide copyable commands; no SSH handoff is needed. The server has two NVIDIA RTX 3060 GPUs with 12 GB of VRAM each. Verify free resources on the server before running.
+
+Stage 3 allows a baseline and a shuffled pass per classifier. Run both sequentially on the same free GPU with `CUDA_VISIBLE_DEVICES=0 uv run --no-sync` (substitute `1` for both passes if needed). Record run summaries in [research/experiment_log.md](research/experiment_log.md). See [scripts/README.md](scripts/README.md) for the handoff procedure.
