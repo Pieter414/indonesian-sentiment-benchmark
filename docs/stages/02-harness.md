@@ -2,19 +2,50 @@
 
 [Previous: protocol](01-protocol.md) · [Roadmap](../roadmap.md) · [Next: correctness](03-correctness.md)
 
-The core requirement is offline scoring. A researcher must be able to change a slice definition or recompute confidence intervals without loading a model.
+**Complete for synthetic fixtures.** The harness saves predictions independently of gold annotations. You can change the reporting slices or bootstrap draw count without weights, configuration files, or a GPU. Real classifier checks belong to Stage 3.
 
-## Proposed command interface
+## Run the synthetic experiment
 
-These commands describe the target interface. The package structure exists; the commands have not been implemented.
+Run these commands from the project root. The [smoke experiment](../../configs/experiments/smoke.yaml) uses two deterministic word-voting fixtures with opposite native label orders and an equal-weight probability ensemble.
 
 ```bash
-uv run sentbench validate --dataset smsa
+uv sync --locked
+uv run sentbench validate --dataset smoke
+uv run sentbench validate --experiment smoke
 uv run sentbench predict --experiment smoke
 uv run sentbench score --run smoke
-uv run sentbench compare --experiment smoke
-uv run sentbench report --experiment smoke
+uv run sentbench compare --run smoke
+uv run sentbench report --run smoke
 ```
+
+Open `results/smoke/report.md`. Expect nine requested IDs per system. One item needs missing context, so it receives a prediction but stays out of the eight eligible examples. A deliberately short length limit exercises truncation. These fixtures are for correctness only.
+
+```mermaid
+flowchart LR
+    A[Validate YAML and split groups] --> B[Predict text only]
+    B --> C[Save aligned probabilities]
+    A --> D[Save private gold metadata]
+    C --> E[Join by ID and score]
+    D --> E
+    E --> F[Compare groups]
+    F --> G[Markdown report]
+```
+
+## Replay an existing run
+
+`predict` defaults to the experiment name as the output directory. Supply `--run another_name` to keep a second run. Reusing a name replaces that run and clears its derived reports. Only successful batches enter `results/.cache/`. Rerunning resumes matching batches and recomputes the ensemble.
+
+`score`, `compare`, and `report` each start from [saved artifacts](../../results/README.md). For these commands `--experiment` is an alias for `--run`. Overrides apply to one invocation. `report` also rebuilds scores and comparisons, so you can skip the two intermediate commands.
+
+```bash
+uv run --offline sentbench report --run smoke --slice domain --slice phenomena --draws 100
+```
+
+Choose `domain`, `platform`, `language`, or `phenomena`. The shared untruncated subset includes only IDs that fit every participating system. To compare two binary protocols on three-class scores, pass `--binary-rule unrestricted` or `--binary-rule polarity_only` on a compatible saved run.
+
+The report uses an unweighted descriptive macro-F1 and a paired 95% percentile interval. The bootstrap samples entire connected source and thread groups with a fixed seed. It skips draws missing a gold class and reports the valid count. These intervals do not implement the later domain-weighted C1 or register-interaction C2–C3 studies.
+
+Missing or duplicated IDs, changed gold, and modified predictions block scoring. Explicit prediction failures remain in coverage. Accuracy uses successful eligible rows. Incomplete systems are withheld from pairwise comparison. Both-correct pair accuracy counts a failed member as a failed pair.
 
 ## Processing boundaries
 
@@ -35,37 +66,23 @@ Keep all model-specific logic inside adapters and preprocessing profiles. The sc
 
 | Contract | Required information |
 | --- | --- |
-| `Example` | Stable ID, text, task, split, provenance, domain, platform, language, phenomena, annotation status, gold label where eligible, source group, thread, pair, optional target and context |
-| `ModelInput` | Opaque ID, text, and only the context or target permitted by the task |
-| `Prediction` | Example ID, run and model identifiers, decision, full aligned scores when available, score type, token counts, truncation, execution status, and error category |
+| `Example` | Stable ID, text, split, domain, platform, language, phenomena, annotation status, gold label where eligible, source group, thread, pair, optional target and context |
+| `ModelInput` | Opaque ID and text only. The sentence task excludes context and target fields. |
+| `Prediction` | Example and model IDs, status, decision, canonical probabilities, token count before truncation, truncation flag, and error category. Parquet also stores the run ID. |
 | `ModelManifest` | Checkpoint, tokenizer, immutable revisions, adapter, task, label mapping evidence, head status, preprocessing version, and decision rule |
-| `DatasetManifest` | Source, license, version, fingerprint, task, split definitions, grouping policy, and audit version |
-| `ExperimentConfig` | Selected systems, datasets, tracks, preprocessing conditions, budgets, seeds, and compatible evaluation protocols |
+| `DatasetManifest` | Population, source, license, version, task, selected split, and audit version |
+| `ExperimentConfig` | One dataset, model names, optional ensemble name, inference and scoring settings |
 | `RunManifest` | Resolved inputs, configuration, software, hardware, code revision, output fingerprints, seed, and completion counts |
 
-### Illustrative manifest
+## Check a real model configuration
 
-This example requires resolved revisions and a verified processor version before use.
+The [CardiffNLP manifest](../../configs/models/cardiff.yaml) pins both revisions and cites evidence for its trained classification head and output order. Validate the declaration locally:
 
-```yaml
-name: nuansa_base
-track: released_classifier
-model_id: 0xrsydn/nuansa-base
-revision: "<model-commit>"
-tokenizer_revision: "<tokenizer-commit>"
-adapter: hf_sequence_classifier
-task: sentiment_3class
-canonical_labels: [negative, neutral, positive]
-output_index_to_label:
-  0: negative
-  1: neutral
-  2: positive
-preprocessing:
-  profile: nuansa_documented
-  version: "<processor-version>"
-decision_rule: argmax
-save_full_scores: true
+```bash
+uv run sentbench validate --experiment cardiff_preflight
 ```
+
+This reads YAML only. The [remote preflight](../../scripts/README.md) separately checks the loaded architecture, weights, head width, and label mapping. See [configuration rules](../../configs/README.md) to register another model.
 
 ## Module responsibilities
 
@@ -74,20 +91,20 @@ save_full_scores: true
 | `cli.py`, `schemas.py`, `registry.py` | Parse commands, validate contracts, and resolve model and dataset entries |
 | `datasets/` | Load sources, validate splits, and link related examples |
 | `adapters/`, `preprocessing/` | Apply model-specific input rules and return aligned outputs |
-| `training/` | Fit classical baselines, encoders, and later frozen probes on authorized splits |
+| `training/` | Reserved for Stage 7 adaptation and later frozen probes |
 | `inference/` | Batch, save, resume, and account for predictions |
 | `evaluation/` | Join IDs, score examples and pairs, compare systems, and estimate uncertainty |
-| `reporting/` | Render tables and figures from saved scores and run metadata |
+| `reporting/` | Render Markdown tables from saved scores and run metadata |
 
-Use `uv` for dependencies. Proposed libraries are PyTorch and Transformers for encoders, scikit-learn for classical baselines, YAML and Pydantic for configuration, and Typer for commands. Use Polars with Parquet for predictions, NumPy and SciPy for statistics, and Matplotlib and Seaborn for figures. Use pytest and Ruff for development.
-
-Keep optional GPU dependencies out of the scoring path. Start with file-based run records. Add libraries when their modules need them.
+The default environment includes Typer, Pydantic, PyYAML, Polars, and NumPy. Only the optional `hf` extra installs PyTorch and Transformers.
 
 ## Completion checklist
 
-- [ ] A new checkpoint using an existing adapter only needs configuration.
-- [ ] Reject incompatible tasks, unknown mappings, and unverified released heads.
-- [ ] Predict without gold labels. Save one status per requested ID.
-- [ ] Key the cache by input fingerprint, model and tokenizer revisions, preprocessing, adapter version, precision, context policy, and inference settings.
-- [ ] Invalidate caches for changed inputs or inference settings. Reuse predictions for scoring-only changes.
-- [ ] Reproduce scores from saved predictions and the matching gold manifest with no GPU or model access.
+- [x] A new checkpoint using an existing adapter only needs configuration.
+- [x] Reject incompatible tasks, unknown mappings, and unverified released heads.
+- [x] Predict without gold labels. Save one status per requested ID.
+- [x] Key the cache by input fingerprint, model and tokenizer revisions, preprocessing, adapter version, precision, context policy, and inference settings.
+- [x] Invalidate caches for changed inputs or inference settings. Reuse predictions for scoring-only changes.
+- [x] Reproduce scores from saved predictions and matching gold with no GPU or model access.
+
+The [local tests](../../tests/test_harness.py) cover these checks with synthetic examples and simulated checkpoint metadata. Stage 3 still requires independent review of the larger smoke suite and real remote runs.

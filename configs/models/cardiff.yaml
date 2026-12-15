@@ -1,0 +1,13 @@
+name: cardiff
+track: released_classifier
+adapter: hf_sequence_classifier
+model_id: cardiffnlp/twitter-xlm-roberta-base-sentiment
+revision: f2f1202b1bdeb07342385c3f807f9c07cd8f5cf8
+tokenizer_id: cardiffnlp/twitter-xlm-roberta-base-sentiment
+tokenizer_revision: f2f1202b1bdeb07342385c3f807f9c07cd8f5cf8
+task: sentiment_3class
+head_status: verified
+head_evidence: https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment/blob/f2f1202b1bdeb07342385c3f807f9c07cd8f5cf8/README.md
+mapping_evidence: https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment/blob/f2f1202b1bdeb07342385c3f807f9c07cd8f5cf8/config.json
+output_index_to_label: {0: negative, 1: neutral, 2: positive}
+preprocessing: {profile: twitter, version: "1"}

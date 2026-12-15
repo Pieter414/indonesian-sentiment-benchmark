@@ -1,0 +1,12 @@
+name: smoke
+dataset: smoke
+models: [lexical, informal]
+ensemble_name: mean
+inference:
+  batch_size: 4
+  max_length: 8
+  seed: 42
+scoring:
+  slices: [domain, language, phenomena]
+  bootstrap_draws: 500
+  bootstrap_seed: 20261215

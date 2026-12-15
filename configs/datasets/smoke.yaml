@@ -1,0 +1,91 @@
+manifest:
+  name: smoke
+  population: synthetic
+  task: sentiment_3class
+  version: "1"
+  source: Synthetic Indonesian examples for local harness checks only
+  license: Project test fixture
+  split: test
+examples:
+  - example_id: s01
+    source_group: g01
+    split: test
+    domain: product
+    platform: synthetic
+    language: id
+    text: Produknya bagus
+    label: positive
+    pair_id: spelling
+  - example_id: s02
+    source_group: g01
+    split: test
+    domain: product
+    platform: synthetic
+    language: id
+    text: Produknya bgs
+    label: positive
+    phenomena: [slang]
+    pair_id: spelling
+  - example_id: s03
+    source_group: g02
+    split: test
+    domain: delivery
+    platform: synthetic
+    language: id
+    text: Paketnya cepat
+    label: positive
+    pair_id: outcome
+  - example_id: s04
+    source_group: g02
+    split: test
+    domain: delivery
+    platform: synthetic
+    language: id
+    text: Paketnya lambat
+    label: negative
+    pair_id: outcome
+  - example_id: s05
+    source_group: g03
+    split: test
+    domain: product
+    platform: synthetic
+    language: id
+    text: Kak, ukuran 42 masih tersedia?
+    label: neutral
+    phenomena: [buyer_question]
+  - example_id: s06
+    source_group: g04
+    split: test
+    domain: product
+    platform: synthetic
+    language: id
+    text: Hebat banget baru sehari sudah rusak
+    label: negative
+    phenomena: [sarcasm]
+  - example_id: s07
+    source_group: g05
+    split: test
+    domain: delivery
+    platform: synthetic
+    language: id
+    text: Pesanan yang kemarin itu akhirnya setelah dua minggu belum juga sampai
+    label: negative
+    phenomena: [implicit, long]
+  - example_id: s08
+    source_group: g06
+    split: test
+    domain: service
+    platform: synthetic
+    language: id
+    text: Jam berapa buka?
+    label: neutral
+  - example_id: s09
+    source_group: g07
+    split: test
+    domain: delivery
+    platform: synthetic
+    language: id
+    text: Cepat banget
+    context: Paketnya belum dikirim
+    annotation_status: excluded
+    phenomena: [context_required]

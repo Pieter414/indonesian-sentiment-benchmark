@@ -1,0 +1,12 @@
+name: lexical
+track: synthetic
+adapter: synthetic_lexicon
+task: sentiment_3class
+preprocessing: {profile: casefold, version: "1"}
+output_index_to_label: {0: negative, 1: neutral, 2: positive}
+mapping_evidence: Fixture with canonical output indices
+lexicon:
+  bagus: positive
+  cepat: positive
+  lambat: negative
+  rusak: negative

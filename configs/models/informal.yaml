@@ -1,0 +1,14 @@
+name: informal
+track: synthetic
+adapter: synthetic_lexicon
+task: sentiment_3class
+preprocessing: {profile: casefold, version: "1"}
+output_index_to_label: {0: positive, 1: neutral, 2: negative}
+mapping_evidence: Fixture with reversed polarity indices
+lexicon:
+  bagus: positive
+  bgs: positive
+  cepat: positive
+  lambat: negative
+  rusak: negative
+  belum: negative
