@@ -1,0 +1,14 @@
+name: release0
+dataset: release0
+models: [nuansa_base, mdhugol, cardiff]
+inference:
+  device: cuda
+  precision: float32
+  batch_size: 8
+  retry_individually: false
+  max_length: 128
+  seed: 42
+scoring:
+  slices: [domain, language, phenomena]
+  bootstrap_seed: 20261215
+  bootstrap_draws: 500

@@ -1,0 +1,121 @@
+manifest:
+  name: release0
+  population: synthetic
+  task: sentiment_3class
+  version: "1"
+  source: Authored Indonesian pipeline checks, pending human review
+  license: Project test fixture
+  split: smoke
+  expected_errors: {r099: empty_input, r100: invalid_input}
+examples:
+  # Each anchor supplies only the shared metadata, never the label or ID.
+  - {<<: &product {split: smoke, platform: synthetic, language: id, domain: product}, example_id: r001, source_group: g01, text: "Jahitannya rapi dan kuat.", label: positive}
+  - {<<: *product, example_id: r002, source_group: g02, text: "Resletingnya macet sejak pertama dipakai.", label: negative}
+  - {<<: *product, example_id: r003, source_group: g03, text: "Bahan utamanya katun.", label: neutral}
+  - {<<: *product, example_id: r004, source_group: g04, text: "Sepatunya nyaman dipakai seharian.", label: positive}
+  - {<<: *product, example_id: r005, source_group: g05, text: "Warna bajunya luntur saat dicuci.", label: negative}
+  - {<<: *product, example_id: r006, source_group: g06, text: "Saya membeli dua botol ukuran sedang.", label: neutral}
+  - {<<: &delivery {split: smoke, platform: synthetic, language: id, domain: delivery}, example_id: r007, source_group: g07, text: "Terima kasih, paket tiba lebih cepat dari perkiraan.", label: positive}
+  - {<<: *delivery, example_id: r008, source_group: g08, text: "Barang pecah karena pengemasan asal-asalan.", label: negative}
+  - {<<: *delivery, example_id: r009, source_group: g09, text: "Paket diambil di loket sebelah kiri.", label: neutral}
+  - {<<: &service {split: smoke, platform: synthetic, language: id, domain: service}, example_id: r010, source_group: g10, text: "Petugasnya sabar sekali menjelaskan prosedurnya.", label: positive}
+  - {<<: *service, example_id: r011, source_group: g11, text: "Saya kecewa dengan cara petugas menangani keluhan.", label: negative}
+  - {<<: *service, example_id: r012, source_group: g12, text: "Loket dibuka pukul delapan.", label: neutral}
+  - {<<: &food {split: smoke, platform: synthetic, language: id, domain: food}, example_id: r013, source_group: g13, text: "Sambalnya enak sekali.", label: positive}
+  - {<<: *food, example_id: r014, source_group: g14, text: "Nasinya sudah basi.", label: negative}
+  - {<<: *food, example_id: r015, source_group: g15, text: "Isi satu kotak ada enam potong.", label: neutral}
+  - {<<: *service, example_id: r016, source_group: g16, text: "Aplikasi ini sangat membantu pekerjaan saya.", label: positive}
+  - {<<: *service, example_id: r017, source_group: g17, text: "Aplikasinya sering menutup sendiri ketika dibuka.", label: negative}
+  - {<<: *service, example_id: r018, source_group: g18, text: "Menu pengaturan ada di bagian bawah.", label: neutral}
+
+  # Informal writing and requests
+  - {<<: *product, example_id: r019, source_group: g19, text: "Gokil sih, sebagus ini!", label: positive, phenomena: [slang]}
+  - {<<: *delivery, example_id: r020, source_group: g20, text: "Lemot bgt ngirimnya.", label: negative, phenomena: [slang]}
+  - {<<: *food, example_id: r021, source_group: g21, text: "Enak pol, pengen nambah.", label: positive, phenomena: [slang]}
+  - {<<: *service, example_id: r022, source_group: g22, text: "Ribet bgt, kapok deh.", label: negative, phenomena: [slang]}
+  - {<<: *product, example_id: r023, source_group: g23, text: "Gue ambil yg biru ya.", label: neutral, phenomena: [slang]}
+  - {<<: *delivery, example_id: r024, source_group: g24, text: "Udah nyampe nih, makasih banyak!", label: positive, phenomena: [slang]}
+  - {<<: *product, example_id: r025, source_group: g25, text: "Kak, masih ada ukuran 38?", label: neutral, phenomena: [question]}
+  - {<<: *food, example_id: r026, source_group: g26, text: "Bisa minta sambalnya dipisah?", label: neutral, phenomena: [question]}
+  - {<<: *delivery, example_id: r027, source_group: g27, text: "Ongkirnya berapa ya?", label: neutral, phenomena: [question]}
+  - {<<: *service, example_id: r028, source_group: g28, text: "Kenapa harus mengisi ulang formulir yang sama sampai lima kali?!", label: negative, phenomena: [question, punctuation]}
+  - {<<: *product, example_id: r029, source_group: g29, text: "Kok bisa sebagus ini sih?", label: positive, phenomena: [question]}
+  - {<<: *delivery, example_id: r030, source_group: g30, text: "Sudah dua minggu, kok belum dikirim juga?", label: negative, phenomena: [question, implicit]}
+  - {<<: *food, example_id: r031, source_group: g31, text: "MANTAP!!!", label: positive, phenomena: [punctuation]}
+  - {<<: *service, example_id: r032, source_group: g32, text: "KECEWA BERAT!!!", label: negative, phenomena: [punctuation]}
+  - {<<: *product, example_id: r033, source_group: g33, text: "Warna: merah; jumlah: 3.", label: neutral, phenomena: [punctuation]}
+  - {<<: *food, example_id: r034, source_group: g34, text: "Enaaakkk... banget!!", label: positive, phenomena: [punctuation, slang]}
+  - {<<: *delivery, example_id: r035, source_group: g35, text: "Paket... hilang... lagi...", label: negative, phenomena: [punctuation]}
+  - {<<: *service, example_id: r036, source_group: g36, text: "Senin–Jumat (08.00–16.00).", label: neutral, phenomena: [punctuation]}
+
+  # Emoji, platform tags, mentions and links
+  - {<<: *product, example_id: r037, source_group: g37, text: "Suka warnanya😍🥰", label: positive, phenomena: [emoji]}
+  - {<<: *food, example_id: r038, source_group: g38, text: "Lezat 😋", label: positive, phenomena: [emoji]}
+  - {<<: *delivery, example_id: r039, source_group: g39, text: "Pecah semua 😡🤬", label: negative, phenomena: [emoji]}
+  - {<<: *service, example_id: r040, source_group: g40, text: "Dibatalkan sepihak 😭", label: negative, phenomena: [emoji]}
+  - {<<: *product, example_id: r041, source_group: g41, text: "❤️ ❤️", label: positive, phenomena: [emoji]}
+  - {<<: *service, example_id: r042, source_group: g42, text: "👎", label: negative, phenomena: [emoji]}
+  - {<<: *delivery, example_id: r043, source_group: g43, text: "Keren, sebulan belum sampai 🙃", label: negative, phenomena: [emoji, sarcasm]}
+  - {<<: *service, example_id: r044, source_group: g44, text: "Jam berapa mulai ya 🙏", label: neutral, phenomena: [emoji, question]}
+  - {<<: *product, example_id: r045, source_group: g45, text: "Suka sekali[loveface]", label: positive, phenomena: [platform_tag]}
+  - {<<: *delivery, example_id: r046, source_group: g46, text: "Paketku hilang [Menangis]", label: negative, phenomena: [platform_tag]}
+  - {<<: *food, example_id: r047, source_group: g47, text: "Sedap [YUMMY]", label: positive, phenomena: [platform_tag]}
+  - {<<: *service, example_id: r048, source_group: g48, text: "Lagi-lagi gagal masuk[angry]", label: negative, phenomena: [platform_tag]}
+  - {<<: *product, example_id: r049, source_group: g49, text: "Lucu banget [laughwithtears]😂", label: positive, phenomena: [platform_tag, emoji]}
+  - {<<: *service, example_id: r050, source_group: g50, text: "Statusnya [pending] sejak tadi pagi.", label: neutral, phenomena: [platform_tag]}
+  - {<<: *product, example_id: r051, source_group: g51, text: "@toko_contoh bahannya bagus!", label: positive, phenomena: [mention]}
+  - {<<: *service, example_id: r052, source_group: g52, text: "@admin_contoh balasannya kasar sekali.", label: negative, phenomena: [mention]}
+  - {<<: *service, example_id: r053, source_group: g53, text: "Jadwal ada di https://example.org/jadwal", label: neutral, phenomena: [link]}
+  - {<<: *product, example_id: r054, source_group: g54, text: "@toko_contoh ini masih dijual? http://example.org/tas", label: neutral, phenomena: [mention, link, question]}
+  - {<<: *delivery, example_id: r055, source_group: g55, text: "Pelacakan di https://example.org/cek selalu gagal.", label: negative, phenomena: [link]}
+  - {<<: *service, example_id: r056, source_group: g56, text: "Terima kasih  @admin_contoh  solusinya berhasil!", label: positive, phenomena: [mention, whitespace]}
+
+  # Negation, mixed language, contrast
+  - {<<: *service, example_id: r057, source_group: g57, text: "Petugasnya tidak ramah.", label: negative, phenomena: [negation]}
+  - {<<: *product, example_id: r058, source_group: g58, text: "Tidak mengecewakan sama sekali.", label: positive, phenomena: [negation]}
+  - {<<: *food, example_id: r059, source_group: g59, text: "Aku nggak suka kuahnya.", label: negative, phenomena: [negation, slang]}
+  - {<<: *delivery, example_id: r060, source_group: g60, text: "Saya tidak memilih pengiriman instan.", label: neutral, phenomena: [negation]}
+  - {<<: *service, example_id: r061, source_group: g61, text: "Urusannya sama sekali nggak ribet.", label: positive, phenomena: [negation]}
+  - {<<: *product, example_id: r062, source_group: g62, text: "Ini bukan produk yang saya pesan!", label: negative, phenomena: [negation]}
+  - {<<: &mixed {split: smoke, platform: synthetic, language: id-en, domain: product}, example_id: r063, source_group: g63, text: "Finishing-nya smooth banget, suka!", label: positive, phenomena: [code_mixing]}
+  - {<<: *mixed, example_id: r064, source_group: g64, text: "Build quality jelek, baru dipakai sudah retak.", label: negative, phenomena: [code_mixing]}
+  - {<<: *mixed, example_id: r065, source_group: g65, text: "Ada size chart untuk model ini?", label: neutral, phenomena: [code_mixing, question]}
+  - {<<: *mixed, example_id: r066, source_group: g66, text: "Worth it banget buat harga segini.", label: positive, phenomena: [code_mixing]}
+  - {<<: *mixed, example_id: r067, source_group: g67, text: "Overpriced sih, bahannya tipis banget.", label: negative, phenomena: [code_mixing]}
+  - {<<: *mixed, example_id: r068, source_group: g68, text: "Saya pilih warna midnight blue.", label: neutral, phenomena: [code_mixing]}
+  - {<<: *food, example_id: r069, source_group: g69, text: "Tempatnya sederhana, tapi masakannya luar biasa enak.", label: positive, phenomena: [contrast]}
+  - {<<: *product, example_id: r070, source_group: g70, text: "Kelihatannya bagus, ternyata gampang rusak.", label: negative, phenomena: [contrast]}
+  - {<<: *service, example_id: r071, source_group: g71, text: "Hebat, untuk masuk saja harus coba dua puluh kali.", label: negative, phenomena: [sarcasm]}
+  - {<<: *product, example_id: r072, source_group: g72, text: "Baru dipakai sekali, besok sudah harus dibawa ke tukang jahit.", label: negative, phenomena: [implicit]}
+
+  # Preserving and changing pairs, grouped at source
+  - {<<: *product, example_id: r073, source_group: g73, pair_id: p1, text: "Barangnya bagus sekali.", label: positive}
+  - {<<: *product, example_id: r074, source_group: g73, pair_id: p1, text: "Brgnya bgs bgt.", label: positive, phenomena: [slang]}
+  - {<<: *service, example_id: r075, source_group: g75, pair_id: p2, text: "Layanannya buruk.", label: negative}
+  - {<<: *service, example_id: r076, source_group: g75, pair_id: p2, text: "LAYANANNYA BURUK!!!", label: negative, phenomena: [punctuation]}
+  - {<<: *delivery, example_id: r077, source_group: g77, pair_id: p3, text: "Bisa dikirim besok?", label: neutral, phenomena: [question]}
+  - {<<: *delivery, example_id: r078, source_group: g77, pair_id: p3, text: "Bisa dikirim besok? 🙏", label: neutral, phenomena: [question, emoji]}
+  - {<<: *food, example_id: r079, source_group: g79, pair_id: p4, text: "Rasanya enak.", label: positive}
+  - {<<: *food, example_id: r080, source_group: g79, pair_id: p4, text: "Rasanya tidak enak.", label: negative, phenomena: [negation]}
+  - {<<: *delivery, example_id: r081, source_group: g81, pair_id: p5, text: "Pengirimannya cepat.", label: positive}
+  - {<<: *delivery, example_id: r082, source_group: g81, pair_id: p5, text: "Pengirimannya lambat.", label: negative}
+  - {<<: *service, example_id: r083, source_group: g83, pair_id: p6, text: "Apakah petugasnya ramah?", label: neutral, phenomena: [question]}
+  - {<<: *service, example_id: r084, source_group: g83, pair_id: p6, text: "Petugasnya ramah!", label: positive}
+  - {<<: *product, example_id: r085, source_group: g85, pair_id: p7, text: "Luar biasa, baterainya tahan tiga hari.", label: positive}
+  - {<<: *product, example_id: r086, source_group: g85, pair_id: p7, text: "Luar biasa, baterainya tahan tiga menit.", label: negative, phenomena: [sarcasm]}
+  - {<<: *food, example_id: r087, source_group: g87, pair_id: p8, text: "Makanannya mengecewakan.", label: negative}
+  - {<<: *food, example_id: r088, source_group: g87, pair_id: p8, text: "Makanannya mengecewakan [cry]", label: negative, phenomena: [platform_tag]}
+
+  # Repeated text crosses a batch boundary. Preserve both IDs.
+  - {<<: *product, example_id: r089, source_group: g89, text: "Kualitasnya bagus.", label: positive, phenomena: [duplicate]}
+  - {<<: *service, example_id: r090, source_group: g90, text: "  Antreannya\tpanjang sekali!  ", label: negative, phenomena: [whitespace]}
+  - {<<: *service, example_id: r091, source_group: g91, text: "Jadwal baru:\nSenin dan Rabu.", label: neutral, phenomena: [whitespace]}
+  - {<<: *food, example_id: r092, source_group: g92, text: "👍👍👍", label: positive, phenomena: [emoji]}
+  - {<<: *delivery, example_id: r093, source_group: g93, thread_id: t1, text: "Bisa ambil sendiri di gudang?", label: neutral, phenomena: [question]}
+  - {<<: *delivery, example_id: r094, source_group: g94, thread_id: t1, text: "Senang sekali bisa langsung ambil di gudang.", label: positive}
+  - {<<: *product, example_id: r095, source_group: g95, label: negative, phenomena: [long], text: "Saya kecewa. Saat membuka kotak saya menemukan satu buku panduan, satu kabel pengisi daya, dua lembar kartu garansi, dan sebuah kantong kain. Saya sudah membaca petunjuk dari halaman pertama sampai terakhir, mencoba kabel bawaan serta kabel lain, memeriksa sambungan, lalu menunggu selama satu malam sesuai saran petugas. Setelah semua langkah itu saya ulangi pagi ini, alat ini tetap tidak bisa menyala sama sekali."}
+  - {<<: *service, example_id: r096, source_group: g96, label: positive, phenomena: [long], text: "Bagus! Saya datang ke loket pada hari Senin untuk mengurus perubahan jadwal perjalanan dari hari Rabu ke hari Kamis. Saya membawa surat yang saya terima dari kantor, salinan formulir yang saya isi di rumah, dan bukti pembayaran yang saya cetak kemarin. Petugas membaca surat itu dan memberi tahu saya bahwa saya bisa memilih jam yang sama pada hari yang baru atau pindah ke jam lain yang masih ada di daftar. Saya memilih jam yang sama dan duduk di kursi dekat pintu sambil menunggu giliran untuk mengambil surat yang baru. Ketika giliran saya tiba petugas memanggil saya dan memberi saya waktu untuk memeriksa nama, tanggal, jam, dan tempat yang ada di surat itu sebelum saya pulang. Semua selesai dalam satu kali kunjungan dan saya sangat puas dengan bantuan yang saya terima hari itu."}
+  - {<<: *product, example_id: r097, source_group: g89, text: "Kualitasnya bagus.", label: positive, phenomena: [duplicate]}
+  - {<<: *service, example_id: r098, source_group: g98, text: "Jam layanan hari ini sama dengan kemarin.", label: neutral}
+  - {<<: *service, example_id: r099, source_group: g99, text: "", annotation_status: excluded, phenomena: [empty]}
+  - {<<: *service, example_id: r100, source_group: g100, text: "uji\0teks", annotation_status: excluded, phenomena: [invalid]}

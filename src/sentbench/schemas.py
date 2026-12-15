@@ -61,6 +61,9 @@ class DatasetManifest(Contract):
     source: Text
     license: Text
     split: Name
+    expected_errors: dict[Text, Literal["empty_input", "invalid_input"]] = Field(
+        default_factory=dict
+    )
     audit_version: Literal["source-thread-pair-v1"] = "source-thread-pair-v1"
 
 
@@ -70,7 +73,7 @@ class Dataset(Contract):
 
 
 class Preprocessing(Contract):
-    profile: Literal["raw", "casefold", "twitter"]
+    profile: Literal["raw", "casefold", "twitter", "nuansa"]
     version: Literal["1"]
 
 
@@ -113,6 +116,8 @@ Model = Annotated[SyntheticModel | ReleasedModel, Field(discriminator="adapter")
 
 class InferenceSettings(Contract):
     batch_size: int = Field(default=8, gt=0)
+    retry_individually: bool = True
+    shuffle_seed: int | None = Field(default=None, ge=0)
     max_length: int = Field(default=128, gt=0)
     device: Literal["cpu", "cuda"] = "cpu"
     precision: Literal["float32", "float16", "bfloat16"] = "float32"

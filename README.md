@@ -2,7 +2,7 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**Stage 2 complete.** The [evaluation harness](docs/stages/02-harness.md) runs locally on synthetic fixtures. [Stage 3](docs/stages/03-correctness.md) verifies real checkpoints on the GPU server.
+**[Stage 3 in progress](docs/stages/03-correctness.md).** The 100-case synthetic suite and three pinned classifier configurations are ready for review. Release 0 still needs [remote verification](scripts/README.md#stage-3-release-0).
 
 ## Try the harness
 

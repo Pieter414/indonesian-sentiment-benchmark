@@ -21,7 +21,10 @@ def compare(
     names = [
         key
         for key in decisions
-        if scores[key]["macro_f1"] is not None and scores[key]["failed"] == 0
+        if scores[key]["macro_f1"] is not None
+        and scores[key]["failed"]
+        == scores[key]["matched_failures"]
+        == scores[key]["expected_failures"]
     ]
     result = {
         "groups": len(groups),

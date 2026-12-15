@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from shutil import copytree
 from types import SimpleNamespace
 
 import polars as pl
@@ -23,12 +22,6 @@ from sentbench.schemas import ReleasedModel
 RUN = Path("results/smoke")
 DATASET = Path("configs/datasets/smoke.yaml")
 EXPERIMENT = Path("configs/experiments/smoke.yaml")
-
-
-@pytest.fixture(autouse=True)
-def workspace(tmp_path, monkeypatch):
-    copytree(Path(__file__).resolve().parents[1] / "configs", tmp_path / "configs")
-    monkeypatch.chdir(tmp_path)
 
 
 def cli(*args):
@@ -130,7 +123,8 @@ def test_corruption_blocks_scoring(problem):
         path.write_text(path.read_text().replace("positive", "negative"))
     else:
         frame.with_columns(pl.lit([0.1, 0.2, 0.7]).alias("probabilities")).write_parquet(path)
-    with pytest.raises(ValueError):
+    message = {"missing": "missing predictions", "duplicate": "Duplicate prediction"}.get(problem)
+    with pytest.raises(ValueError, match=message):
         evaluate("smoke")
 
 
@@ -177,13 +171,17 @@ def test_ensemble_aligns_both_native_columns_and_example_ids():
         align(b, "x", Output([0.2, 0.2, 0.6], 1, False)),
     ]
     x, y = average("mean", dataset.manifest.task, [first, second])
+    assert [y, x] == average("mean", dataset.manifest.task, [second, first])
     assert x.probabilities == pytest.approx((0.75, 0.15, 0.1))
     assert x.label == "negative" and y.label == "neutral" and y.truncated
 
 
 def test_released_adapter_requires_pinned_revisions_and_matching_loaded_head():
     _, _, (model,) = resolve("cardiff_preflight")
-    assert preprocess("@toko cek https://example.org", model.preprocessing) == "@user cek http"
+    assert preprocess("@toko cek https://example.org", model.preprocessing) == (
+        "@user cek http",
+        False,
+    )
     spec = model.model_dump()
     del spec["head_status"]
     with pytest.raises(ValidationError):
@@ -199,6 +197,8 @@ def test_released_adapter_requires_pinned_revisions_and_matching_loaded_head():
     verify_head(model, config, {})
     with pytest.raises(ValueError, match="initialized"):
         verify_head(model, config, {"missing_keys": ["classifier.weight"]})
+    with pytest.raises(ValueError, match="mismatched"):
+        verify_head(model, config, {"mismatched_keys": ["classifier.bias"]})
     config.id2label[0] = "positive"
     with pytest.raises(ValueError, match="contradicts"):
         verify_head(model, config, {})

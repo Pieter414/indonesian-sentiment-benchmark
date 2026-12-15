@@ -17,6 +17,8 @@ sentbench = "sentbench.cli:main"
 
 [project.optional-dependencies]
 hf = [
+    "protobuf>=4.25,<7",
+    "sentencepiece>=0.2,<1",
     "torch>=2.6,<3",
     "transformers>=4.53,<5",
 ]

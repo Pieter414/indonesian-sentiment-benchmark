@@ -26,6 +26,11 @@ def evaluate(run: str, *, comparisons: bool = False, **overrides) -> dict:
     slice_rows = []
     for name, labels in decisions.items():
         scores[name] = metrics(gold, labels, task)
+        scores[name]["expected_failures"] = len(manifest.dataset.expected_errors)
+        scores[name]["matched_failures"] = sum(
+            systems[name][key].error == error
+            for key, error in manifest.dataset.expected_errors.items()
+        )
         scores[name]["pairs"] = pair_metrics(gold, labels)
         scores[name]["truncated"] = sum(p.truncated is True for p in systems[name].values())
         for (field, value), rows in sorted(slices.items()):
@@ -35,6 +40,7 @@ def evaluate(run: str, *, comparisons: bool = False, **overrides) -> dict:
                     "model": name,
                     "field": field,
                     "value": value,
+                    "truncated": sum(systems[name][r.example_id].truncated is True for r in rows),
                     **{k: v for k, v in summary.items() if not isinstance(v, dict)},
                     **{
                         f"gold_{label}": summary["gold_counts"].get(label, 0)

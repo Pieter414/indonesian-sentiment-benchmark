@@ -6,6 +6,16 @@ from ..schemas import Dataset, labels_for
 
 
 def validate(dataset: Dataset) -> None:
+    expected = dataset.manifest.expected_errors
+    if expected and dataset.manifest.population != "synthetic":
+        raise ValueError("Only synthetic fixtures may declare expected errors")
+    excluded = {
+        row.example_id
+        for row in dataset.examples
+        if row.split == dataset.manifest.split and row.annotation_status == "excluded"
+    }
+    if not expected.keys() <= excluded:
+        raise ValueError("Expected errors must reference excluded IDs in the selected split")
     ids = set()
     splits = {}
     pair_groups = {}

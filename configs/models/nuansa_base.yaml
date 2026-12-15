@@ -1,0 +1,13 @@
+name: nuansa_base
+track: released_classifier
+adapter: hf_sequence_classifier
+model_id: 0xrsydn/nuansa-base
+revision: 66f8673426f2d3375b5dd76eca32d95b8f59b7bd
+tokenizer_id: 0xrsydn/nuansa-base
+tokenizer_revision: 66f8673426f2d3375b5dd76eca32d95b8f59b7bd
+task: sentiment_3class
+head_status: verified
+head_evidence: https://huggingface.co/0xrsydn/nuansa-base/blob/66f8673426f2d3375b5dd76eca32d95b8f59b7bd/README.md
+mapping_evidence: https://huggingface.co/0xrsydn/nuansa-base/blob/66f8673426f2d3375b5dd76eca32d95b8f59b7bd/config.json
+output_index_to_label: {0: negative, 1: neutral, 2: positive}
+preprocessing: {profile: nuansa, version: "1"}

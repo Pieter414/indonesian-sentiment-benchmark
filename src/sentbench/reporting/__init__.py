@@ -29,13 +29,14 @@ def report(result: dict) -> str:
                 "A dash indicates an undefined or withheld metric."
             ),
             "",
-            "| System | Requested | Failed | Excluded | Scored | Truncated | Macro-F1 | Accuracy | Negative recall | Negative FPR |",
-            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            "| System | Requested | Failed | Matched / expected errors | Excluded | Scored | Truncated | Macro-F1 | Accuracy | Negative recall | Negative FPR |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for name, row in result["models"].items():
         lines.append(
-            f"| {name} | {row['requested']} | {row['failed']} | {row['excluded']} | "
+            f"| {name} | {row['requested']} | {row['failed']} | "
+            f"{row['matched_failures']} / {row['expected_failures']} | {row['excluded']} | "
             f"{row['scored']} | {row['truncated']} | {number(row['macro_f1'])} | "
             f"{number(row['accuracy'])} | {number(row['negative_recall'])} | {number(row['negative_fpr'])} |"
         )
@@ -85,15 +86,15 @@ def report(result: dict) -> str:
             "",
             "## Slices",
             "",
-            "| System | Field | Value | Eligible | Failed | Scored | Accuracy | Macro-F1 |",
-            "|---|---|---|---:|---:|---:|---:|---:|",
+            "| System | Field | Value | Requested | Eligible | Failed | Scored | Truncated | Accuracy | Macro-F1 |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for row in pl.read_parquet(folder / "slices.parquet").iter_rows(named=True):
         value = row["value"].replace("|", r"\|").replace("\n", " ")
         lines.append(
-            f"| {row['model']} | {row['field']} | {value} | {row['eligible']} | "
-            f"{row['failed']} | {row['scored']} | {number(row['accuracy'])} | {number(row['macro_f1'])} |"
+            f"| {row['model']} | {row['field']} | {value} | {row['requested']} | {row['eligible']} | "
+            f"{row['failed']} | {row['scored']} | {row['truncated']} | {number(row['accuracy'])} | {number(row['macro_f1'])} |"
         )
     text = "\n".join(lines) + "\n"
     (folder / "report.md").write_text(text, encoding="utf-8")

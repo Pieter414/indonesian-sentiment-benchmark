@@ -3,8 +3,10 @@
 import json
 import platform
 import subprocess
+from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
+from random import Random
 
 from ..adapters.base import Adapter, align, load_adapter
 from ..adapters.ensemble import average
@@ -36,7 +38,7 @@ def environment(model: Model, settings: InferenceSettings) -> dict[str, str]:
         "platform": platform.platform(),
         "device": platform.machine(),
         "sentbench": version("sentbench"),
-        "adapter_version": "1",
+        "adapter_version": "2",
         "polars": version("polars"),
         "numpy": version("numpy"),
     }
@@ -44,7 +46,12 @@ def environment(model: Model, settings: InferenceSettings) -> dict[str, str]:
         try:
             import torch
 
-            env.update({pkg: version(pkg) for pkg in ("torch", "transformers", "tokenizers")})
+            env.update(
+                {
+                    pkg: version(pkg)
+                    for pkg in ("torch", "transformers", "tokenizers", "sentencepiece", "protobuf")
+                }
+            )
         except ImportError as exc:
             raise RuntimeError("Run uv sync --extra hf on the inference server") from exc
         if settings.device == "cuda":
@@ -54,28 +61,48 @@ def environment(model: Model, settings: InferenceSettings) -> dict[str, str]:
     return env
 
 
-def predict_batch(adapter: Adapter, model: Model, batch: list[ModelInput]) -> list[Prediction]:
-    usable = [x for x in batch if x.text.strip()]
+def predict_batch(
+    adapter: Adapter, model: Model, batch: list[ModelInput], *, retry_individually: bool = True
+) -> list[Prediction]:
+    usable = []
+    clipped = set()
+    errors = {}
+    for item in batch:
+        text, shortened = preprocess(item.text, model.preprocessing)
+        if "\x00" in item.text:
+            errors[item.example_id] = "invalid_input"
+        elif not text.strip():
+            errors[item.example_id] = "empty_input"
+        else:
+            usable.append(ModelInput(example_id=item.example_id, text=text))
+            if shortened:
+                clipped.add(item.example_id)
     try:
         outputs = adapter.predict(usable) if usable else {}
     except (RuntimeError, ValueError, OverflowError) as exc:
-        if len(batch) > 1:
+        if retry_individually and len(usable) > 1:
             return [predict_batch(adapter, model, [x])[0] for x in batch]
         return [
             Prediction(
-                example_id=batch[0].example_id,
+                example_id=item.example_id,
                 model=model.name,
                 status="failed",
-                error=type(exc).__name__,
+                error=errors.get(item.example_id, type(exc).__name__),
             )
+            for item in batch
         ]
     if outputs.keys() != {x.example_id for x in usable}:
         raise ValueError("Adapter returned mismatched example IDs")
+    for key in clipped:
+        outputs[key] = replace(outputs[key], truncated=True)
     return [
         align(model, item.example_id, outputs[item.example_id])
-        if item.text.strip()
+        if item.example_id not in errors
         else Prediction(
-            example_id=item.example_id, model=model.name, status="failed", error="empty_input"
+            example_id=item.example_id,
+            model=model.name,
+            status="failed",
+            error=errors[item.example_id],
         )
         for item in batch
     ]
@@ -105,11 +132,9 @@ def predict_system(
         else:
             if adapter is None:
                 adapter = load_adapter(model, settings)
-            prepared = [
-                ModelInput(example_id=x.example_id, text=preprocess(x.text, model.preprocessing))
-                for x in batch
-            ]
-            batch_rows = predict_batch(adapter, model, prepared)
+            batch_rows = predict_batch(
+                adapter, model, batch, retry_individually=settings.retry_individually
+            )
             if all(p.status == "ok" for p in batch_rows):
                 records = [p.model_dump(mode="json") for p in batch_rows]
                 write_json(path, {"records": records, "fingerprint": digest(records)})
@@ -122,6 +147,8 @@ def predict(experiment: str, run_id: str) -> RunManifest:
     config, dataset, models = resolve(experiment)
     inputs, gold = prepare(dataset)
     input_hash = digest([x.model_dump() for x in inputs])
+    if config.inference.shuffle_seed is not None:
+        Random(config.inference.shuffle_seed).shuffle(inputs)
     env = environment(models[0], config.inference)
     systems = {}
     keys = {}

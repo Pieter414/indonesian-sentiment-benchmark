@@ -1,0 +1,13 @@
+name: mdhugol
+track: released_classifier
+adapter: hf_sequence_classifier
+model_id: mdhugol/indonesia-bert-sentiment-classification
+revision: 80ccb4c2817cf976534ac491020a9572e5dae54f
+tokenizer_id: mdhugol/indonesia-bert-sentiment-classification
+tokenizer_revision: 80ccb4c2817cf976534ac491020a9572e5dae54f
+task: sentiment_3class
+head_status: verified
+head_evidence: https://huggingface.co/mdhugol/indonesia-bert-sentiment-classification/blob/80ccb4c2817cf976534ac491020a9572e5dae54f/README.md
+mapping_evidence: https://huggingface.co/mdhugol/indonesia-bert-sentiment-classification/blob/80ccb4c2817cf976534ac491020a9572e5dae54f/README.md
+output_index_to_label: {0: positive, 1: neutral, 2: negative}
+preprocessing: {profile: raw, version: "1"}
