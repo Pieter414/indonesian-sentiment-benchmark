@@ -14,6 +14,16 @@ Evidence available: [P01](experiment_log.md), the [scoped prior-work review](../
 
 Record amendments as new entries. A change after viewing test outcomes makes the affected comparison exploratory until independently confirmed.
 
+## 2026-12-15 · Stage 1 closeout · v0.2
+
+Previous design: v0.1, commit `16325ea`. Evidence: the researcher's staffing and server update. No project model outputs were available. C1–C3, the planned populations, and the analysis rules are unchanged.
+
+| ID | Decision | Reason and consequence |
+| --- | --- | --- |
+| D06 | Plan an Indonesian annotation trial first. | Native speakers are available for recruitment. One potential Javanese reviewer and online Sundanese references do not establish independent regional validation. Apply the [language-specific requirements](../docs/research/feasibility.md#fieldwork) before scoring new cases. |
+| D07 | Plan remote runs for one 12 GB GPU per job. | The researcher reports two RTX 3060 devices. Verify memory and scheduling on the server before Stage 3. Measure training feasibility in development pilots. |
+| D08 | Close the design review and proceed to synthetic harness work. | The resource review resolves planning questions. [Later deadlines](../docs/research/protocol.md#decisions-due-before-execution) still require source permissions, assignments, and an execution freeze. |
+
 ## Entry template
 
 ```text

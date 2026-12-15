@@ -4,7 +4,7 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
-**Stage 1 · v0.1:** [Open the substep visualizer](stages/01-progress.html) in a browser or [read the Markdown checklist](stages/01-protocol.md). The design prioritizes existing benchmarks. [Field access and remote resources](research/feasibility.md) still need confirmation.
+**Stage 1 complete · v0.2.** [Open the visualizer](stages/01-progress.html) locally or [read the stage record](stages/01-protocol.md). The next milestone is [Stage 2: offline scoring with synthetic examples](stages/02-harness.md). The [execution checklist](research/protocol.md#decisions-due-before-execution) lists what each later stage needs.
 
 ## Research design
 
@@ -23,7 +23,7 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 
 | Release | Stage | Main output |
 | --- | --- | --- |
-| 0 | [1. Research protocol](stages/01-protocol.md) | Initial design, evidence review, and freeze deadlines |
+| 0 | [1. Research protocol](stages/01-protocol.md) | Complete: research design, evidence review, and resource assessment |
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Input contracts, adapters, and offline scoring |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Reproducible smoke report |
 | 1 | [4. Public datasets](stages/04-public-datasets.md) | Overlap audit and split manifests |

@@ -2,9 +2,9 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**Stage 1:** [View the substeps](docs/stages/01-progress.html) or [read the protocol](docs/research/protocol.md). Version 0.1 is a design snapshot. Field access and compute are still open. No model results yet.
+**Stage 1 complete.** [Protocol v0.2](docs/research/protocol.md) records the research design and the checks required before experiments. Next: [build the Stage 2 harness](docs/stages/02-harness.md) with synthetic examples.
 
-Start with the [documentation index](docs/README.md), the [nine-stage roadmap](docs/roadmap.md), or the [Stage 1 checklist](docs/stages/01-protocol.md).
+Start with the [documentation index](docs/README.md), the [nine-stage roadmap](docs/roadmap.md), or the [Stage 1 visualizer](docs/stages/01-progress.html).
 
 | Directory | Contents |
 | --- | --- |

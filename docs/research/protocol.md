@@ -1,8 +1,8 @@
-# Evaluation protocol v0.1
+# Evaluation protocol v0.2
 
 [Documentation index](../README.md) · [Research questions](questions.md) · [Statistical analysis](../stages/09-publication.md)
 
-**Design snapshot · 2026-12-15 · not frozen for execution.** See the [decision history](../../research/decisions.md) and [asset review](feasibility.md). Existing benchmarks are the first implementation target. The independent pilot is required for natural-comment claims.
+**Stage 1 design complete · 2026-12-15.** The [resource assessment](feasibility.md) supports starting Stage 2 with synthetic examples. The [decision history](../../research/decisions.md) records the scope of this revision. Freeze the experimental protocol after the pilots and before inspecting either track's test results.
 
 ## Primary task
 
@@ -65,9 +65,9 @@ The proposed confirmatory family is [C1–C3](hypotheses.md). All other contrast
 
 | Deadline | Owner | Evidence needed |
 | --- | --- | --- |
-| Before remote smoke inference (Stage 3) | Researcher | Server details, compute allowance, loading checks, and exact processor revisions |
+| Before remote smoke inference (Stage 3) | Researcher | [Verify the two 12 GB devices](feasibility.md#compute), remote workflow, compute allowance, loading checks, and exact processor revisions |
 | Before final split preparation (Stage 4) | Dataset maintainer | Source permissions, linkage policy, exposure matrix, authorized fingerprints, and any unresolved transfers |
-| Before collection and the annotation trial (Stage 5) | Annotation lead | Permission, eligible sources, speaker coverage, assignment, and adjudication process |
+| Before natural collection or the annotation trial (Stage 5) | Annotation lead | Written permission for each natural source before collection. [Independent reviewers and adjudication](feasibility.md#fieldwork) for each included language before annotation. |
 | After the trial, before final annotation | Annotation lead and researcher | Language list, exclusions, sampling weights, validated pair design, minimum support, practical margins, and feasibility of each contrast |
 | After development pilots, before either track's test scores (Stages 6–7) | Researcher | Final training grid, resource cap, fixed checkpoints, comparison list, scripts, immutable protocol revision, and signed-off deviations |
 

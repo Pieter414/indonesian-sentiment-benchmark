@@ -2,7 +2,7 @@
 
 [Substeps](../stages/01-protocol.md) · [Candidate revisions](../../manifests/public/stage1-candidates.toml) · [Decision deadlines](protocol.md#decisions-due-before-execution)
 
-**15 December 2026.** This review used public papers, repository metadata, model configurations, release documentation, and dataset cards. It did not inspect examples, download weights, establish permission for new collections, or run models.
+**15 December 2026 · Stage 1 complete.** The asset review covers public papers, repository metadata, model configurations, and dataset cards. The researcher supplied the staffing and hardware information below. No project data collection, hardware measurements, or model runs inform this review.
 
 ## Checkpoints
 
@@ -29,14 +29,24 @@ The candidate manifest records Hub revision IDs for every standalone [Track A](.
 
 ## Fieldwork
 
-**Open, before collection.** No independent source or annotator commitment is confirmed. The first candidate is a partner-provided, de-identified review export with written research permission. A second is a platform-approved sample with explicit retention and use terms. Neither public visibility nor an existing dataset license grants permission to collect new comments.
+The researcher can recruit native Indonesian speakers. This is enough to plan the annotation trial. Before the trial, assign two independent annotators per item and an adjudicator who can resolve disagreements in the relevant language.
 
-Record authorization scope, platform, collection window, allowed use, deletion date, and redistribution decision privately. Recruit two independent Indonesian speakers per item and an adjudicator. Assign regional cases only to speakers competent in the relevant languages. Use a separate trial to confirm agreement and naturalness before committing to slice sizes.
+| New annotation | Current capacity | Stage 5 decision |
+| --- | --- | --- |
+| Indonesian | Native speakers available for recruitment | Start with the formal and informal complaint scenarios. Check agreement and naturalness in a separate trial. |
+| Indonesian–Javanese | One potential Javanese-speaking reviewer | Invite them to review drafts. Include new cases in scored diagnostics only after independent second review and adjudication are available. |
+| Indonesian–Sundanese | Online references only | Use references for drafting. Defer scoring new cases until qualified speakers can validate them. |
+
+These requirements apply to newly authored cases. Existing NusaX translations follow the [public dataset audit](../stages/04-public-datasets.md).
+
+**Before collecting natural comments:** secure written research permission for a de-identified partner export or a platform-approved sample. No source is approved yet. Record the authorized use, collection window, retention period, and redistribution terms privately.
 
 If permission or coverage falls short, continue the public benchmark and mark unsupported claims unavailable. Speaker-authored diagnostics can test style but cannot stand in for a natural population.
 
 ## Compute
 
-**Open, before remote runs.** The project has no confirmed remote host, repository path, run prefix, result-return method, device, memory, free storage, or GPU-hour allocation. Record operational details in the [remote instructions](../../CLAUDE.md) without credentials.
+The researcher reports a server with **two NVIDIA RTX 3060 GPUs, each with 12 GB of VRAM**. Plan each model run to fit one device, allowing for runtime overhead. When both devices are free, independent runs can use separate GPUs and output directories. Do not assume a single 24 GB memory pool.
+
+**Before Stage 3:** verify the devices and available VRAM with `nvidia-smi`, host RAM with `free -h`, and storage on the project volume with `df -h .`. Confirm the remote host, project path, run prefix, GPU allowance, and aggregate-result return method using the [remote handoff](../../scripts/README.md). The Git remote alone does not establish GPU-server access.
 
 Initial proposed limit: one synthetic smoke pass per Stage 3 classifier, then one development pilot each for B02 and B06 after split checks. No search grid until runtime, peak memory, throughput, and an approved GPU-hour ceiling are recorded. The [42-run proposal](../stages/07-controlled-adaptation.md) is a trial count, not an estimate of GPU-hours. Budget each family from development measurements and include failed trials. Reduce optional extensions first if the estimate exceeds the allowance.

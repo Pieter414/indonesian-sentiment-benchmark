@@ -10,4 +10,4 @@ Start with [docs/README.md](docs/README.md) and the [roadmap](docs/roadmap.md). 
 
 ## Remote
 
-The remote host, repository path, execution prefix, and approved aggregate-result return method still need configuration. Record run summaries in [research/experiment_log.md](research/experiment_log.md). See [scripts/README.md](scripts/README.md) for the handoff procedure.
+The planned server has two NVIDIA RTX 3060 GPUs with 12 GB of VRAM each. Budget each job for one device. Verify availability, the host, repository path, execution prefix, GPU allowance, and aggregate-result return method before Stage 3. Record run summaries in [research/experiment_log.md](research/experiment_log.md). See [scripts/README.md](scripts/README.md) for the handoff procedure.

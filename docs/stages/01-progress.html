@@ -10,7 +10,6 @@
       --muted: #526671;
       --line: #d7e1e4;
       --done: #076653;
-      --open: #914604;
       font: 16px/1.55 system-ui, sans-serif;
       color: var(--ink);
       background: #f3f6f6;
@@ -43,7 +42,8 @@
     details[open] summary::after { content: "−" }
     .id { font: 600 .85rem monospace; color: var(--muted) }
     .tag { margin-left: auto; padding: 4px 10px; font-size: .77rem; color: var(--done); background: #e3f5ee; border-radius: 16px }
-    .pending .tag { color: var(--open); background: #fff0da }
+    .check { color: #914604; font-weight: 650 }
+    [hidden] { display: none }
     details p { padding: 0 20px 4px 55px; margin-top: 0; font-size: .95rem }
     footer { margin-top: 24px }
     @media (max-width: 480px) {
@@ -54,20 +54,20 @@
   </style>
 </head>
 <body>
-  <header><span class="brand">SentBench / Release 0</span><span>v0.1 · 15 Dec 2026</span></header>
+  <header><span class="brand">SentBench / Release 0</span><span>v0.2 · 15 Dec 2026</span></header>
   <main>
     <h1>Stage 1: Research protocol</h1>
     <p>Centralize Indonesian sentiment benchmarks and test when model rankings change.</p>
     <section class="status" aria-label="Stage progress">
-      <strong id="count">Design review</strong>
-      <progress hidden aria-label="Substeps complete"></progress>
-      <p>Stage 2 can start with synthetic examples. Fieldwork and GPU runs need confirmation.</p>
+      <strong>8 of 8 design substeps complete</strong>
+      <progress value="8" max="8" aria-label="Design substeps complete"></progress>
+      <p>Ready for Stage 2: build the harness with synthetic examples. Select “Later checks” for requirements before experiments.</p>
     </section>
     <nav aria-label="Filter substeps">
       <span class="label">Substeps</span>
       <div>
         <button type="button" aria-pressed="true">All steps</button>
-        <button type="button" aria-pressed="false">Open items</button>
+        <button type="button" aria-pressed="false" id="checks">Later checks</button>
       </div>
     </nav>
     <details>
@@ -88,36 +88,33 @@
     </details>
     <details>
       <summary><span class="id">1.5</span>Check public metadata<span class="tag">Done</span></summary>
-      <p>Candidate revisions are recorded. Verify weights, licenses, and exact splits before use. <a href="../research/feasibility.md">Review the access audit</a>.</p>
+      <p>Candidate revisions are recorded. <span class="check">Stage 4:</span> verify source licenses, split identity, and translation links. <a href="../research/feasibility.md#public-sources">Review the access audit</a>.</p>
     </details>
-    <details class="pending" open>
-      <summary><span class="id">1.6</span>Confirm fieldwork access<span class="tag">Open</span></summary>
-      <p>Identify an approved comment source, two independent speakers per item, and an adjudicator. <a href="../research/feasibility.md#fieldwork">Check fieldwork requirements</a>.</p>
+    <details open>
+      <summary><span class="id">1.6</span>Assess annotation capacity<span class="tag">Done</span></summary>
+      <p>Indonesian speakers are available for recruitment. <span class="check">Stage 5:</span> secure collection permission and assign independent reviewers and an adjudicator for each language. <a href="../research/feasibility.md#fieldwork">See regional coverage</a>.</p>
     </details>
-    <details class="pending" open>
-      <summary><span class="id">1.7</span>Confirm remote compute<span class="tag">Open</span></summary>
-      <p>Record the server, repository path, execution prefix, GPU allowance, and approved results channel. <a href="../research/feasibility.md#compute">Check pilot limits</a>.</p>
+    <details open>
+      <summary><span class="id">1.7</span>Identify available compute<span class="tag">Done</span></summary>
+      <p>Two RTX 3060 GPUs, each with 12 GB of VRAM. Plan one device per job. <span class="check">Stage 3:</span> verify the server, compute allowance, and remote workflow. <a href="../research/feasibility.md#compute">Check pilot limits</a>.</p>
     </details>
     <details>
-      <summary><span class="id">1.8</span>Record protocol v0.1<span class="tag">Done</span></summary>
-      <p>The initial design is recorded. Final test rules depend on access checks and development pilots. <a href="../research/protocol.md">Read the freeze checklist</a>.</p>
+      <summary><span class="id">1.8</span>Record protocol v0.2<span class="tag">Done</span></summary>
+      <p>The design review is complete. <span class="check">Stages 6–7:</span> freeze both tracks after the development pilots and before viewing test scores. <a href="../research/protocol.md#freeze-checklist">Read the freeze checklist</a>.</p>
     </details>
   </main>
   <footer><a href="01-protocol.md">Stage 1 record</a><a href="../roadmap.md">Full roadmap</a><a href="02-harness.md">Next: Stage 2 →</a></footer>
   <script>
     const steps = document.querySelectorAll("details");
-    const pending = document.querySelectorAll("details.pending").length;
-    const progress = document.querySelector("progress");
-    progress.max = steps.length;
-    progress.value = steps.length - pending;
-    progress.hidden = false;
-    document.querySelector("#count").textContent = `${progress.value} of ${progress.max} substeps complete`;
     const buttons = document.querySelectorAll("button");
     for (const button of buttons) {
       button.addEventListener("click", () => {
-        const onlyOpen = button === buttons[1];
+        const checksOnly = button.id === "checks";
         for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
-        for (const step of steps) step.hidden = onlyOpen && !step.classList.contains("pending");
+        for (const step of steps) {
+          step.hidden = checksOnly && !step.querySelector(".check");
+          if (checksOnly && !step.hidden) step.open = true;
+        }
       });
     }
   </script>
