@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 1 · SentBench</title>
+  <style>
+    :root {
+      --ink: #142c39;
+      --muted: #526671;
+      --line: #d7e1e4;
+      --done: #076653;
+      --open: #914604;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: #f3f6f6;
+    }
+    * { box-sizing: border-box }
+    body { max-width: 860px; margin: auto; padding: 28px clamp(14px, 4vw, 40px) 48px }
+    header, nav, summary, footer { display: flex; align-items: center; gap: 12px }
+    header, nav, footer { justify-content: space-between; flex-wrap: wrap }
+    header, footer, .label { font-size: .83rem; color: var(--muted) }
+    .brand, .label { font-weight: 750; letter-spacing: .1em; text-transform: uppercase }
+    .brand { color: var(--done) }
+    h1 { margin: 24px 0 4px; font-size: clamp(1.85rem, 5vw, 2.65rem); letter-spacing: -.045em; line-height: 1.15 }
+    p { margin: 8px 0 14px; color: var(--muted) }
+    a { color: var(--done); text-underline-offset: 3px; font-weight: 600 }
+    .status { background: var(--ink); color: white; border-radius: 14px; padding: 20px 24px; margin: 24px 0 }
+    .status p { color: #d3e3e8; margin-bottom: 0; font-size: .94rem }
+    progress { width: 100%; height: 9px; display: block; margin-top: 12px; accent-color: #6ae1bb; background: #425967; border: 0; border-radius: 10px; overflow: hidden }
+    progress::-moz-progress-bar { background: #6ae1bb }
+    progress::-webkit-progress-bar { background: #425967 }
+    progress::-webkit-progress-value { background: #6ae1bb }
+    button { font: 600 .87rem system-ui; border: 1px solid var(--line); padding: 8px 14px; color: var(--muted); border-radius: 24px; background: white }
+    button[aria-pressed=true] { background: var(--ink); color: white; border-color: var(--ink) }
+    button, summary { cursor: pointer }
+    button:hover, details:hover { border-color: #839ca3 }
+    :focus-visible { outline: 3px solid #2585b3; outline-offset: 3px }
+    details { background: white; border: 1px solid var(--line); border-radius: 12px; margin: 10px 0 }
+    summary { padding: 14px 16px; font-weight: 640; list-style: none; line-height: 1.35 }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; font-size: 1.2rem; color: var(--muted) }
+    details[open] summary::after { content: "−" }
+    .id { font: 600 .85rem monospace; color: var(--muted) }
+    .tag { margin-left: auto; padding: 4px 10px; font-size: .77rem; color: var(--done); background: #e3f5ee; border-radius: 16px }
+    .pending .tag { color: var(--open); background: #fff0da }
+    details p { padding: 0 20px 4px 55px; margin-top: 0; font-size: .95rem }
+    footer { margin-top: 24px }
+    @media (max-width: 480px) {
+      summary { gap: 7px; padding: 14px 10px; font-size: .92rem }
+      details p { padding: 0 14px }
+      .tag { padding: 4px 7px }
+    }
+  </style>
+</head>
+<body>
+  <header><span class="brand">SentBench / Release 0</span><span>v0.1 · 15 Dec 2026</span></header>
+  <main>
+    <h1>Stage 1: Research protocol</h1>
+    <p>Centralize Indonesian sentiment benchmarks and test when model rankings change.</p>
+    <section class="status" aria-label="Stage progress">
+      <strong id="count">Design review</strong>
+      <progress hidden aria-label="Substeps complete"></progress>
+      <p>Stage 2 can start with synthetic examples. Fieldwork and GPU runs need confirmation.</p>
+    </section>
+    <nav aria-label="Filter substeps">
+      <span class="label">Substeps</span>
+      <div>
+        <button type="button" aria-pressed="true">All steps</button>
+        <button type="button" aria-pressed="false">Open items</button>
+      </div>
+    </nav>
+    <details>
+      <summary><span class="id">1.1</span>Record expectations<span class="tag">Done</span></summary>
+      <p>NusaBERT, mmBERT, and SEA-LION are the predicted leading group. The Nuansa margin remains uncertain. <a href="../../research/experiment_log.md">Read the original predictions</a>.</p>
+    </details>
+    <details>
+      <summary><span class="id">1.2</span>Review prior work<span class="tag">Done</span></summary>
+      <p>SEACrowd already unifies regional resources. The scoped review distinguishes that work from sentiment ranking stability and matched register tests. <a href="../research/literature/comparison.md">Compare studies</a>.</p>
+    </details>
+    <details>
+      <summary><span class="id">1.3</span>Define the contribution<span class="tag">Done</span></summary>
+      <p>Preserve existing tasks and compare models across sources. Keep the independent pilot separate from public tests. <a href="../research/questions.md">See the research questions</a>.</p>
+    </details>
+    <details>
+      <summary><span class="id">1.4</span>Specify three contrasts<span class="tag">Done</span></summary>
+      <p>Compare the nominated encoders with IndoBERTweet. Test whether informal wording amplifies errors on sarcasm and implicit dissatisfaction separately. <a href="../research/hypotheses.md">Inspect the matched examples</a>.</p>
+    </details>
+    <details>
+      <summary><span class="id">1.5</span>Check public metadata<span class="tag">Done</span></summary>
+      <p>Candidate revisions are recorded. Verify weights, licenses, and exact splits before use. <a href="../research/feasibility.md">Review the access audit</a>.</p>
+    </details>
+    <details class="pending" open>
+      <summary><span class="id">1.6</span>Confirm fieldwork access<span class="tag">Open</span></summary>
+      <p>Identify an approved comment source, two independent speakers per item, and an adjudicator. <a href="../research/feasibility.md#fieldwork">Check fieldwork requirements</a>.</p>
+    </details>
+    <details class="pending" open>
+      <summary><span class="id">1.7</span>Confirm remote compute<span class="tag">Open</span></summary>
+      <p>Record the server, repository path, execution prefix, GPU allowance, and approved results channel. <a href="../research/feasibility.md#compute">Check pilot limits</a>.</p>
+    </details>
+    <details>
+      <summary><span class="id">1.8</span>Record protocol v0.1<span class="tag">Done</span></summary>
+      <p>The initial design is recorded. Final test rules depend on access checks and development pilots. <a href="../research/protocol.md">Read the freeze checklist</a>.</p>
+    </details>
+  </main>
+  <footer><a href="01-protocol.md">Stage 1 record</a><a href="../roadmap.md">Full roadmap</a><a href="02-harness.md">Next: Stage 2 →</a></footer>
+  <script>
+    const steps = document.querySelectorAll("details");
+    const pending = document.querySelectorAll("details.pending").length;
+    const progress = document.querySelector("progress");
+    progress.max = steps.length;
+    progress.value = steps.length - pending;
+    progress.hidden = false;
+    document.querySelector("#count").textContent = `${progress.value} of ${progress.max} substeps complete`;
+    const buttons = document.querySelectorAll("button");
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const onlyOpen = button === buttons[1];
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        for (const step of steps) step.hidden = onlyOpen && !step.classList.contains("pending");
+      });
+    }
+  </script>
+</body>
+</html>

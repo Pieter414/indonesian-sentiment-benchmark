@@ -1,0 +1,24 @@
+reviewed = "2026-12-15"
+status = "metadata-only"
+source = "Hugging Face Hub API, GET /api/{models|datasets}/{id}?expand=sha"
+
+# A03 is a derived system, not a separate checkpoint.
+[models]
+A01 = "0xrsydn/nuansa-base@66f8673426f2d3375b5dd76eca32d95b8f59b7bd"
+A02 = "0xrsydn/nuansa-large@520f21a378a9a95ec97ee7a8a37bbce88a24c802"
+A04 = "cardiffnlp/twitter-xlm-roberta-base-sentiment@f2f1202b1bdeb07342385c3f807f9c07cd8f5cf8"
+A05 = "mdhugol/indonesia-bert-sentiment-classification@80ccb4c2817cf976534ac491020a9572e5dae54f"
+A06 = "w11wo/indonesian-roberta-base-sentiment-classifier@ac452dcb0f4966130bba44f4ee0013bb5d52c282"
+B02 = "indobenchmark/indobert-base-p1@c2cd0b51ddce6580eb35263b39b0a1e5fb0a39e2"
+B03 = "indolem/indobertweet-base-uncased@32e28c05b47e33b6675d2670a1745c50a65e987a"
+B04 = "LazarusNLP/NusaBERT-base@e52beecf63a65daeae103c4fe8ad6edbf3e9743b"
+B05 = "FacebookAI/xlm-roberta-base@e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"
+B06 = "answerdotai/ModernBERT-base@8949b909ec900327062f0ebf497f51aef5e6f0c8"
+B07 = "jhu-clsp/mmBERT-base@c5955035435e2bf121cde7f3c8863ef52ff35d82"
+B08 = "aisingapore/SEA-LION-ModernBERT-300M@e3d70b810769bf86ae9041d1943e0ecd10b62b31"
+
+[datasets]
+smsa = "indonlp/indonlu@939bfb4e87cd0f4f717f4222ec19c55cdc302982"
+nusax = "indonlp/NusaX-senti@a450ba4b1b6d2216c3674d3e576b2e85ce729add"
+indolem = "SEACrowd/indolem_sentiment@09de504208dd5bdb658dedf113a4af7b00334425"
+prdect_id = "doi:10.17632/574v66hf2v.1"

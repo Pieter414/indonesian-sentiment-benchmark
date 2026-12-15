@@ -1,0 +1,31 @@
+# Python and local development
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+build/
+dist/
+
+# Credentials and private research artifacts
+.env
+.env.*
+data/
+private/
+checkpoints/
+predictions/
+wandb/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.jsonl
+/results/*
+!/results/README.md
+/manifests/*
+!/manifests/README.md
+!/manifests/public/
