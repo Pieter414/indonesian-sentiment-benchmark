@@ -29,13 +29,13 @@ The candidate manifest records Hub revision IDs for every standalone [Track A](.
 
 ## Fieldwork
 
-The researcher can recruit native Indonesian speakers. This is enough to plan the annotation trial. Before the trial, assign two independent annotators per item and an adjudicator who can resolve disagreements in the relevant language.
+On 2026-12-16 the researcher reported laboratory approval for the [60-comment guide trial](../stages/05-independent-benchmark.md#independent-guide-trial). Two annotators accepted. The researcher will adjudicate disagreements after the independent reviews and agreement analysis. Permission to collect natural comments remains open.
 
 | New annotation | Current capacity | Stage 5 decision |
 | --- | --- | --- |
-| Indonesian | Native speakers available for recruitment | Start with the formal and informal complaint scenarios. Check agreement and naturalness in a separate trial. |
-| Indonesian–Javanese | One potential Javanese-speaking reviewer | Invite them to review drafts. Include new cases in scored diagnostics only after independent second review and adjudication are available. |
-| Indonesian–Sundanese | Online references only | Use references for drafting. Defer scoring new cases until qualified speakers can validate them. |
+| Indonesian | Two independent trial annotators; researcher as adjudicator | Test the provisional guide before the main round. |
+| Indonesian–Javanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
+| Indonesian–Sundanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 
 These requirements apply to newly authored cases. Existing NusaX translations follow the [public dataset audit](../stages/04-public-datasets.md).
 

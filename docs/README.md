@@ -27,7 +27,7 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Complete: CLI, validated manifests, prediction cache, and offline replay |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Complete: human review, three-classifier smoke runs and offline replay |
 | 1 | [4. Public datasets](stages/04-public-datasets.md) | [Split dashboard](stages/04-audit.html), [blinded validation](../scripts/README.md#validate-automatic-nusax-links) and [NusaX source reviewer](stages/04-linkage.html) |
-| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | Adjudicated comments and diagnostic pairs |
+| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | [Provisional annotation protocol](stages/05-independent-benchmark.md#annotation-protocol-v01) and [Indonesian reviewer guide](stages/05-annotation-id.md) |
 | 1 | [6. Released systems](stages/06-released-systems.md) | Track A comparison |
 | 1 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | Track B comparison |
 | 2 | [8. Extended experiments](stages/08-extensions.md) | Transfer, robustness, and efficiency studies |

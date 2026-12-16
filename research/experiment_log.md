@@ -159,6 +159,26 @@ Local synthetic verification of `6d192f64e9aa24fdcb0a03fe75d3fbbace567e9e`, CPU,
 
 The offline dashboard displayed both policies. Replaying a synthetic `public-v1` run built at `3c9d3e8` preserved its files and review queue identity. The real `public01` run remains on the server. **Stage 4 remains open:** no authorized IndoLEM inputs, four-source server result or verified Track B freeze have been reported.
 
+## P05a · Annotation guide trial · planned 2026-12-16
+
+**Coordinator notes, not reviewer instructions.** Under [D12](decisions.md#2026-12-16--d12--evidence-constrained-pragmatic-interpretation), can two reviewers distinguish a status update from an implicit complaint using only the supplied wording? The researcher proposed these interpretations before independent review. Keep the examples out of both trial and benchmark.
+
+| Discussion example | Preliminary interpretation | Evidence and competing reading |
+| --- | --- | --- |
+| Kak, pesanan saya belum dikirim. | Neutral | A status report. Dissatisfaction could be inferred from the situation alone. |
+| Kak, pesanan saya kok belum dikirim? | Negative, trial-sensitive | Surprise at an unmet expectation may support mild dissatisfaction. It could also be a genuine inquiry. |
+| Kak, pesanan saya belum dikirim juga sampai sekarang. | Negative | The combination of *belum*, *juga* and *sampai sekarang* emphasizes a continuing unmet expectation more strongly than the bare report. |
+
+Expect the surprise-marker boundary to be less clear than the sustained-delay wording. A competing explanation is that reviewers infer complaint from the event or apply a keyword rule. Examine fresh contrasts and reviewers' quoted evidence, including cases of surprise without dissatisfaction. The [60-comment trial](../docs/stages/05-independent-benchmark.md#independent-guide-trial) assesses agreement under one guide. It cannot establish that this guide outperforms another.
+
+**Preparation · 2026-12-16.** The researcher reported laboratory approval for the guide trial and acceptance by two annotators. The researcher will serve as adjudicator and will not provide either initial annotation.
+
+**Packets prepared · 2026-12-16.** Both offline forms embed [guide v0.1](../docs/stages/05-annotation-id.md) at `54beac1`. The private `private/prep-p05a/manifest.json` records the synthetic inventory fingerprint, opaque IDs, scenario families, seeds, presentation orders and file checksums. Each reviewer receives only their assigned HTML file. Archive the manifest privately on the server before distribution. Browser checks with synthetic answers verified both 60-item exports, draft recovery, evidence validation and rejection of the other packet's draft. No human responses or agreement results are recorded.
+
+Preserve both original submissions and calculate agreement on all 60 paired responses before adjudication. The researcher knows the predictions above. For each disagreement, record a separate decision, textual evidence and rationale under the guide, retaining unresolved cases. Report ambiguity, evidence quality, timing, exclusions and revisions after the trial.
+
+**Annotation in progress · 2026-12-16.** The researcher reported that independent annotation is underway. The [analysis workflow](../scripts/README.md#stage-5-guide-trial-analysis) checks both final submissions against the distributed guide and packet identities. Preserve all 60 paired decisions, including `indeterminate`, for the pre-adjudication matrix and unweighted kappa. Keep the separate adjudication worksheet private. No human responses or estimates have been analyzed here.
+
 ## Before the run
 
 ```text
