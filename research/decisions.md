@@ -34,6 +34,14 @@ The [40-family pilot](experiment_log.md#p04bc--retrieval-and-exploratory-pilot--
 
 Working hypothesis: on the fixed 438-family population, the highest eligible lexical match disagrees with a blinded human choice in fewer than 5% of families. The competing explanation is that similar templates or entity substitutions make the first candidate misleading even when a better source is in the shortlist. Test at one-sided 5% significance using the predeclared zero-disagreement rule. This is supporting quality control, outside C1–C3. Retain `public-v1` as the reference. Incorporation of proposed links, unresolved transfers and any change to the freeze criteria require a separate recorded decision.
 
+## 2026-12-16 · D11 · Conservative exclusion and IndoLEM
+
+The researcher selected conservative exclusion over dataset-level isolation. Isolation would remove SmSA supervision from Track B. The [blinded review](experiment_log.md#p04d--blinded-top-1-validation--2026-12-16) failed the automatic acceptance rule. The later unblinded endorsement does not change that verdict.
+
+[Public-v2](../docs/stages/04-public-datasets.md#conservative-exclusion-public-v2) preserves the official partitions and the `public01` reference. A pending pair or unresolved family may remain only if its entire affected group or groups are absent from controlled splits. Require exact replay of both protocols and the SmSA supervision IDs. This prioritizes overlap control over coverage. Report the loss and selection bias, especially for NusaX. No new links follow from the pilot or validation.
+
+Include [IndoLEM fold 0](../docs/stages/04-public-datasets.md#indolem-fold-0) as a supplementary mixed-domain binary reference for Release 1. Keep the original five-fold benchmark distinct. Require upstream permission for both components. If unavailable, report the blocker. Neither decision changes C1–C3 or the model roster.
+
 ## Entry template
 
 ```text

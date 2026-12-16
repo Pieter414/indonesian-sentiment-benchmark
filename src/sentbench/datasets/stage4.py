@@ -4,12 +4,13 @@ import json
 import re
 import subprocess
 from collections import Counter, defaultdict
+from collections.abc import Iterator
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..artifacts import digest, write_json
 from ..schemas import Dataset, DatasetManifest, Example, labels_for
-from .audit import POLICY, Audit, Decisions, audit
+from .audit import POLICY, V1_POLICY, Audit, Decisions, audit, verify_membership
 from .public import (
     LANGUAGES,
     ROOT,
@@ -19,6 +20,7 @@ from .public import (
     Record,
     demo_corpus,
     files_for,
+    indolem_approval,
     metadata,
     read_input,
 )
@@ -38,10 +40,14 @@ def folder(run: str) -> Path:
 
 
 def counts(rows: list[Record]) -> dict:
+    class_groups = defaultdict(set)
+    for row in rows:
+        class_groups[row.label].add(row.source_group)
     return {
         "rows": len(rows),
         "groups": len({r.source_group for r in rows}),
         "classes": dict(Counter(r.label for r in rows)),
+        "groups_by_class": {label: len(groups) for label, groups in class_groups.items()},
         "languages": dict(Counter(r.language for r in rows)),
     }
 
@@ -54,6 +60,7 @@ def partitions(rows: list[Record]) -> dict[tuple[str, str], list[Record]]:
 
 
 def overview(corpus: Corpus, result: Audit, demo: bool) -> dict:
+    membership = verify_membership(corpus, result)
     official = partitions(result.official)
     controlled = partitions(result.controlled)
     sources = {source for source, _ in official}
@@ -65,10 +72,14 @@ def overview(corpus: Corpus, result: Audit, demo: bool) -> dict:
         blockers.append("Partial source coverage")
     if corpus.invalid:
         blockers.append("Invalid source records")
-    if result.counts["pending"]:
-        blockers.append("Pending near-match decisions")
-    if result.counts["unresolved_parallel"]:
-        blockers.append("Unresolved NusaX families")
+    if not demo:
+        expected_inputs = {spec.name for source in SOURCES for spec in files_for(source)}
+        if corpus.files.keys() != expected_inputs:
+            blockers.append("Incomplete source file coverage")
+        if not corpus.approval:
+            blockers.append("IndoLEM authorization outstanding")
+        if result.counts["controlled_cross_split"]:
+            blockers.append("Controlled groups cross split boundaries")
     for source, split in sorted(official, key=lambda key: (key[0], SPLITS.index(key[1]))):
         original = official[source, split]
         kept = controlled[source, split]
@@ -94,12 +105,16 @@ def overview(corpus: Corpus, result: Audit, demo: bool) -> dict:
             expected = dict.fromkeys(languages, REFERENCE_SIZES[source][split])
             if splits[-1]["official"]["languages"] != expected:
                 blockers.append(f"{source} {split} differs from reference counts")
-        if (
-            source == "smsa"
-            and split in ("train", "validation")
-            and {r.label for r in kept} != set(labels_for(SOURCES[source].task))
-        ):
-            blockers.append(f"Missing controlled SmSA class in {split}")
+        if not demo:
+            expected_labels = set(labels_for(SOURCES[source].task))
+            if {r.label for r in original} != expected_labels:
+                blockers.append(f"Missing official {source} class in {split}")
+            if (
+                source == "smsa"
+                and split in ("train", "validation")
+                and {r.label for r in kept} != expected_labels
+            ):
+                blockers.append(f"Missing controlled SmSA class in {split}")
     return {
         "schema": "sentbench-public-v1",
         "demo": demo,
@@ -108,12 +123,16 @@ def overview(corpus: Corpus, result: Audit, demo: bool) -> dict:
         "sources": metadata(sources),
         "splits": splits,
         "audit": result.counts,
+        "membership": membership,
+        "linkage": result.linkage,
         "blockers": blockers,
         "nuansa_original": "unreplicated",
     }
 
 
-def save_protocol(directory: Path, run: str, protocol: str, result: Audit, report: dict) -> None:
+def protocol_files(
+    run: str, protocol: str, result: Audit, report: dict
+) -> Iterator[tuple[str, dict]]:
     rows = result.official if protocol == "official" else result.controlled
     version = digest([result.review.model_dump(), protocol])
     fingerprints = {}
@@ -134,10 +153,10 @@ def save_protocol(directory: Path, run: str, protocol: str, result: Audit, repor
         )
         validate(dataset)
         content = dataset.model_dump()
-        write_json(directory / f"{name}.json", content)
         fingerprints[name] = digest(content)
-    write_json(
-        directory / f"{protocol}.json",
+        yield f"{name}.json", content
+    yield (
+        f"{protocol}.json",
         {
             "protocol": protocol,
             "version": version,
@@ -174,7 +193,7 @@ def load_split(name: str) -> Dataset:
 def read_corpus(sources: list[str], demo: bool, fetch: bool) -> Corpus:
     if demo:
         return demo_corpus()
-    corpus = Corpus()
+    corpus = Corpus(approval=indolem_approval() if "indolem" in sources else None)
     for source in sorted(set(sources)):
         for spec in files_for(source):
             corpus.add(spec, read_input(spec, fetch))
@@ -190,7 +209,9 @@ def replay_public(run: str) -> Audit:
         raise ValueError("Expected an audit including both SmSA and NusaX")
     decisions = Decisions.model_validate_json((directory / "applied.json").read_bytes())
     corpus = read_corpus(list(sources), demo=report["demo"], fetch=False)
-    result = audit(corpus, decisions)
+    if report["policy"] not in (V1_POLICY, POLICY):
+        raise ValueError("Unsupported saved audit policy or Unicode version")
+    result = audit(corpus, decisions, policy=report["policy"])
     if result.counts != report["audit"] or result.excluded != json.loads(
         (directory / "excluded.json").read_bytes()
     ):
@@ -200,6 +221,110 @@ def replay_public(run: str) -> Audit:
 
 def explain_public(run: str) -> dict:
     return replay_public(run).linkage
+
+
+def code_revision() -> str | None:
+    try:
+        subprocess.run(
+            ["git", "diff", "--quiet", "HEAD", "--", "src/sentbench", "pyproject.toml", "uv.lock"],
+            check=True,
+            stderr=subprocess.DEVNULL,
+        )
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def run_files(
+    run: str, corpus: Corpus, result: Audit, report: dict
+) -> Iterator[tuple[str, dict | list]]:
+    yield "summary.json", report
+    yield "inputs.json", corpus.files
+    if corpus.approval:
+        yield "indolem.json", corpus.approval.model_dump()
+    yield "original_groups.json", {r.example_id: r.source_group for r in corpus.rows}
+    yield "unresolved.json", result.unresolved
+    yield "excluded.json", result.excluded
+    yield "applied.json", result.review.model_dump()
+    yield "decisions.json", result.review.model_dump()
+    by_id = {r.example_id: r for r in result.official}
+    yield (
+        "candidates.json",
+        [
+            {
+                **pair,
+                **{
+                    k: by_id[pair[k]].model_dump(
+                        include={"example_id", "text", "source", "split", "language"}
+                    )
+                    for k in ("left", "right")
+                },
+            }
+            for pair in result.candidates
+        ],
+    )
+    for protocol in ("official", "controlled"):
+        yield from protocol_files(run, protocol, result, report)
+    if report["frozen"]:
+        yield (
+            "track_b.json",
+            {
+                "version": digest([result.review.model_dump(), "controlled"]),
+                **{
+                    split: [
+                        r.example_id
+                        for r in result.controlled
+                        if r.source == "smsa" and r.split == split
+                    ]
+                    for split in ("train", "validation")
+                },
+            },
+        )
+
+
+def check_files(directory: Path, run: str, corpus: Corpus, result: Audit, report: dict) -> None:
+    expected = set()
+    for name, content in run_files(run, corpus, result, report):
+        path = directory / name
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or digest(json.loads(path.read_bytes())) != digest(content)
+        ):
+            raise ValueError(f"Replay mismatch in {run}/{name}")
+        expected.add(name)
+    if {p.name for p in directory.glob("*.json")} != expected:
+        raise ValueError(f"Unexpected audit artifacts in {run}")
+
+
+def require_ready(report: dict) -> None:
+    if report["blockers"]:
+        raise ValueError("Cannot freeze: " + "; ".join(report["blockers"]))
+
+
+def public_report(corpus: Corpus, result: Audit, demo: bool) -> dict:
+    report = overview(corpus, result, demo)
+    report["code_revision"] = code_revision()
+    if not demo and not report["code_revision"]:
+        report["blockers"].append("Use a clean, committed checkout")
+    return report
+
+
+def verify_public(run: str, frozen_from: str | None = None) -> dict:
+    """Rebuild all four sources offline and compare every private artifact."""
+    directory = folder(run)
+    decisions = Decisions.model_validate_json((directory / "applied.json").read_bytes())
+    corpus = read_corpus(list(SOURCES), demo=False, fetch=False)
+    result = audit(corpus, decisions)
+    report = public_report(corpus, result, demo=False)
+    require_ready(report)
+    if frozen_from is not None:
+        check_files(folder(frozen_from), frozen_from, corpus, result, report)
+        report.update(frozen=True, frozen_from=frozen_from)
+    check_files(directory, run, corpus, result, report)
+    return report
 
 
 def build(
@@ -225,59 +350,17 @@ def build(
         decisions = Decisions.model_validate_json((folder(review) / "decisions.json").read_bytes())
     corpus = read_corpus(sources, demo, fetch)
     result = audit(corpus, decisions)
-    report = overview(corpus, result, demo)
-    try:
-        report["code_revision"] = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
-        ).strip()
-    except (OSError, subprocess.CalledProcessError):
-        report["code_revision"] = None
-    if freeze and report["blockers"]:
-        raise ValueError("Cannot freeze: " + "; ".join(report["blockers"]))
-    report["frozen"] = freeze
+    report = public_report(corpus, result, demo)
+    if freeze and review:
+        require_ready(report)
+        check_files(folder(review), review, corpus, result, report)
+        report.update(frozen=True, frozen_from=review)
     destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with TemporaryDirectory(dir=destination.parent) as tmp:
         directory = Path(tmp)
-        write_json(directory / "inputs.json", corpus.files)
-        write_json(
-            directory / "original_groups.json", {r.example_id: r.source_group for r in corpus.rows}
-        )
-        write_json(directory / "excluded.json", result.excluded)
-        write_json(directory / "applied.json", result.review.model_dump())
-        write_json(directory / "decisions.json", result.review.model_dump())
-        by_id = {r.example_id: r for r in result.official}
-        write_json(
-            directory / "candidates.json",
-            [
-                {
-                    **pair,
-                    **{
-                        k: by_id[pair[k]].model_dump(
-                            include={"example_id", "text", "source", "split", "language"}
-                        )
-                        for k in ("left", "right")
-                    },
-                }
-                for pair in result.candidates
-            ],
-        )
-        for protocol in ("official", "controlled"):
-            save_protocol(directory, run, protocol, result, report)
+        for name, content in run_files(run, corpus, result, report):
+            write_json(directory / name, content)
         if freeze:
-            write_json(
-                directory / "track_b.json",
-                {
-                    "version": digest([result.review.model_dump(), "controlled"]),
-                    **{
-                        split: [
-                            r.example_id
-                            for r in result.controlled
-                            if r.source == "smsa" and r.split == split
-                        ]
-                        for split in ("train", "validation")
-                    },
-                },
-            )
-        write_json(directory / "summary.json", report)
+            check_files(directory, run, corpus, result, report)
         directory.rename(destination)
     return report

@@ -8,10 +8,13 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Annotated, Literal
 from urllib.request import urlopen
 
+from pydantic import Field, ValidationError
+
 from ..artifacts import digest
-from ..schemas import Example, Task, labels_for
+from ..schemas import Contract, Example, Task, labels_for
 
 ROOT = Path("private/stage4")
 SPLITS = ("train", "validation", "test")
@@ -80,16 +83,60 @@ SOURCES = {
     ),
     "indolem": Source(
         "indolem/indolem@777fdc680cfa85243f08e60045e3d34ca49756ed",
-        "CC BY-SA 4.0 per SEACrowd; verify upstream terms",
+        "Original task terms apply; SEACrowd reports CC BY-SA 4.0",
         "fold_0_export",
         "sentiment_binary",
         ("sentence", "sentiment"),
         ("negative", "positive"),
         "mixed",
         "indolem",
-        "Binary evaluation only; one fold, not a five-fold result",
+        "Twitter and hotel reviews; binary evaluation on fold 0 only",
     ),
 }
+
+INDOLEM_FILES = {"train": "train0.csv", "validation": "dev0.csv", "test": "test0.csv"}
+SHA256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class FoldApproval(Contract):
+    revision: str
+    fold: int = Field(strict=True, ge=0, le=0)
+    twitter_research_use: Literal["approved"]
+    hotel_reviews_research_use: Literal["approved"]
+    evidence_sha256: SHA256
+    labels: dict[str, str]
+    sha256: dict[str, SHA256]
+
+
+def indolem_approval() -> FoldApproval:
+    """Bind the maintainer's permission and mapping review to exact official files."""
+    path = ROOT / "indolem.json"
+    evidence = ROOT / "indolem-evidence"
+    if any(p.is_symlink() or not p.is_file() for p in (path, evidence)):
+        raise ValueError(
+            "IndoLEM authorization missing: require private/stage4/indolem.json and "
+            "indolem-evidence covering Twitter and hotel reviews. See scripts/README.md."
+        )
+    try:
+        approval = FoldApproval.model_validate_json(path.read_bytes(), strict=True)
+    except ValidationError:
+        raise ValueError("Invalid IndoLEM authorization or fold 0 checksum record") from None
+    if (
+        not evidence.stat().st_size
+        or hashlib.sha256(evidence.read_bytes()).hexdigest() != approval.evidence_sha256
+    ):
+        raise ValueError("IndoLEM authorization evidence mismatch")
+    source = SOURCES["indolem"]
+    if approval.revision != source.revision or approval.labels != {
+        str(i): label for i, label in enumerate(source.indices)
+    }:
+        raise ValueError("IndoLEM revision or label mapping mismatch")
+    if (
+        set(approval.sha256) != set(INDOLEM_FILES.values())
+        or len(set(approval.sha256.values())) != 3
+    ):
+        raise ValueError("Expected distinct checksums for the three official IndoLEM fold 0 files")
+    return approval
 
 
 def metadata(sources: set[str]) -> dict:
@@ -185,11 +232,16 @@ class Corpus:
     files: dict[str, str] = field(default_factory=dict)
     invalid: Counter[tuple[str, str, str]] = field(default_factory=Counter)
     languages: set[str] = field(default_factory=set)
+    approval: FoldApproval | None = None
 
     def add(self, spec: InputFile, raw: bytes) -> None:
         if spec.name in self.files:
             raise ValueError(f"Duplicate input: {spec.name}")
         self.files[spec.name] = hashlib.sha256(raw).hexdigest()
+        if spec.source == "indolem" and self.approval:
+            original = INDOLEM_FILES[spec.split]
+            if self.files[spec.name] != self.approval.sha256[original]:
+                raise ValueError(f"IndoLEM checksum mismatch: {spec.name} must match {original}")
         if spec.source == "nusax":
             self.languages.add(spec.language)
         try:
@@ -217,6 +269,8 @@ class Corpus:
             item = dict(zip(fields, values, strict=True))
             text = item[source.fields[-2]]
             label = item[source.fields[-1]].strip().casefold()
+            if spec.source == "indolem" and self.approval and label not in self.approval.labels:
+                raise ValueError(f"{spec.name}: expected official binary indices 0 or 1")
             if label in ("0", "1", "2") and int(label) < len(source.indices):
                 label = source.indices[int(label)]
             if label not in labels_for(source.task):

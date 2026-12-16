@@ -12,12 +12,17 @@ from .public import SPLITS, Corpus, Record, metadata
 
 THRESHOLD = 85
 MIN_LENGTH = 12
-POLICY = {
+V1_POLICY = {
     "version": "public-v1",
     "normalization": "NFKC, casefold, collapse whitespace",
     "unicode": unicodedata.unidata_version,
     "near": f"character trigram set Jaccard >= {THRESHOLD}%, at least {MIN_LENGTH} characters",
     "priority": list(reversed(SPLITS)),
+}
+POLICY = {
+    **V1_POLICY,
+    "version": "public-v2",
+    "quarantine": "Entire unresolved families and both components of pending pairs",
 }
 
 
@@ -82,10 +87,20 @@ class Audit:
     review: Decisions
     linkage: dict
     unmatched: dict[str, list[Record]]
+    unresolved: dict[str, str]
 
 
-def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
-    snapshot = digest([corpus.files, POLICY, metadata({r.source for r in corpus.rows})])
+def audit(corpus: Corpus, review: Decisions | None = None, *, policy: dict = POLICY) -> Audit:
+    sources = metadata({r.source for r in corpus.rows})
+    if policy == V1_POLICY and "indolem" in sources:
+        sources["indolem"].update(
+            license="CC BY-SA 4.0 per SEACrowd; verify upstream terms",
+            use="Binary evaluation only; one fold, not a five-fold result",
+        )
+    identity = [corpus.files, policy, sources]
+    if policy == POLICY and corpus.approval:
+        identity.append(corpus.approval.model_dump())
+    snapshot = digest(identity)
     if review and review.snapshot != snapshot:
         raise ValueError("Review belongs to different inputs or audit policy")
     rows = sorted(corpus.rows, key=lambda row: row.example_id)
@@ -151,7 +166,7 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
             if right in smsa:
                 pending_to_smsa.add(left)
 
-    unresolved = set()
+    unresolved = {}
     outcomes = defaultdict(Counter)
     unmatched = {}
     transfer_groups = set()
@@ -183,14 +198,16 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
         if reason == "no_smsa_match":
             unmatched[first.source_group] = family
         if reason != "resolved":
-            unresolved.add(first.example_id)
+            unresolved[first.source_group] = reason
 
     official = [r.model_copy(update={"source_group": groups.root(r.example_id)}) for r in rows]
     boundaries = defaultdict(set)
     for row in official:
         boundaries[row.source_group].add(row.split)
     blocked = {groups.root(k): "pending_near" for k in pending}
-    blocked.update({groups.root(k): "unresolved_parallel" for k in unresolved})
+    blocked.update(
+        {groups.root(parallel[k][0].example_id): "unresolved_parallel" for k in unresolved}
+    )
     keep = {g: max(splits, key=SPLITS.index) for g, splits in boundaries.items()}
     controlled = []
     excluded = {}
@@ -229,4 +246,109 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
             "smsa_train_or_validation_to_nusax_test_groups": len(transfer_groups),
         },
         unmatched,
+        unresolved,
     )
+
+
+def verify_membership(corpus: Corpus, result: Audit) -> dict[str, int]:
+    """Check the partition against original identities, family decisions and candidate endpoints."""
+    official = {r.example_id: r for r in result.official}
+    kept = {r.example_id: r for r in result.controlled}
+    if (
+        len(official) != len(result.official)
+        or len(official) != len(corpus.rows)
+        or official.keys() != {r.example_id for r in corpus.rows}
+        or len(kept) != len(result.controlled)
+        or kept.keys() & result.excluded.keys()
+        or kept.keys() | result.excluded.keys() != official.keys()
+        or any(row != official[key] for key, row in kept.items())
+    ):
+        raise ValueError("Official, retained and excluded IDs do not partition the input")
+
+    families = {}
+    retained_families = defaultdict(list)
+    links = {}
+    priority = {}
+    for original in corpus.rows:
+        row = official[original.example_id]
+        group = row.source_group
+        if original.model_copy(update={"source_group": group}) != row:
+            raise ValueError("Official record differs from input")
+        if row.source == "nusax":
+            families[original.source_group] = group
+            if row.example_id in kept:
+                retained_families[original.source_group].append(row)
+        for field, value in (
+            ("source_group", original.source_group),
+            ("thread_id", row.thread_id),
+            ("pair_id", row.pair_id),
+            ("text", normalize(row.text)),
+        ):
+            if value is not None and links.setdefault((field, value), group) != group:
+                raise ValueError(f"Disconnected source relationship: {field}")
+        priority[group] = max(priority.get(group, -1), SPLITS.index(row.split))
+
+    if (
+        len(families) != result.counts["parallel_families"]
+        or len(result.unresolved) != result.counts["unresolved_parallel"]
+        or not result.unresolved.keys() <= families.keys()
+    ):
+        raise ValueError("Incomplete NusaX family accounting")
+    unresolved = {families[k] for k in result.unresolved}
+    pending = set()
+    accepted_texts = Components()
+    decisions = result.review.decisions
+    if (
+        len(result.candidates) != len(decisions)
+        or {p["key"] for p in result.candidates} != decisions.keys()
+        or sum(d == "pending" for d in decisions.values()) != result.counts["pending"]
+    ):
+        raise ValueError("Incomplete candidate accounting")
+    for pair in result.candidates:
+        groups = {official[pair[k]].source_group for k in ("left", "right")}
+        decision = decisions[pair["key"]]
+        if decision == "pending":
+            pending.update(groups)
+        elif decision == "accept":
+            if len(groups) != 1:
+                raise ValueError("Disconnected accepted relationship")
+            accepted_texts.join(*(normalize(official[pair[k]].text) for k in ("left", "right")))
+
+    retained_groups = {r.source_group for r in kept.values()}
+    quarantine = pending | unresolved
+    if quarantine & retained_groups:
+        raise ValueError("Quarantine violation: a blocked group reached a controlled split")
+    source_labels = defaultdict(set)
+    for row in official.values():
+        if row.source == "smsa":
+            source_labels[accepted_texts.root(normalize(row.text))].add(row.label)
+    for family in retained_families.values():
+        ind = [r for r in family if r.language == "ind"]
+        if (
+            len(ind) != 1
+            or len(family) != len(corpus.languages)
+            or {r.language for r in family} != corpus.languages
+            or {r.label for r in family} != {ind[0].label}
+            or source_labels[accepted_texts.root(normalize(ind[0].text))] != {ind[0].label}
+        ):
+            raise ValueError("Retained NusaX family lacks a consistent Indonesian source link")
+    for key, row in official.items():
+        group = row.source_group
+        if group in unresolved:
+            reason = "unresolved_parallel"
+        elif group in pending:
+            reason = "pending_near"
+        elif SPLITS.index(row.split) != priority[group]:
+            reason = "higher_priority_split"
+        else:
+            reason = None
+        if result.excluded.get(key) != reason or (key in kept) != (reason is None):
+            raise ValueError("Controlled membership violates quarantine or split priority")
+    return {
+        "official_groups": len(priority),
+        "pending_groups": len(pending),
+        "unresolved_groups": len(unresolved),
+        "quarantined_groups": len(quarantine),
+        "quarantined_rows": sum(r.source_group in quarantine for r in official.values()),
+        "controlled_groups": len(retained_groups),
+    }

@@ -145,6 +145,14 @@ After seeing the automatic first choices in the private comparison, the same rev
 
 This clarification was unblinded and came after the [original result](#p04d--blinded-top-1-validation--2026-12-16) was recorded at `09cb09ccda0a4c66f929e38e1356cc77d063a94e`. It closes the discrepancy review. The predeclared test remains **53/55, fail**. The later endorsement cannot establish a disagreement rate below 5% for the 438 families.
 
+## P04e · Four-source audit and freeze · planned 2026-12-16
+
+**Blocked, no four-source results.** The [official documentation and licensing review](../docs/stages/04-public-datasets.md#indolem-fold-0) established the proposed fold and mixed domains. Upstream authorization, original file hashes, observed class distributions and independent confirmation of the mapping remain outstanding. Confirm SmSA reuse terms before supervision. Keep the `public01` audit and P04d verdict as historical evidence.
+
+Under [D11](decisions.md#2026-12-16--d11--conservative-exclusion-and-indolem), the deterministic CPU audit uses `public-v2` with no sampling or seed. Record the clean commit before the [four-source run](../scripts/README.md#audit-all-four-sources). Expect unresolved links to reduce coverage but leave zero identified controlled boundary crossings. A transitive link or changed source could invalidate that expectation. Require full exclusion of blocked components, consistent linked families, preserved official splits and reproducible controlled IDs.
+
+Record the server revision, aggregate rows and groups by split and class, exclusions, residual uncertainty, and both [verification outcomes](../scripts/README.md#review-and-freeze) in a subsequent revision. Synthetic checks cannot establish real coverage, permissions or a completed freeze.
+
 ## Before the run
 
 ```text

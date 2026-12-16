@@ -1,3 +1,4 @@
+import hashlib
 import json
 from itertools import combinations
 from pathlib import Path
@@ -8,7 +9,7 @@ from typer.testing import CliRunner
 
 from sentbench.cli import app
 from sentbench.datasets import public, stage4
-from sentbench.datasets.audit import Decisions, audit, near_matches
+from sentbench.datasets.audit import V1_POLICY, Decisions, audit, near_matches, verify_membership
 from sentbench.datasets.loaders import prepare
 from sentbench.datasets.public import SOURCES, Corpus, InputFile, demo_corpus
 from sentbench.registry import load_config
@@ -212,18 +213,49 @@ def test_cli_demo_replay_summary_privacy_and_split_integrity():
     assert reviewed["audit"]["pending"] == 0 and reviewed["audit"]["reject"] == 1
 
 
-def test_freeze_only_complete_reviewed_smsa_supervision(monkeypatch):
+@pytest.fixture
+def full_inputs(monkeypatch):
     def miniature(spec, fetch):
         split = spec.split
         if spec.source == "smsa":
-            return f"{split} bagus\tpositive\n{split} ok\tneutral\n{split} rusak\tnegative".encode()
+            text = f"{split} bagus\tpositive\n{split} ok\tneutral\n{split} rusak\tnegative"
+            if split == "train":
+                text += "\nPengiriman belum juga sampai\tnegative\ntest bagus\tpositive"
+            return text.encode()
         if spec.source == "nusax":
-            return f"id,text,label\n1,{split} bagus,positive".encode()
+            text = f"id,text,label\n1,{split} bagus,positive\n4,{split} ok,1\n5,{split} rusak,0"
+            if split == "test":
+                text += "\n2,Pengiriman belum juga sampai!,0\n3,asing,1"
+            return text.encode()
         if spec.source == "indolem":
-            return f"sentence,sentiment\n{split} indo,1".encode()
-        return b"Customer Review,Sentiment\nhebat,Positive"
+            return public.read_input(spec, fetch)
+        return b"Customer Review,Sentiment\nhebat,Positive\njelek,Negative"
 
+    root = public.ROOT
+    (root / "inputs").mkdir(parents=True)
+    hashes = {}
+    for spec in public.files_for("indolem"):
+        raw = f"sentence,sentiment\n{spec.split} baik,1\n{spec.split} buruk,0".encode()
+        (root / "inputs" / spec.name).write_bytes(raw)
+        hashes[public.INDOLEM_FILES[spec.split]] = hashlib.sha256(raw).hexdigest()
+    evidence = b"Synthetic fixture only"
+    (root / "indolem-evidence").write_bytes(evidence)
+    approval = {
+        "revision": SOURCES["indolem"].revision,
+        "fold": 0,
+        "twitter_research_use": "approved",
+        "hotel_reviews_research_use": "approved",
+        "evidence_sha256": hashlib.sha256(evidence).hexdigest(),
+        "labels": {"0": "negative", "1": "positive"},
+        "sha256": hashes,
+    }
+    (root / "indolem.json").write_text(json.dumps(approval))
     monkeypatch.setattr(stage4, "read_input", miniature)
+    monkeypatch.setattr(stage4, "code_revision", lambda: "a" * 40)
+    return approval
+
+
+def test_freeze_only_complete_reviewed_smsa_supervision(monkeypatch, full_inputs):
     sources = list(SOURCES)
     first = stage4.build("first", sources)
     assert any("reference counts" in s for s in first["blockers"])
@@ -234,9 +266,125 @@ def test_freeze_only_complete_reviewed_smsa_supervision(monkeypatch):
     stage4.build("complete", sources)
     report = stage4.build("frozen", sources, review="complete", freeze=True)
     assert report["frozen"] and not report["blockers"]
+    assert report["policy"]["version"] == "public-v2"
+    assert report["audit"]["pending"] == 1 and report["audit"]["unresolved_parallel"] == 2
+    assert report["membership"]["quarantined_groups"] == 3
+    assert report["membership"]["quarantined_rows"] == 25
+    assert len(load_config("datasets", "stage4-frozen-official-nusax-test", Dataset).examples) == 60
+    retained = load_config("datasets", "stage4-frozen-controlled-nusax-test", Dataset)
+    assert len(retained.examples) == 36
+    assert {r.text for r in retained.examples} == {"test bagus", "test rusak", "test ok"}
+    test = next(s for s in report["splits"] if s["source"] == "nusax" and s["split"] == "test")
+    assert test["controlled"]["groups_by_class"] == {"negative": 1, "neutral": 1, "positive": 1}
     ids = json.loads((stage4.folder("frozen") / "track_b.json").read_bytes())
     assert set(ids) == {"train", "validation", "version"}
     for split in ("train", "validation"):
         dataset = load_config("datasets", f"stage4-frozen-controlled-smsa-{split}", Dataset)
         assert len(ids[split]) == 3 and ids[split] == [r.example_id for r in dataset.examples]
         assert ids["version"] == dataset.manifest.version
+        assert not {r.source_group for r in dataset.examples} & {
+            r.source_group for r in retained.examples
+        }
+    assert not stage4.verify_public("complete")["frozen"]
+    output = CliRunner().invoke(
+        app,
+        ["verify-public", "--run", "frozen", "--frozen-from", "complete"],
+        catch_exceptions=False,
+    )
+    assert output.exit_code == 0 and "Verified frozen" in output.output
+    assert "Pengiriman" not in output.output and ids["train"][0] not in output.output
+    assert full_inputs["evidence_sha256"] not in output.output
+    ids["train"].append(retained.examples[0].example_id)
+    (stage4.folder("frozen") / "track_b.json").write_text(json.dumps(ids))
+    with pytest.raises(ValueError, match="track_b.json"):
+        stage4.verify_public("frozen", "complete")
+
+
+def test_no_indolem_access_before_verified_permission(monkeypatch):
+    monkeypatch.setattr(stage4, "read_input", lambda *_: pytest.fail("Read without permission"))
+    with pytest.raises(ValueError, match="authorization missing"):
+        stage4.build("trial", list(SOURCES), fetch=True)
+    assert not stage4.folder("trial").exists()
+
+
+@pytest.mark.parametrize(
+    "problem", ["fold", "labels", "revision", "permission", "evidence", "swap"]
+)
+def test_fold_contract_blocks_unapproved_or_changed_inputs(full_inputs, problem):
+    root = public.ROOT
+    if problem == "fold":
+        full_inputs["fold"] = 1
+    elif problem == "labels":
+        full_inputs["labels"] = {"0": "positive", "1": "negative"}
+    elif problem == "revision":
+        full_inputs["revision"] = "main"
+    elif problem == "permission":
+        full_inputs["hotel_reviews_research_use"] = "unknown"
+    elif problem == "evidence":
+        (root / "indolem-evidence").write_bytes(b"changed evidence")
+    else:
+        (root / "inputs/indolem-ind-test.csv").write_bytes(
+            (root / "inputs/indolem-ind-validation.csv").read_bytes()
+        )
+    (root / "indolem.json").write_text(json.dumps(full_inputs))
+    with pytest.raises(ValueError, match="IndoLEM"):
+        stage4.build("trial", list(SOURCES))
+    assert not stage4.folder("trial").exists()
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        "official.json",
+        "controlled.json",
+        "stage4-reviewed-controlled-nusax-test.json",
+        "stage4-reviewed-official-indolem-validation.json",
+        "excluded.json",
+        "unresolved.json",
+        "decisions.json",
+        "inputs.json",
+    ],
+)
+def test_freeze_rejects_drift_in_prior_run(monkeypatch, full_inputs, file):
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    stage4.build("reviewed", list(SOURCES))
+    path = stage4.folder("reviewed") / file
+    if file == "decisions.json":
+        decisions = json.loads(path.read_bytes())
+        decisions["decisions"] = dict.fromkeys(decisions["decisions"], "accept")
+        path.write_text(json.dumps(decisions))
+    else:
+        path.write_text("{}")
+    with pytest.raises(ValueError, match="Replay mismatch"):
+        stage4.build("frozen", list(SOURCES), review="reviewed", freeze=True)
+    assert not stage4.folder("frozen").exists()
+
+
+def test_independent_quarantine_check_rejects_leaked_translation_or_pending_endpoint(full_inputs):
+    corpus = stage4.read_corpus(list(SOURCES), False, False)
+    for source, text in (("nusax", "asing"), ("smsa", "Pengiriman belum juga sampai")):
+        result = audit(corpus)
+        row = next(r for r in result.official if r.source == source and r.text == text)
+        result.controlled.append(row)
+        del result.excluded[row.example_id]
+        with pytest.raises(ValueError, match="Quarantine violation"):
+            verify_membership(corpus, result)
+
+
+def test_v1_review_replays_but_cannot_cross_policy_boundary():
+    corpus = demo_corpus()
+    legacy = audit(corpus, policy=V1_POLICY)
+    root = stage4.folder("legacy")
+    root.mkdir(parents=True)
+    report = {
+        "policy": V1_POLICY,
+        "sources": dict.fromkeys(SOURCES),
+        "demo": True,
+        "audit": legacy.counts,
+    }
+    (root / "summary.json").write_text(json.dumps(report))
+    (root / "applied.json").write_text(legacy.review.model_dump_json())
+    (root / "excluded.json").write_text(json.dumps(legacy.excluded))
+    assert stage4.replay_public("legacy").review == legacy.review
+    with pytest.raises(ValueError, match="audit policy"):
+        audit(corpus, legacy.review)

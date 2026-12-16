@@ -4,7 +4,7 @@
 
 **In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
-The NusaX pilot, blinded validation and [review of both exceptions](../../research/experiment_log.md#p04d-follow-up--2026-12-16) are complete. The automatic rule did not pass the blinded check. Proposed links remain separate from `public-v1`.
+**Freeze blocked.** The [IndoLEM permission check](#indolem-fold-0) is open. The four-source audit and frozen IDs still need server verification. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
 
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
@@ -15,7 +15,7 @@ Preserve each source's task definition. Maintain an official protocol for publis
 | [IndoNLU SmSA](https://huggingface.co/datasets/indonlp/indonlu) | Three classes | Shared training, development, and public evaluation. Preserve the official split as a reference. |
 | [NusaX-Senti](https://github.com/IndoNLP/nusax) | Three classes | Parallel regional-language evaluation. Link translations to SmSA sources. |
 | [PRDECT-ID](https://data.mendeley.com/datasets/574v66hf2v/1) | Binary sentiment | Product reviews. Keep emotion labels separate. |
-| [IndoLEM sentiment](https://huggingface.co/datasets/SEACrowd/indolem_sentiment) | Binary sentiment | Social-media transfer under a declared binary protocol. |
+| [IndoLEM sentiment](https://github.com/indolem/indolem/blob/777fdc680cfa85243f08e60045e3d34ca49756ed/sentiment/README.md) | Binary sentiment | Mixed Twitter and hotel reviews. Evaluate fold 0 separately from PRDECT-ID. |
 | [Original Nuansa evaluation sets](https://git.rasyidanaf.com/0xrsydn/nuansa/src/branch/main/docs/BENCHMARK_REPORT.md) | Varies by set | Reproduce only when authorized files and the exact protocol are available. Otherwise mark unreplicated. |
 
 For each source, record its revision, license, split origin, class counts, group counts, fields, and permitted uses. Label reconstructed splits separately.
@@ -27,9 +27,15 @@ The [source contracts](../../src/sentbench/datasets/public.py) pin the raw repos
 | [SmSA](https://huggingface.co/datasets/indonlp/indonlu/blob/939bfb4e87cd0f4f717f4222ec19c55cdc302982/README.md) | Headerless text and sentiment TSV. Named labels or 0/1/2 = positive/neutral/negative. | Train, validation and test sizes from the card. Original reuse terms still need confirmation. |
 | [NusaX](https://huggingface.co/datasets/indonlp/NusaX-senti/blob/a450ba4b1b6d2216c3674d3e576b2e85ce729add/NusaX-senti.py) | CSV `id,text,label`; 0/1/2 = negative/neutral/positive. Require a consistent parallel ID within each split. | Check the expected 500/100/400 per language across all 12 languages. Validate ID alignment on the server before accepting groups. |
 | [PRDECT-ID](https://doi.org/10.17632/574v66hf2v.1) | `Customer Review` and `Sentiment` only. Ignore emotion and ratings. | Check the Mendeley v1 file SHA-256. Use `test` as an evaluation role for the **full corpus**, not a published split or an unseen holdout. |
-| [IndoLEM](https://huggingface.co/datasets/SEACrowd/indolem_sentiment/blob/09de504208dd5bdb658dedf113a4af7b00334425/indolem_sentiment.py) | Authorized fold 0 export, `sentence,sentiment`; 0/1 = negative/positive. | Compare sizes to the [card](https://huggingface.co/datasets/SEACrowd/indolem_sentiment/blob/09de504208dd5bdb658dedf113a4af7b00334425/README.md). Verify the fold and mappings separately. Do not report a five-fold result. |
+| [IndoLEM](#indolem-fold-0) | Original fold 0 CSVs, `sentence,sentiment`. Expected `0` negative and `1` positive. | Check permission for both components, provenance, split-specific hashes, sizes and mapping. |
 
 The `official` manifest preserves valid rows in the supplied partitions and records their origins. Invalid rows count separately. Binary evaluation uses [unrestricted output first, polarity-only second](../research/protocol.md#binary-protocols). Original Nuansa sets remain **unreplicated**.
+
+### IndoLEM fold 0
+
+The [pinned task README](https://github.com/indolem/indolem/blob/777fdc680cfa85243f08e60045e3d34ca49756ed/sentiment/README.md) describes Twitter posts and hotel reviews. It reports 3,638 training, 399 development and 1,011 test sentences. These are reference sizes, not observed counts for our files. The [official baseline](https://github.com/indolem/indolem/blob/777fdc680cfa85243f08e60045e3d34ca49756ed/sentiment/baseline_NB_LR.py) averages five folds. Our supplementary binary evaluation uses only the original fold 0 test partition. Train and development enter the overlap audit, never Track B supervision. The pooled score cannot isolate Twitter performance or reproduce a five-fold mean.
+
+An [IndoLEM author](https://github.com/indolem/indolem/issues/2#issuecomment-743939411) refers licensing questions to each original publication. The [SEACrowd card](https://huggingface.co/datasets/SEACrowd/indolem_sentiment/blob/09de504208dd5bdb658dedf113a4af7b00334425/README.md) lists CC BY-SA 4.0. Its [loader](https://huggingface.co/datasets/SEACrowd/indolem_sentiment/blob/09de504208dd5bdb658dedf113a4af7b00334425/indolem_sentiment.py) corroborates the fold filenames and label order. These secondary references do not establish both upstream permissions. Until the maintainer verifies the terms or obtains written permission, the [server workflow](../../scripts/README.md#authorize-indolem-fold-0) stops before reading IndoLEM. No mirror or reconstructed split substitutes for the original.
 
 ## Audit related examples
 
@@ -49,6 +55,18 @@ The [audit](../../src/sentbench/datasets/audit.py) joins exact texts and forms a
 Use source identity to decide links, not sentiment agreement alone. An accepted match joins components; a rejection adds no edge. Pending matches quarantine both connected components. NusaX needs an Indonesian match to SmSA through text or an accepted link, consistent labels and one member per language. An unmatched family, missing translation or label conflict blocks the group. Shared thread or translation membership alone cannot establish an Indonesian text match.
 
 The controlled protocol uses **test → validation → train** priority across all selected sources. Keep rows in the highest-priority split of each resolved component. Keep same-split repeats grouped for resampling. Optional `thread_id`, `pair_id` and shared `source_id` fields in authorized flat exports connect threads, two-member pairs and derived variants within the source. Incomplete or originally split pairs stop the build. Recheck groups, threads and pairs after removal. A zero crossing count only covers identified links.
+
+### Conservative exclusion: `public-v2`
+
+The [policy decision](../../research/decisions.md#2026-12-16--d11--conservative-exclusion-and-indolem) changes the freeze criteria. Keep `public01` as the `public-v1` reference. Replay uses the saved policy and applied decisions. New builds use `public-v2` and reject reviews from another policy, corpus or authorization record. The dashboard JSON format stays `sentbench-public-v1`. Read `policy.version` to identify the audit.
+
+Use the same matching rules and split priority. Leave uncertain pairs pending. Exclude **both** connected components of each pending pair and the entire connected component of every unresolved NusaX family, including translations and linked non-NusaX rows. Neither the shortlist, the blinded review nor the unblinded corrections supply edges. Exclusion makes no claim of independence.
+
+Before a freeze, the [membership check](../../src/sentbench/datasets/audit.py) reconstructs blocked groups from family identities and candidate endpoints. It checks that official records retain their original contents and splits, each row is retained or excluded exactly once, and the retained rows follow group priority. Each retained NusaX family must have complete language coverage, consistent labels and an Indonesian text link to a label-consistent SmSA group. Thread, pair, normalized text and source links must stay together. Pending or unresolved counts can be nonzero only when no affected group survives.
+
+Report original and retained classes, languages, rows, connected groups and exclusions per split. The global quarantine counts use the union of affected groups. Pending and unresolved counts can overlap. Groups by class need not sum to the distinct group total. Use connected groups as resampling units, not translated rows. Unknown links may remain. Selection favors easier matches, so summarize controlled NusaX descriptively and report coverage alongside official results. Withhold unsupported class or transfer claims.
+
+The [freeze and offline replay](../../scripts/README.md#review-and-freeze) require all four sources, complete inputs, valid rows, matching reference sizes, class support, nonempty controlled splits and a clean recorded code revision. A freeze must reproduce the reviewed run, including its decisions, before publishing the eligible SmSA train and development IDs. Verification checks the frozen run against the same inputs and its reviewed predecessor.
 
 ### Unmatched-family review · `nusax-map-v1`
 
@@ -96,8 +114,9 @@ Create a model-by-source matrix with evidence for supervision, known split overl
 
 ## Completion checklist
 
+- [ ] Confirm upstream permissions and fold 0 provenance, including label mapping and file hashes.
 - [ ] Remote validation reports class distributions, groups, invalid records, and split fingerprints.
 - [ ] Official and controlled protocols have distinct manifests and audit counts.
 - [ ] Related groups cannot cross controlled boundaries.
 - [x] The training-provenance matrix distinguishes known, unknown, and verified exposure.
-- [ ] Freeze eligible training and development IDs privately before Track B.
+- [ ] Freeze eligible training and development IDs privately and verify the frozen run against the reviewed run before Track B.

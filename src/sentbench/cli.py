@@ -50,6 +50,25 @@ def audit_public(
 
 
 @app.command()
+def verify_public(
+    run: Annotated[str, typer.Option(help="Complete public-v2 run to verify offline.")],
+    frozen_from: Annotated[
+        str | None, typer.Option(help="For a freeze, the reviewed run that supplied the IDs.")
+    ] = None,
+):
+    """Check both manifests, split files, exclusions and any frozen supervision against replay."""
+    from .datasets.stage4 import verify_public as verify
+
+    report = verify(run, frozen_from)
+    typer.echo(json.dumps(report, indent=2, sort_keys=True))
+    typer.echo(
+        "Verified frozen Track B IDs and both runs."
+        if report["frozen"]
+        else "Verified both protocols."
+    )
+
+
+@app.command()
 def explain_public(run: Annotated[str, typer.Option(help="Existing Stage 4 run.")]):
     """Explain NusaX linkage and SmSA transfer counts offline without modifying a run."""
     from .datasets.stage4 import explain_public as explain

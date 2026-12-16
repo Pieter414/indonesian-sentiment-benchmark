@@ -50,10 +50,10 @@ free -h
 df -h .
 ```
 
-Run only the sources cleared for this use. For an initial SmSA, NusaX and PRDECT-ID audit:
+Keep `public01` intact as the `public-v1` reference. For the final run, go to [IndoLEM authorization](#authorize-indolem-fold-0) and the [four-source audit](#audit-all-four-sources). For a new partial `public-v2` diagnostic with cleared sources only:
 
 ```bash
-uv run --no-sync sentbench audit-public --run public01 --fetch \
+uv run --no-sync sentbench audit-public --run partial_v2 --fetch \
   --source smsa --source nusax --source prdect_id
 ```
 
@@ -66,15 +66,56 @@ mkdir -p private/stage4/inputs
 install -m 600 "$HOME/Downloads/PRDECT-ID Dataset.csv" private/stage4/inputs/prdect_id-ind-test.csv
 ```
 
-Repeat the same `public01` command with `--fetch`. A download failure leaves the run name available. The loader reuses cached inputs, verifies the CSV against the publisher's v1 SHA-256 and fetches missing files. A checksum mismatch means the staged bytes differ from v1; check that you downloaded the original CSV rather than a ZIP or a browser challenge page.
+Repeat the same `partial_v2` command with `--fetch`. A download failure leaves the run name available. The loader reuses cached inputs, verifies the CSV against the publisher's v1 SHA-256 and fetches missing files. A checksum mismatch means the staged bytes differ from v1. Check that you downloaded the original CSV rather than a ZIP or a browser challenge page.
 
-IndoLEM requires an authorized UTF-8 fold 0 CSV export with `sentence,sentiment` headers in `private/stage4/inputs/`: `indolem-ind-train.csv`, `indolem-ind-validation.csv` (development), `indolem-ind-test.csv`. Confirm the source revision, fold and checksums privately. Once all four sources are present:
+### Authorize IndoLEM fold 0
+
+**Blocked pending evidence.** The [source review](../docs/stages/04-public-datasets.md#indolem-fold-0) has not established upstream permission for both components. Obtain the original terms or written authorization for research use of the Twitter posts and hotel reviews. Record the authority, permitted uses, restrictions, release revision, label evidence and trusted file checksums privately. Do not substitute a mirror or reconstructed split.
+
+After clearance, stage the original UTF-8 CSVs in `private/stage4/inputs/` on the server. Only rename the files. Keep `sentence,sentiment` and the original rows. Confirm `0` negative and `1` positive against upstream evidence. Obtain the expected SHA-256 for each original independently of the working copies.
+
+| Original | Server filename | Reference rows |
+| --- | --- | ---: |
+| `train0.csv` | `indolem-ind-train.csv` | 3,638 |
+| `dev0.csv` | `indolem-ind-validation.csv` | 399 |
+| `test0.csv` | `indolem-ind-test.csv` | 1,011 |
+
+Save the supporting evidence as a nonempty private file `private/stage4/indolem-evidence`. Run `sha256sum private/stage4/indolem-evidence` on the server. The maintainer records the decision in `private/stage4/indolem.json` using this template. Replace the placeholders only after review. Use lowercase hexadecimal SHA-256 values. Keep both files out of Git and chat.
+
+```json
+{
+  "revision": "indolem/indolem@777fdc680cfa85243f08e60045e3d34ca49756ed",
+  "fold": 0,
+  "twitter_research_use": "<approved only when verified>",
+  "hotel_reviews_research_use": "<approved only when verified>",
+  "evidence_sha256": "<evidence digest>",
+  "labels": {"0": "negative", "1": "positive"},
+  "sha256": {
+    "train0.csv": "<train digest>",
+    "dev0.csv": "<development digest>",
+    "test0.csv": "<test digest>"
+  }
+}
+```
+
+Both permission fields must equal `approved`. The software checks the record, evidence digest, split identity, mapping and hashes. The maintainer verifies the content and authority of the evidence. The loader never downloads IndoLEM.
+
+### Audit all four sources
+
+After [server setup](#server-handoff), confirm permissions for all four sources, including SmSA supervision. Use the authorized cache. Compare the three earlier sources' hashes privately against `public01/inputs.json`. Record the commit before the run and keep that checkout through verification. Use fresh run names if the names below already exist.
 
 ```bash
-sources=(--source smsa --source nusax --source prdect_id --source indolem)
-uv run --no-sync sentbench audit-public --run public02 "${sources[@]}"
-uv run --no-sync sentbench validate --dataset stage4-public02-official-smsa-test
+(
+  set -e
+  cd ~/nlp
+  git rev-parse HEAD
+  uv run --no-sync sentbench audit-public --run public02 \
+    --source smsa --source nusax --source prdect_id --source indolem
+  uv run --no-sync sentbench verify-public --run public02
+)
 ```
+
+`verify-public` replays the cached inputs and applied decisions. It compares both manifests, split contents, original groups, candidates, unresolved families, exclusions and private provenance against the run. It prints aggregate counts and exits nonzero on a blocker or mismatch. After success, go to [review and freeze](#review-and-freeze). The `public01` commands below document earlier investigations.
 
 ### Explain a saved audit
 
@@ -137,19 +178,24 @@ The first complete score fixes `result.json`. Replays must match the frozen assi
 
 Keep `private/stage4/runs/public02/` on the server. `official.json` and `controlled.json` contain split fingerprints. `inputs.json` records file hashes. `original_groups.json`, the split files and `excluded.json` preserve the linkage and removal trail. `applied.json` records decisions actually used.
 
-1. Review `candidates.json` privately by key. In `decisions.json` change `pending` to `accept` for a common source or `reject` for distinct sources. Leave uncertain links pending. Retain the snapshot and all keys. Rebuild with the same inputs:
+1. Review [conservative exclusions](../docs/stages/04-public-datasets.md#conservative-exclusion-public-v2). Check official and retained rows, classes, group counts, languages and reasons for losses. `unresolved.json` records private family reasons. Confirm quarantine and zero controlled crossings. Leave uncertain decisions pending. Never import exploratory or unblinded proposals.
+2. Keep `public02` unchanged. Any revision to the inputs, approval, decisions or code requires a fresh audit and verification. A freeze rejects edits to the reviewed run.
+3. After the maintainer confirms the evidence and retained coverage, freeze and replay both runs:
 
-   ```bash
-   uv run --no-sync sentbench audit-public --run public03 --review public02 "${sources[@]}"
-   ```
+```bash
+(
+  set -e
+  cd ~/nlp
+  git rev-parse HEAD
+  uv run --no-sync sentbench audit-public --run frozen01 --review public02 --freeze \
+    --source smsa --source nusax --source prdect_id --source indolem
+  uv run --no-sync sentbench verify-public --run frozen01 --frozen-from public02
+  uv run --no-sync sentbench validate --dataset stage4-frozen01-controlled-smsa-train
+  uv run --no-sync sentbench validate --dataset stage4-frozen01-controlled-smsa-validation
+)
+```
 
-2. Review counts, authorized fingerprints, language alignment, unresolved families and attrition against the [audit policy](../docs/stages/04-public-datasets.md#audit-policy-public-v1). A changed input or policy needs a fresh audit. Record any decision or protocol amendment before the next run.
-3. Only after the maintainer signs off and all blockers are resolved, freeze the controlled SmSA training and development IDs:
-
-   ```bash
-   uv run --no-sync sentbench audit-public --run frozen01 --review public03 --freeze "${sources[@]}"
-   uv run --no-sync sentbench validate --dataset stage4-frozen01-controlled-smsa-train
-   ```
+Return the commit and aggregate terminal output for both command blocks. On failure, stop and send the redacted error with the last relevant lines. Stage 4 remains open until both replays and the training and development checks succeed. Log results in a separate revision. To replay later, use the recorded code revision with the original private inputs and evidence.
 
 The private `frozen01/track_b.json` contains only the controlled version and eligible SmSA training and development IDs. Use `stage4-<run>-<official|controlled>-<source>-<split>` in the harness for nonempty splits. Preserve the run directory; keep row files and split fingerprints out of Git and chat.
 

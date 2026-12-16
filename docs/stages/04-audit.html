@@ -128,7 +128,7 @@
         <div class="legend"><span><i class="kept"></i>Kept</span><span><i class="lost"></i>Removed</span>Expand a row for classes and reasons.</div>
         <div class="labels"><span>Dataset</span><span>Source rows</span><span>Retention</span><span>Controlled</span></div>
         <div id="splits"></div>
-        <p class="hint">Source rows follow the original partitions where available. PRDECT-ID uses the full corpus. IndoLEM uses fold 0.</p>
+        <p class="hint">Source rows follow the original partitions where available. PRDECT-ID uses the full corpus. IndoLEM uses fold 0 of the mixed Twitter and hotel review benchmark.</p>
       </section>
       <aside class="panel">
         <h2>Overlap checks</h2>
@@ -157,7 +157,7 @@
   "demo": true,
   "frozen": false,
   "policy": {
-    "version": "public-v1",
+    "version": "public-v2",
     "normalization": "NFKC, casefold, collapse whitespace",
     "unicode": "15.1.0",
     "near": "character trigram set Jaccard >= 85%, at least 12 characters",
@@ -165,12 +165,13 @@
       "test",
       "validation",
       "train"
-    ]
+    ],
+    "quarantine": "Entire unresolved families and both components of pending pairs"
   },
   "sources": {
     "indolem": {
       "revision": "indolem/indolem@777fdc680cfa85243f08e60045e3d34ca49756ed",
-      "license": "CC BY-SA 4.0 per SEACrowd; verify upstream terms",
+      "license": "Original task terms apply; SEACrowd reports CC BY-SA 4.0",
       "origin": "fold_0_export",
       "task": "sentiment_binary",
       "fields": [
@@ -183,7 +184,7 @@
       ],
       "domain": "mixed",
       "platform": "indolem",
-      "use": "Binary evaluation only; one fold, not a five-fold result"
+      "use": "Twitter and hotel reviews; binary evaluation on fold 0 only"
     },
     "nusax": {
       "revision": "IndoNLP/nusax@75b0be5d982348332509f296e10d9bf9cb66d60f",
@@ -248,6 +249,9 @@
         "classes": {
           "positive": 1
         },
+        "groups_by_class": {
+          "positive": 1
+        },
         "languages": {
           "ind": 1
         }
@@ -256,6 +260,9 @@
         "rows": 1,
         "groups": 1,
         "classes": {
+          "positive": 1
+        },
+        "groups_by_class": {
           "positive": 1
         },
         "languages": {
@@ -275,6 +282,9 @@
         "classes": {
           "negative": 2
         },
+        "groups_by_class": {
+          "negative": 1
+        },
         "languages": {
           "jav": 1,
           "ind": 1
@@ -285,6 +295,9 @@
         "groups": 1,
         "classes": {
           "negative": 2
+        },
+        "groups_by_class": {
+          "negative": 1
         },
         "languages": {
           "jav": 1,
@@ -306,6 +319,9 @@
         "classes": {
           "negative": 1
         },
+        "groups_by_class": {
+          "negative": 1
+        },
         "languages": {
           "ind": 1
         }
@@ -314,6 +330,7 @@
         "rows": 0,
         "groups": 0,
         "classes": {},
+        "groups_by_class": {},
         "languages": {}
       },
       "removed": {
@@ -335,6 +352,11 @@
           "negative": 2,
           "neutral": 2
         },
+        "groups_by_class": {
+          "positive": 2,
+          "negative": 2,
+          "neutral": 2
+        },
         "languages": {
           "ind": 6
         }
@@ -343,6 +365,11 @@
         "rows": 4,
         "groups": 4,
         "classes": {
+          "positive": 1,
+          "negative": 1,
+          "neutral": 2
+        },
+        "groups_by_class": {
           "positive": 1,
           "negative": 1,
           "neutral": 2
@@ -371,6 +398,11 @@
           "neutral": 1,
           "positive": 1
         },
+        "groups_by_class": {
+          "negative": 1,
+          "neutral": 1,
+          "positive": 1
+        },
         "languages": {
           "ind": 3
         }
@@ -379,6 +411,11 @@
         "rows": 3,
         "groups": 3,
         "classes": {
+          "negative": 1,
+          "neutral": 1,
+          "positive": 1
+        },
+        "groups_by_class": {
           "negative": 1,
           "neutral": 1,
           "positive": 1
@@ -401,6 +438,10 @@
           "negative": 1,
           "positive": 1
         },
+        "groups_by_class": {
+          "negative": 1,
+          "positive": 1
+        },
         "languages": {
           "ind": 2
         }
@@ -409,6 +450,9 @@
         "rows": 1,
         "groups": 1,
         "classes": {
+          "positive": 1
+        },
+        "groups_by_class": {
           "positive": 1
         },
         "languages": {
@@ -435,10 +479,25 @@
     "official_cross_split": 2,
     "controlled_cross_split": 0
   },
+  "membership": {
+    "official_groups": 12,
+    "pending_groups": 2,
+    "unresolved_groups": 0,
+    "quarantined_groups": 2,
+    "quarantined_rows": 2,
+    "controlled_groups": 10
+  },
+  "linkage": {
+    "nusax_families_by_split": {
+      "test": {
+        "resolved": 1
+      }
+    },
+    "smsa_train_or_validation_to_nusax_test_groups": 1
+  },
   "blockers": [
     "Synthetic example only",
     "Invalid source records",
-    "Pending near-match decisions",
     "prdect_id test has no controlled examples"
   ],
   "nuansa_original": "unreplicated"
@@ -450,7 +509,7 @@
     const names = {smsa:"SmSA", nusax:"NusaX", indolem:"IndoLEM", prdect_id:"PRDECT-ID"};
     const checks = {
       exact_repeats:"Exact repeats", normalized_only:"Additional normalized matches",
-      near_candidates:"Near matches", pending:"Awaiting review", accept:"Accepted links",
+      near_candidates:"Near matches", pending:"Pending pairs", accept:"Accepted links",
       reject:"Rejected links", parallel_families:"Parallel families", unresolved_parallel:"Unresolved families"
     };
     const format = n => n.toLocaleString("en-US");
@@ -477,6 +536,7 @@
       for (const [label,value] of [
         ["Source classes",list(o.classes)],["Controlled classes",list(c.classes)],
         ["Connected groups",`${format(o.groups)} → ${format(c.groups)}`],
+        ...(c.groups_by_class ? [["Retained groups by class",list(c.groups_by_class)]] : []),
         ["Controlled languages",list(c.languages)],["Removed classes",list(s.removed)],
         ["Removal reasons",list(s.reasons)],["Invalid input",list(s.invalid)],
         ["Split origin",info.origin.replaceAll("_"," ")],["Scope",info.use],
@@ -493,6 +553,7 @@
       const valid = n => Number.isSafeInteger(n) && n>=0;
       const counts = obj => Object.values(obj).every(valid);
       if (report.schema!=="sentbench-public-v1" || typeof report.demo!=="boolean" ||
+          (policy.version==="public-v2" && !["quarantined_groups","quarantined_rows","controlled_groups"].every(k=>valid(report.membership[k]))) ||
           typeof report.frozen!=="boolean" || !Array.isArray(blockers) || !blockers.every(x=>typeof x==="string") ||
           !Array.isArray(splits) || !splits.length || typeof policy.near!=="string" ||
           ![...Object.keys(checks),"official_cross_split","controlled_cross_split"].every(k=>valid(a[k])) ||
@@ -522,6 +583,17 @@
         add(row,"dt",label);
         add(row,"dd",format(key==="invalid" ? total(splits.map(s=>sum(s.invalid))) : a[key]));
       }
+      if (report.membership) {
+        for (const [key,label] of Object.entries({
+          quarantined_groups:"Quarantined groups", quarantined_rows:"Quarantined rows",
+          controlled_groups:"Retained groups"
+        })) {
+          const row = add($("checks"),"div","");
+          row.className = "row";
+          add(row,"dt",label);
+          add(row,"dd",format(report.membership[key]));
+        }
+      }
       const status = $("status");
       status.replaceChildren();
       status.className = blockers.length ? "warning" : "hint";
@@ -530,7 +602,7 @@
         const ul = add(status,"ul","");
         for (const item of blockers) add(ul,"li",item);
       } else add(status,"p",report.frozen ? "Training and development IDs frozen." : "Awaiting maintainer sign-off.");
-      $("method").textContent = `Near-match rule: ${policy.near}.`;
+      $("method").textContent = `${policy.version} · ${policy.near}. Crossing counts cover identified links only.`;
     }
     const demo = JSON.parse($("demo").textContent);
     $("filter").onchange = e => {
