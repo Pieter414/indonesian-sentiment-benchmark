@@ -107,6 +107,21 @@ Exploratory, after the `public01` replay and before retrieving its unmatched fam
 
 Use the [mapping commands](../scripts/README.md#map-unmatched-nusax-families) on `public01` with [nusax-map-v1](../docs/stages/04-public-datasets.md#unmatched-family-review--nusax-map-v1). Record the committed revision with the run. CPU, deterministic, no sampling or seed. Report best eligible score bands for all 521 families, short queries, alphanumeric matches, empty shortlists and human selections by band. No eligible candidate near the cutoff would contradict the narrow threshold explanation. Similarity alone cannot verify a link; record ambiguous cases separately. No results yet.
 
+## P04b–c · Retrieval and exploratory pilot · 2026-12-16
+
+Researcher-pasted aggregate output from [mapping and verification](../scripts/README.md#map-unmatched-nusax-families) on `public01`. Mapping revision `e9afc581b44ce65d9f19fdf79160f228090cf6af`, `nusax-map-v1`, deterministic CPU. The 521 families comprised 254 train, 52 validation and 215 test. All had a shortlist; 111 had at least one candidate with the same alphanumeric sequence. This count overlaps the bands below.
+
+| Best eligible Jaccard | Families | Proposed | None shown | Pending |
+| --- | ---: | ---: | ---: | ---: |
+| [0.80, 0.85) | 139 | 12 | 0 | 127 |
+| [0.70, 0.80) | 175 | 15 | 0 | 160 |
+| [0.50, 0.70) | 163 | 12 | 0 | 151 |
+| Below 0.50 | 44 | 0 | 1 | 43 |
+
+The researcher expected a plausible source in roughly half or fewer of the 40 pilot shortlists, with easier matches at higher similarity. The reviewer proposed 39 sources, including 12 selected candidates in [0.80, 0.85), and chose **None shown** once. No proposal involved multiple normalized duplicate rows or the same source proposed by two families. The reviewer reported wording and brand changes. The pilot exceeded the prediction for shortlist retrieval but provides little information below 0.50 and does not establish top-ranked accuracy.
+
+The 438 pending families at or above 0.50 form a separate validation population. Keep the pilot export private and unchanged. No validation result or change to controlled membership is recorded here.
+
 ## Before the run
 
 ```text
