@@ -14,13 +14,15 @@ Allow roughly 10–15 weeks for one primary researcher with annotator support an
 | [2. Harness](stages/02-harness.md) | 4–7 days | Task boundaries agreed | Prediction and scoring run independently |
 | [3. Correctness](stages/03-correctness.md) | 3–5 days | Core contracts available | Three-system smoke report reproduces offline |
 | [4. Public datasets](stages/04-public-datasets.md) | 5–7 days | Release 0 | Audited official and overlap-controlled splits |
-| [5. Independent benchmark](stages/05-independent-benchmark.md) | 2–4 weeks | Sampling permissions and annotation guide | Private benchmark freeze with agreement report |
+| [5. Independent benchmark](stages/05-independent-benchmark.md) | 2–4 weeks, provisional | Guide trial and methodology in parallel with Stage 4. Benchmark annotation requires F2–F4. | Verified [F5 private freeze](stages/05-independent-benchmark.md#freeze-sequence) with agreement and support reports |
 | [6. Released systems](stages/06-released-systems.md) | 3–5 days | Frozen evaluation sets and system specifications | Six-system Track A report |
 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | 1–2 weeks | Audited training splits and frozen training protocol | Seven encoders, two classical baselines, and seed-level results |
 | [8. Extensions](stages/08-extensions.md) | 2–4 weeks | Release 1 review | Targeted follow-ups and fresh confirmatory evidence where needed |
 | [9. Publication](stages/09-publication.md) | 1–2 weeks | Primary analyses complete | Reproducible tables, figures, and manuscript |
 
 Start annotator recruitment and permission requests in Stage 1. Run Stages 4 and 5 in parallel. Stage 7 development runs can start once Stage 4 closes. Freeze both tracks' primary comparisons before inspecting either track's test results.
+
+Stage 5 has a [pre-result design](stages/05-independent-benchmark.md#pilot-sampling-plan). Review the trial before freezing the guide. Confirm source permissions and reviewer capacity, then [choose a feasible allocation](stages/05-quality-statistics.md#choose-a-feasible-design) before drawing the inventory. Verify independence against the four-source Stage 4 freeze. If support falls short, identify unavailable contrasts explicitly.
 
 ## Release criteria
 

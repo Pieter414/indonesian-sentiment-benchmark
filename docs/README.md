@@ -6,6 +6,8 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 **[Stage 4 in progress](stages/04-public-datasets.md).** `public-v2` uses conservative exclusion. [SmSA supervision and IndoLEM sentiment permissions](stages/04-public-datasets.md#research-use-evidence), the four-source server audit and freeze verification remain open. Review outstanding permissions on 2026-12-23. The [audit dashboard](stages/04-audit.html) opens offline with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
+**[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The coordinator protocols cover [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md). The final guide and allocation await trial review and feasibility evidence.
+
 ## Research design
 
 | Read this page | To answer |

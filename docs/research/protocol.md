@@ -21,8 +21,8 @@ Nuansa can appear beside Track B as a practical reference. Its supervised histor
 ## Evaluation populations
 
 - Use [public datasets](../stages/04-public-datasets.md) for continuity. Distinguish exposure to a source from verified overlap with specific test items.
-- Use [natural comments](../stages/05-independent-benchmark.md) for the primary comparison. Report the sampling design, label counts, exclusions, and number of independent groups.
-- Use constructed examples for diagnosis. Their failure rates do not estimate how common a phenomenon is in production.
+- Use [independently sampled and reannotated natural comments](../stages/05-natural-acquisition.md) for the primary comparison. Report the sampling design, label counts, exclusions, and number of independent groups.
+- Use [matched constructed families](../stages/05-diagnostic-construction.md) for C2 and C3. Report genuine praise controls separately. Diagnostic failure rates do not estimate how common a phenomenon is in production.
 - Group source texts, translations, and derived variants across split boundaries. Preserve thread IDs for resampling. Keep held-out examples out of training, development, and preprocessing design.
 
 ## Metrics and denominators
@@ -59,7 +59,7 @@ The proposed confirmatory family is [C1–C3](hypotheses.md). All other contrast
 - For C2 and C3, require complete validated families and every planned model and seed. Missing components block the affected confirmatory contrast. Report descriptive coverage rather than shrinking the roster after seeing results.
 - Use 10,000 paired group bootstrap draws with seed `20261215`. Sample source groups or threads within sampling strata for C1. Keep connected groups intact across domains if necessary and reapply domain weights. For C2 and C3 draw whole scenarios. Use the same draw for all systems and seeds. Report invalid draws and withhold inference if the estimand lacks support.
 - Report two-sided 95% percentile intervals for each difference, conditional on the fitted models. For formal claims, use Holm correction at family level 0.05 on two-sided centered bootstrap p-values: `(1 + count(abs(draw − observed) >= abs(observed))) / (1 + valid_draws)`. Keep the family size at three, assigning unavailable tests p = 1 for adjustment only. Report training-seed variation separately.
-- Candidate practical margins are 0.02 macro-F1 for C1 and 0.05 recall difference for C2 and C3 on a 0–1 scale. These are design proposals, not measured noise. Validate them and minimum group counts using trial-only precision simulations before freezing. Treat effects below measured noise as indistinguishable. A non-significant result alone does not establish equivalence.
+- Candidate practical margins are 0.02 macro-F1 for C1 and 0.05 recall difference for C2 and C3 on a 0–1 scale. These are design proposals, not measured noise. Justify the margins and derive minimum class and group support using [pre-annotation precision simulations](../stages/05-quality-statistics.md#plan-sample-size) with explicit assumptions or disjoint feasibility evidence. The guide trial informs review burden, not natural prevalence or model errors. Treat effects below measured noise as indistinguishable. A non-significant result alone does not establish equivalence.
 
 ## Decisions due before execution
 
@@ -67,8 +67,9 @@ The proposed confirmatory family is [C1–C3](hypotheses.md). All other contrast
 | --- | --- | --- |
 | Before remote smoke inference (Stage 3) | Researcher | [Verify the two 12 GB devices](feasibility.md#compute), remote workflow, compute allowance, loading checks, and exact processor revisions |
 | Before final split preparation (Stage 4) | Dataset maintainer | Source permissions, linkage policy, exposure matrix, authorized fingerprints, and any unresolved transfers |
-| Before natural collection or the annotation trial (Stage 5) | Annotation lead | Written permission for each natural source before collection. [Independent reviewers and adjudication](feasibility.md#fieldwork) for each included language before annotation. |
-| After the trial, before final annotation | Annotation lead and researcher | Language list, exclusions, sampling weights, validated pair design, minimum support, practical margins, and feasibility of each contrast |
+| Before natural acquisition or independent review (Stage 5) | Annotation lead | Written permission for each source before access. [Independent reviewers and adjudication](feasibility.md#fieldwork) for each included language before annotation. |
+| After the trial, before benchmark annotation | Annotation lead and researcher | [F2–F4](../stages/05-independent-benchmark.md#freeze-sequence): guide, languages, staffing, sampling weights, practical margins, minimum support, allocation, validation assignments and private inventory |
+| Before benchmark predictions | Dataset maintainer and annotation lead | F5: verified membership, group isolation, final labels, exclusions, diagnostic validation and achieved support |
 | After development pilots, before either track's test scores (Stages 6–7) | Researcher | Final training grid, resource cap, fixed checkpoints, comparison list, scripts, immutable protocol revision, and signed-off deviations |
 
 ## Freeze checklist

@@ -37,9 +37,11 @@ On 2026-12-16 the researcher reported laboratory approval for the [60-comment gu
 | Indonesian–Javanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 | Indonesian–Sundanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 
-These requirements apply to newly authored cases. Existing NusaX translations follow the [public dataset audit](../stages/04-public-datasets.md).
+Confirm coverage for each language in newly annotated material, including reannotated public comments. Existing NusaX translations follow the [public dataset audit](../stages/04-public-datasets.md).
 
-**Before collecting natural comments:** secure written research permission for a de-identified partner export or a platform-approved sample. No source is approved yet. Record the authorized use, collection window, retention period, and redistribution terms privately.
+**No independent natural source is approved yet.** Screen [published corpus revisions](../stages/05-natural-acquisition.md#screen-a-corpus-revision) first. Verify written research and reannotation rights before obtaining comments. New partner exports or platform samples remain deferred. Record the authorized use, collection window, retention period and redistribution terms privately.
+
+Trial approval and staffing apply to the guide trial. Confirm institutional support, two independent reviewers, a separate adjudicator and available hours for the benchmark round. [Diagnostic validators](../stages/05-diagnostic-construction.md#validate-in-two-passes) must be independent of authorship. Budget both validation passes and possible family losses in the [capacity review](../stages/05-quality-statistics.md#choose-a-feasible-design).
 
 If permission or coverage falls short, continue the public benchmark and mark unsupported claims unavailable. Speaker-authored diagnostics can test style but cannot stand in for a natural population.
 

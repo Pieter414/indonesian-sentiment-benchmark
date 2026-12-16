@@ -60,6 +60,24 @@ The [source review](../docs/stages/04-public-datasets.md#research-use-evidence) 
 
 Bind the existing SmSA supervision requirement to the full `public-v2` audit alongside the IndoLEM record. Replacing either decision or its evidence requires a fresh review. Limit active permission research to the agreed window, 2026-12-17 through 2026-12-23. If IndoLEM remains unresolved, request an explicit decision on deferral before amending the four-source requirement. Keep `public01` and the overlap policy intact.
 
+## 2026-12-16 · D15 · Stage 5 methodology
+
+The researcher adopted [F1](../docs/stages/05-independent-benchmark.md#freeze-sequence) under protocol v0.2 and D12–D14 while the [guide trial](experiment_log.md#p05a--annotation-guide-trial--planned-2026-12-16) was underway. No reviewer responses or benchmark predictions informed this decision.
+
+Screen existing natural corpora for permission, provenance, independent sampling and overlap before reannotation. Preserve the five-domain C1 weighting. Use complete six-text scenarios for C2 and C3, with genuine praise outside the contrasts. Count independent groups and budget rejected attempts. The illustrative text total and a fixed kappa cutoff cannot establish readiness.
+
+The guide trial informs the evidence review and workload. Plan precision from declared assumptions or separate feasibility evidence. Record the final guide, sample sizes, support requirements and achieved coverage at the later freezes. C1–C3 and the four-source Stage 4 requirement still apply.
+
+F1 file identities (`git hash-object <path>` from the repository root):
+
+| Document | Git blob |
+| --- | --- |
+| [Stage 5 workflow and exclusions](../docs/stages/05-independent-benchmark.md) | `7ceeaadfaca77c52209eb809114a08386750ff34` |
+| [Natural acquisition](../docs/stages/05-natural-acquisition.md) | `1f3bbd18e1636fc5046af434709682db75b40664` |
+| [Diagnostic construction](../docs/stages/05-diagnostic-construction.md) | `ea7c32c79ef2f47bb965ce7fe025dabee27e49ea` |
+| [Quality and sizing](../docs/stages/05-quality-statistics.md) | `432114a367e4c1b3ebec6a16b28cf6baa18210ff` |
+| [Evaluation protocol](../docs/research/protocol.md) | `3940c32fb0282f6067979ac0e96440f7da6731ee` |
+
 ## Entry template
 
 ```text

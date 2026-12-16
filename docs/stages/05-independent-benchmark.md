@@ -2,11 +2,17 @@
 
 [Previous: public datasets](04-public-datasets.md) · [Roadmap](../roadmap.md) · [Next: released systems](06-released-systems.md)
 
-Build three collections with distinct purposes. Natural comments estimate performance under a declared sampling design. Constructed examples and pairs test specific behaviours.
+**Methodology recorded · 2026-12-16 · [D15](../../research/decisions.md#2026-12-16--d15--stage-5-methodology).** [F1](#freeze-sequence) covers the design. The final guide, source approvals, sample sizes and benchmark inventory remain open.
 
 **Independent guide trial in progress.** [Annotation Protocol v0.1](#annotation-protocol-v01) is provisional. The [Indonesian reviewer guide](05-annotation-id.md) is the handout. Wait for both final submissions before [analyzing agreement and adjudicating](../../scripts/README.md#stage-5-guide-trial-analysis).
 
 **Public datasets first.** Use the [public reference benchmark](04-public-datasets.md) before curating new natural comments. Public scores remain separate from the independent benchmark. SmSA is a supervision source, not an independent C1 test. Keep C1 pending until an eligible natural sample exists under the [evaluation protocol](../research/protocol.md#planned-analysis).
+
+| Coordinator protocol | Decision it supports |
+| --- | --- |
+| [Natural acquisition](05-natural-acquisition.md) | Can we draw an independent sample covering all five C1 domains? |
+| [Diagnostic construction](05-diagnostic-construction.md) | Which complete families support C2 and C3, and which controls test genuine praise? |
+| [Annotation quality and sample size](05-quality-statistics.md) | Is the guide ready, and which comparisons can the available reviewers support at the required precision? |
 
 ## Annotation Protocol v0.1
 
@@ -48,34 +54,66 @@ Review systematic disagreements before freezing the guide. If the rule changes m
 
 ## Pilot sampling plan
 
-| Collection | Proposed size | Sampling unit |
-| --- | ---: | --- |
-| Natural comments | 1,000 | Comment, with thread and source links |
-| Single diagnostics | 280 | Human-validated case |
-| Paired diagnostics | 150 pairs | Original and validated transformation |
+| Collection | Selection unit | Analysis unit |
+| --- | --- | --- |
+| Natural comments for C1 | Random comment within a declared domain | Connected source group or thread, with equal domain weights |
+| Matched negatives for C2 and C3 | One scenario in two registers and three conditions | Complete independent six-text family |
+| Genuine praise controls | Validated positive text in either register | Separate control results by register, preserving source groups |
 
-The proposed natural pilot allocates 200 comments each to product reviews, buyer interactions, delivery and customer service, app and service reviews, and general social media. Assign each sampled comment one primary stratum and separate multi-label tags. This allocation estimates performance on a balanced domain mixture, not platform prevalence.
-
-For [C2 and C3](../research/hypotheses.md), plan in complete scenario families rather than isolated pairs. Every family has two registers and three conditions. Reconcile the illustrative item counts with trial-based precision before freezing the inventory. Keep related versions in the same split and bootstrap group.
-
-Sample before seeing any model predictions. Record the collection period, platform, domain, product category, language mixture, permission basis, and redistribution limits. Remove unnecessary identifiers. Keep sensitive text and test labels in private storage.
-
-Plan final sample size from independent groups, class support, and the precision needed for the primary contrasts. The pilot targets alone offer no power guarantee.
+The earlier 1,580-text illustration is not a quota. Choose submitted counts from [precision and capacity](05-quality-statistics.md#choose-a-feasible-design). Count retained texts and independent groups separately. Keep other single cases and pairs exploratory.
 
 ## Annotation workflow
 
 1. Use the [provisional guide](05-annotation-id.md) for the [independent trial](#independent-guide-trial).
-2. Review disagreements, revise the guide, then freeze it before the benchmark round.
+2. Apply the [guide review criteria](05-quality-statistics.md#decide-whether-the-guide-is-ready). Freeze the reviewed guide and complete F3 and F4 before benchmark annotation.
 3. Assign each item independently to two annotators who understand its languages. Hide model predictions and the other annotator's label.
-4. Measure raw agreement and Cohen's kappa or a justified alternative before adjudication. Report disagreements by label, language, and domain.
+4. Record [agreement and evidence quality](05-quality-statistics.md#review-independent-annotations) before adjudication. Preserve all initial decisions, including agreed indeterminate responses.
 5. Adjudicate disagreements. Record the final label, eligibility, flags, exclusion reasons, and adjudication rate.
-6. Audit related examples using the [source-group procedure](04-public-datasets.md). Freeze the inputs, gold annotations, and fingerprint privately.
+6. Complete [independent construction checks](05-diagnostic-construction.md#validate-in-two-passes) for diagnostics. Recheck related groups and reconcile exclusions before the private gold freeze.
 
 Keep `mixed`, `ambiguous`, `context_required`, and `target_required` flags. Only clearly adjudicated sentence-level examples enter the primary task. Report excluded counts by reason. A mixed opinion is not automatically neutral. Multiple-target examples and aspect-based tasks such as CASA and HoASA require a separate protocol.
 
+## Exclusion record
+
+Record the stage, opaque ID, connected group, disposition, primary reason, additional flags, reviewer code and revision privately. Use the first decisive reason in processing order. If several apply at the same step, use the first applicable code below. Preserve flags without counting an exclusion twice.
+
+| Code | When to exclude |
+| --- | --- |
+| `permission` | Authorization is absent, withdrawn or does not cover the intended use. Stop at source level if access is unauthorized. |
+| `provenance` | Origin or sampling eligibility cannot be verified. |
+| `privacy` | The comment cannot be safely de-identified while preserving its meaning. |
+| `trial_related` | A guide, discussion, trial or feasibility example or its relative would enter the test. |
+| `overlap` | A prohibited or unresolved source link affects the connected group. |
+| `task_mismatch` | The material falls outside the declared sampling frame or sentence-level task. |
+| `language_support` | Qualified independent review and adjudication are unavailable for the language used. |
+| `context_required` | The final decision requires missing context. |
+| `target_required` | The final decision depends on specifying a target. |
+| `indeterminate` | Other competing readings remain unresolved after review. |
+| `invalid_manipulation` | A diagnostic fails its intended construction or control check. |
+| `incomplete_family` | A required cell is missing or excluded. Record the failed item's reason separately. |
+
+Keep source decisions, item losses and family losses in separate totals. Reconcile each reviewed ID to one retained or excluded disposition before F5. Incomplete responses block review. They are not labels. Never exclude an item on the basis of a prediction.
+
+## Freeze sequence
+
+| Freeze | Required record | Status |
+| --- | --- | --- |
+| F1 · Methodology | [D15](../../research/decisions.md#2026-12-16--d15--stage-5-methodology), acquisition, construction, review, sizing and exclusion rules | Specified before trial analysis |
+| F2 · Annotation protocol | Both trial submissions, pre-adjudication report, adjudication, guide decision, necessary retest, frozen guide and qualified reviewers by language | Await trial review and staffing |
+| F3 · Sampling design | Authorized frames, support and precision requirements, allocation, capacity, seeds, reserve order rule, stopping limits and simulation record | Await feasibility |
+| F4 · Inventory | Selected texts, controls, opaque IDs, source and family links, reserve use, packet orders and private fingerprints | Before benchmark annotation |
+| F5 · Gold benchmark | Original judgments, adjudications, validation, exclusions, support report, overlap checks and verified private fingerprints | Before any benchmark prediction |
+| F6 · Confirmatory evaluation | [Experimental protocol](../research/protocol.md#freeze-checklist), model revisions, training settings, seeds, comparisons and scoring rules for both tracks | Stages 6–7, before test results |
+
+Record the date, responsible role, exact revision and predecessor for each freeze. Track readiness by collection. If a natural source is missing, C1 stays pending. Independently authorized diagnostics can proceed through their own checks without supplying evidence for C1. The four-source Stage 4 requirement still applies to controlled training.
+
+Keep private inputs, gold, identifying links and responses out of Git. Keep gold separate from model inputs. Share only permitted documentation and aggregates. On the authorized server, reproduce the selected IDs, group membership and fingerprints from the frozen inputs and decisions. Stop on any discrepancy.
+
+For an amendment, record the reason, evidence already seen and affected comparisons in the [decision log](../../research/decisions.md). Respect withdrawals and retention limits. Version the changed record and recheck dependent freezes. A change informed by test outcomes requires fresh independent confirmation.
+
 ## Diagnostic case inventory
 
-Examples below illustrate test construction. They are neither gold labels nor observations of model failures.
+These illustrations and the pairs below are outside the test inventory. Use the [matched design](05-diagnostic-construction.md) for C2 and C3. Defer other transformations until primary coverage is feasible.
 
 | Phenomenon | Example or construction | What to inspect |
 | --- | --- | --- |
@@ -107,9 +145,9 @@ Validate both labels, naturalness, and the intended relation independently. Keep
 
 ## Completion checklist
 
-- [ ] Sampling, permissions, and de-identification documented.
-- [ ] Trial items excluded from the test suite. Annotation guide frozen.
-- [ ] Two independent annotations, agreement report, adjudication, and exclusion counts available.
-- [ ] Paired relationships and source groups validated.
-- [ ] Private pilot frozen before model comparisons.
+- [x] F1 methodology specified independently of annotation answers.
+- [ ] F2 trial reviewed, guide frozen and benchmark reviewers confirmed.
+- [ ] F3 permissions, de-identification, precision, staffing and sampling decisions recorded.
+- [ ] F4 inventory verified, with trial families excluded and connected groups isolated.
+- [ ] F5 independent annotations, agreement, adjudication, exclusions and validated families reconciled. Private freeze verified against the Stage 4 reference and supervision IDs.
 - [ ] Reserve a fresh holdout for any hypotheses prompted by pilot results.
