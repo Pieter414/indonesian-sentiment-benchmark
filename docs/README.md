@@ -4,7 +4,7 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
-**Release 0 complete · 2026-12-16.** The [Stage 3 checks](stages/03-correctness.md) passed and the [human review](../research/experiment_log.md#release-0-closeout) confirmed the fixture. Next: [Stage 4 — integrate public datasets and audit overlap](stages/04-public-datasets.md).
+**[Stage 4 in progress](stages/04-public-datasets.md).** The [audit dashboard](stages/04-audit.html) opens offline with synthetic counts. Public-source validation, review and the private split freeze remain pending. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
 ## Research design
 
@@ -26,7 +26,7 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 | 0 | [1. Research protocol](stages/01-protocol.md) | Complete: research design, evidence review, and resource assessment |
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Complete: CLI, validated manifests, prediction cache, and offline replay |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Complete: human review, three-classifier smoke runs and offline replay |
-| 1 | [4. Public datasets](stages/04-public-datasets.md) | Overlap audit and split manifests |
+| 1 | [4. Public datasets](stages/04-public-datasets.md) | [Remote audit](../scripts/README.md#stage-4-public-audit) and [split dashboard](stages/04-audit.html) |
 | 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | Adjudicated comments and diagnostic pairs |
 | 1 | [6. Released systems](stages/06-released-systems.md) | Track A comparison |
 | 1 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | Track B comparison |

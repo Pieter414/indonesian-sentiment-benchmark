@@ -13,3 +13,5 @@ uv run --locked ruff format --check src/sentbench tests
 [Release 0 tests](test_release0.py) run the 100-case fixture through simulated heads. They check processor behavior, the hand-calculated confusion matrix, consistently wrong pairs, shuffled batches, tokenizer revision changes, expected errors and isolated report replay. They also verify that a stale report or a changed decision fails the check.
 
 Run the [Release 0 checkpoint checks](../docs/stages/03-correctness.md) separately on the remote server. Never include private test items in fixtures.
+
+[Stage 4 tests](test_stage4.py) use invented records to check source mappings, transitive exclusions, parallel families, the near-match threshold, private review replay, the offline demo, split fingerprint checks and Track B freeze eligibility.

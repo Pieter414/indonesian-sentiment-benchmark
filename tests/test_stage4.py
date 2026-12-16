@@ -1,0 +1,178 @@
+import json
+from itertools import combinations
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from sentbench.cli import app
+from sentbench.datasets import stage4
+from sentbench.datasets.audit import Decisions, audit, near_matches
+from sentbench.datasets.loaders import prepare
+from sentbench.datasets.public import SOURCES, Corpus, InputFile, demo_corpus
+from sentbench.registry import load_config
+from sentbench.schemas import Dataset
+
+
+def test_source_specific_labels_and_original_text():
+    c = Corpus()
+    c.add(InputFile("smsa", "train"), "  ａBa  \t0\napa\t2\n".encode())
+    c.add(InputFile("nusax", "test"), b"id,text,label\n3,apa,0\n4,aba,2\n")
+    c.add(
+        InputFile("prdect_id", "test"),
+        b'Emotion;Sentiment;Customer Review\nLove;Negative;"Rusak; parah"\nLove;Neutral;abc\n',
+    )
+    c.add(InputFile("indolem", "test"), b"sentence,sentiment\nok,1\n,0\nwrong-width\n")
+    assert [r.label for r in c.rows] == [
+        "positive",
+        "negative",
+        "negative",
+        "positive",
+        "negative",
+        "positive",
+    ]
+    assert c.invalid == {
+        ("prdect_id", "test", "label"): 1,
+        ("indolem", "test", "text"): 1,
+        ("indolem", "test", "width"): 1,
+    }
+    result = audit(c)
+    assert any(r.text == "  ａBa  " for r in result.official)
+    assert any(r.text == "Rusak; parah" for r in result.controlled)
+    assert result.counts["official_cross_split"] == 2
+    assert all(r.split == "test" for r in result.controlled)
+    with pytest.raises(ValueError, match="duplicate ID"):
+        Corpus().add(InputFile("nusax", "test"), b"id,text,label\n1,foo,0\n1,bar,1")
+
+
+def test_family_link_must_be_via_indonesian_and_propagates_to_other_languages():
+    c = demo_corpus()
+    result = audit(c)
+    family = [r for r in result.official if r.source == "nusax" or r.text == "pesanan terlambat"]
+    assert len(family) == 3 and len({r.source_group for r in family}) == 1
+    assert {r.language for r in result.controlled if r.source == "nusax"} == {"ind", "jav"}
+    assert not any(r.text == "pesanan terlambat" for r in result.controlled)
+    c.add(InputFile("nusax", "validation", "ind"), b"id,text,label\n2,abc,positive")
+    c.add(InputFile("nusax", "validation", "jav"), b"id,text,label\n2,Barang bagus,positive")
+    result = audit(c)
+    assert result.counts["unresolved_parallel"] == 1
+    assert not any(r.text in ("abc", "Barang bagus") for r in result.controlled)
+
+
+def test_transitive_source_thread_and_pair_links_preserve_boundaries():
+    c = Corpus()
+    c.add(
+        InputFile("indolem", "train"),
+        b"sentence,sentiment,pair_id,thread_id,source_id\na,0,p,,\nb,1,p,t,\nc,1,,t,x",
+    )
+    c.add(InputFile("indolem", "validation"), b"sentence,sentiment,source_id\nd,0,x")
+    c.add(InputFile("smsa", "test"), b"D\tnegative")
+    result = audit(c)
+    assert len(result.official) == 5
+    assert [r.text for r in result.controlled] == ["D"]
+    assert result.counts["controlled_cross_split"] == 0
+    assert set(result.excluded.values()) == {"higher_priority_split"}
+
+
+def test_candidate_search_matches_exhaustive_jaccard_at_boundary():
+    base = "abcdefghijklmnopqrstuv"
+    texts = {str(i): base[:i] for i in range(10, 23)}
+    texts.update({"repeated": "a" * 20, "long": "a" * 55, "short": "a" * 11, "other": base + "XYZ"})
+    grams = {k: {s[i : i + 3] for i in range(len(s) - 2)} for k, s in texts.items() if len(s) >= 12}
+    expected = {
+        frozenset((a, b))
+        for a, b in combinations(grams, 2)
+        if len(grams[a] & grams[b]) / len(grams[a] | grams[b]) >= 0.85
+    }
+    actual = {frozenset((a, b)) for a, b, _ in near_matches(texts)}
+    assert frozenset(("19", "22")) in actual
+    assert actual == expected
+
+
+def test_near_review_quarantines_then_accepts_or_rejects_and_detects_drift():
+    c = Corpus()
+    c.add(InputFile("smsa", "train"), b"Barangnya belum juga dikirim\tnegative")
+    c.add(InputFile("smsa", "test"), b"Barangnya belum juga dikirim!\tnegative")
+    pending = audit(c)
+    assert not pending.controlled
+    (key,) = pending.review.decisions
+
+    def decide(value):
+        return Decisions(snapshot=pending.review.snapshot, decisions={key: value})
+
+    assert [r.split for r in audit(c, decide("accept")).controlled] == ["test"]
+    assert len(audit(c, decide("reject")).controlled) == 2
+    with pytest.raises(ValueError, match="Missing candidate"):
+        audit(c, Decisions(snapshot=pending.review.snapshot, decisions={}))
+    c.add(InputFile("smsa", "validation"), b"halo\tneutral")
+    with pytest.raises(ValueError, match="different inputs"):
+        audit(c, decide("accept"))
+
+
+def test_cli_demo_replay_summary_privacy_and_split_integrity():
+    result = CliRunner().invoke(
+        app, ["audit-public", "--run", "demo", "--demo"], catch_exceptions=False
+    )
+    assert result.exit_code == 0 and "Synthetic demo" in result.output
+    root = stage4.folder("demo")
+    report = json.loads((root / "summary.json").read_bytes())
+    page = (Path(__file__).resolve().parents[1] / "docs/stages/04-audit.html").read_text()
+    embedded = json.loads(
+        page.split('<script id="demo" type="application/json">')[1].split("</script>")[0]
+    )
+    report.pop("code_revision")
+    assert report["policy"].pop("unicode")
+    embedded["policy"].pop("unicode")
+    assert report == embedded
+    summary = json.dumps(report)
+    assert all(r.text not in summary and r.example_id not in summary for r in demo_corpus().rows)
+    assert "fingerprints" not in summary and "snapshot" not in summary
+    key = "stage4-demo-controlled-smsa-train"
+    dataset = load_config("datasets", key, Dataset)
+    model_inputs, gold = prepare(dataset)
+    assert len(model_inputs) == len(gold) == 4
+    assert all(set(x.model_dump()) == {"text", "example_id"} for x in model_inputs)
+    assert len(load_config("datasets", "stage4-demo-official-smsa-train", Dataset).examples) == 6
+    assert not (root / "track_b.json").exists()
+    with pytest.raises(ValueError, match="already exists"):
+        stage4.build("demo", [], demo=True)
+    path = root / f"{key}.json"
+    path.write_text(path.read_text().replace("Rasanya enak", "tampered"))
+    with pytest.raises(ValueError, match="fingerprint"):
+        load_config("datasets", key, Dataset)
+    decisions = json.loads((root / "decisions.json").read_bytes())
+    (candidate,) = decisions["decisions"]
+    decisions["decisions"][candidate] = "reject"
+    (root / "decisions.json").write_text(json.dumps(decisions))
+    reviewed = stage4.build("second", [], demo=True, review="demo")
+    assert reviewed["audit"]["pending"] == 0 and reviewed["audit"]["reject"] == 1
+
+
+def test_freeze_only_complete_reviewed_smsa_supervision(monkeypatch):
+    def miniature(spec, fetch):
+        split = spec.split
+        if spec.source == "smsa":
+            return f"{split} bagus\tpositive\n{split} ok\tneutral\n{split} rusak\tnegative".encode()
+        if spec.source == "nusax":
+            return f"id,text,label\n1,{split} bagus,positive".encode()
+        if spec.source == "indolem":
+            return f"sentence,sentiment\n{split} indo,1".encode()
+        return b"Customer Review,Sentiment\nhebat,Positive"
+
+    monkeypatch.setattr(stage4, "read_input", miniature)
+    sources = list(SOURCES)
+    first = stage4.build("first", sources)
+    assert any("reference counts" in s for s in first["blockers"])
+    with pytest.raises(ValueError, match="Cannot freeze"):
+        stage4.build("blocked", sources, review="first", freeze=True)
+    assert not stage4.folder("blocked").exists()
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    stage4.build("complete", sources)
+    report = stage4.build("frozen", sources, review="complete", freeze=True)
+    assert report["frozen"] and not report["blockers"]
+    ids = json.loads((stage4.folder("frozen") / "track_b.json").read_bytes())
+    assert set(ids) == {"train", "validation", "version"}
+    for split in ("train", "validation"):
+        dataset = load_config("datasets", f"stage4-frozen-controlled-smsa-{split}", Dataset)
+        assert len(ids[split]) == 3 and ids[split] == [r.example_id for r in dataset.examples]
+        assert ids["version"] == dataset.manifest.version

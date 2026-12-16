@@ -20,6 +20,35 @@ app = typer.Typer(
 
 
 @app.command()
+def audit_public(
+    run: Annotated[str, typer.Option(help="New private run name.")],
+    source: Annotated[list[str] | None, typer.Option(help="Repeat per authorized source.")] = None,
+    demo: Annotated[bool, typer.Option(help="Use only synthetic examples.")] = False,
+    fetch: Annotated[bool, typer.Option(help="Fetch missing pinned public files.")] = False,
+    review: Annotated[
+        str | None, typer.Option(help="Prior run with edited decisions.json.")
+    ] = None,
+    freeze: Annotated[
+        bool, typer.Option(help="Seal reviewed Track B training and development IDs.")
+    ] = False,
+):
+    """Compare source and controlled splits and export a Stage 4 summary."""
+    from .datasets.stage4 import build, folder
+
+    report = build(run, source or [], demo=demo, fetch=fetch, review=review, freeze=freeze)
+    typer.echo("Synthetic demo" if demo else "Public audit")
+    for entry in report["splits"]:
+        typer.echo(
+            f"{entry['source']} {entry['split']}: {entry['official']['rows']} -> "
+            f"{entry['controlled']['rows']} valid rows, {sum(entry['invalid'].values())} invalid"
+        )
+    typer.echo(report["audit"])
+    if report["blockers"]:
+        typer.echo("Blocked: " + "; ".join(report["blockers"]))
+    typer.echo(folder(run) / "summary.json")
+
+
+@app.command()
 def validate(
     dataset: Annotated[str | None, typer.Option()] = None,
     experiment: Annotated[str | None, typer.Option()] = None,

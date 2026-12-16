@@ -2,7 +2,7 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**[Release 0 complete](docs/stages/03-correctness.md).** All three classifiers passed the reproducibility checks. Human review confirmed all 100 synthetic cases. Next: [Stage 4 — integrate public datasets and audit overlap](docs/stages/04-public-datasets.md).
+**[Stage 4 in progress](docs/stages/04-public-datasets.md).** Open the [dataset audit dashboard](docs/stages/04-audit.html) locally for a synthetic preview. The [remote audit](scripts/README.md#stage-4-public-audit) produces an aggregate summary for the same dashboard. [Release 0](docs/stages/03-correctness.md) is complete.
 
 ## Try the harness
 

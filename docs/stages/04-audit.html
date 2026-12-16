@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Public dataset audit · SentBench</title>
+  <style>
+    :root {
+      --ink:#162f38; --muted:#536a74; --line:#dce5e6; --teal:#066f60; --light:#e3f4ef;
+      background:#f3f7f7; color:var(--ink); font:15px/1.5 system-ui,sans-serif;
+      font-variant-numeric:tabular-nums;
+    }
+    * { box-sizing:border-box }
+    body,h1,h2,p,dl,dd { margin:0 }
+    .wrap { width:min(1130px,93%); margin:auto }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+    header { background:white; border-bottom:1px solid var(--line); padding:16px 0 }
+    .brand { font-size:1.25rem; font-weight:760; letter-spacing:-.04em }
+    svg { background:var(--teal); width:35px; padding:6px; border-radius:10px }
+    .badge { color:var(--teal); background:var(--light); font-size:.8rem; font-weight:650; padding:4px 10px; border-radius:7px; letter-spacing:0 }
+    button,select { color:inherit; border:1px solid var(--line); border-radius:9px; padding:9px 12px; font:600 .88rem system-ui; background:white; cursor:pointer }
+    #open { color:white; background:var(--teal); border:none; padding:11px 16px }
+    #open:hover { background:#08594f }
+    button:hover,select:hover { border-color:var(--teal) }
+    :focus-visible { outline:3px solid #279c8e; outline-offset:3px }
+    .intro { margin:30px 0 20px }
+    h1 { font-size:clamp(1.7rem,3vw,2.2rem); letter-spacing:-.045em }
+    h2 { font-size:1.12rem; letter-spacing:-.02em }
+    p,dt,footer { color:var(--muted) }
+    #mode { font-weight:700; color:var(--teal) }
+    #error,.warning { background:#fff1d8; color:#854800; border-radius:10px; padding:12px 16px; margin:14px 0 }
+    #error:empty { display:none }
+    .grid { display:grid; gap:16px; grid-template-columns:repeat(4,1fr) }
+    .panel { min-width:0; background:white; padding:21px; border:1px solid var(--line); border-radius:16px; box-shadow:0 2px 4px #15313c04 }
+    .grid .panel { padding:16px 20px }
+    .grid dt { font-size:.89rem; font-weight:600 }
+    .grid dd { font-size:1.86rem; font-weight:700; letter-spacing:-.04em }
+    .grid .highlight { color:white; background:#114b49; border-color:#114b49 }
+    .highlight dt { color:#cef1e9 }
+    .columns { display:grid; grid-template-columns:minmax(0,2.25fr) minmax(285px,1fr); gap:16px; margin-top:16px; align-items:start }
+    .legend { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0 20px; font-size:.84rem; color:var(--muted) }
+    i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px }
+    .kept { background:#168674 }
+    .lost { background:repeating-linear-gradient(-45deg,#eaa852 0 3px,#ffcf90 3px 6px) }
+    .labels,summary { display:grid; gap:12px; align-items:center; grid-template-columns:1.2fr 1fr minmax(85px,1.1fr) 1fr 18px }
+    .labels { color:var(--muted); font-size:.78rem; font-weight:650; padding:0 0 8px }
+    details { border-top:1px solid var(--line) }
+    summary { list-style:none; cursor:pointer; padding:12px 0; font-size:.93rem }
+    summary::-webkit-details-marker { display:none }
+    summary::after { content:"+"; color:var(--teal); font-size:1.25rem }
+    details[open] summary::after { content:"−" }
+    summary:hover,details[open] summary { color:var(--teal) }
+    small { display:block; color:var(--muted); font-size:.82rem }
+    .bar { border-radius:8px; display:flex; overflow:hidden; height:12px; background:#e8eeee }
+    .lost { flex:1 }
+    .detail { background:#f3f7f7; border-radius:10px; padding:14px; font-size:.86rem; margin-bottom:12px; overflow-wrap:anywhere }
+    .detail p + p { margin-top:6px }
+    .detail b { color:var(--ink) }
+    .checks .row { padding:8px 0; font-size:.9rem; border-bottom:1px solid var(--line) }
+    .checks { margin:9px 0 18px }
+    .checks dd { font-weight:700 }
+    .warning,.hint,footer { font-size:.86rem }
+    #status { overflow-wrap:anywhere }
+    ul { margin:7px 0 0; padding-left:18px }
+    li + li { margin-top:4px }
+    footer { padding:20px 0 32px }
+    @media(max-width:900px) {
+      .columns { grid-template-columns:1fr }
+      .grid { grid-template-columns:repeat(2,1fr) }
+    }
+    @media(max-width:590px) {
+      .grid,.columns { gap:10px }
+      .panel,.grid .panel { padding:14px }
+      .grid dd { font-size:1.5rem }
+      .intro { margin:18px 0 14px }
+      .badge,.labels { display:none }
+      summary { grid-template-columns:1fr auto 16px; gap:6px }
+      .bar { grid-column:1/3; grid-row:2; height:9px }
+      summary::after { grid-column:3; grid-row:1 }
+      small { display:inline; margin-left:6px }
+      .split { grid-column:1; grid-row:1 }
+      summary .number { grid-column:2; grid-row:1 }
+      summary .origin { grid-column:1/3; grid-row:3; font-size:.78rem; color:var(--muted) }
+      .origin::before { content:"Source: " }
+      .number::before { content:"Kept: " }
+      .number { font-size:.85rem }
+      .brand { gap:6px; font-size:1.07rem }
+      .actions { gap:5px }
+      #open,button { padding:10px 8px; font-size:.8rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div class="brand row">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none">
+          <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 12v-2m4 4V8m4 5V9"/>
+        </svg>
+        SentBench <span class="badge">Stage 04</span>
+      </div>
+      <div class="row actions">
+        <button id="reset" hidden>Demo</button>
+        <button id="open">Open summary</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Public dataset audit</h1>
+      <p><span id="mode" role="status"></span> · Open a Stage 4 <code>summary.json</code> to inspect a run locally.</p>
+    </div>
+    <p id="error" role="alert"></p>
+    <dl class="grid">
+      <div class="panel"><dt>Valid source rows</dt><dd id="original"></dd></div>
+      <div class="panel highlight"><dt>Controlled rows</dt><dd id="controlled"></dd></div>
+      <div class="panel"><dt>Removed by audit</dt><dd id="removed"></dd></div>
+      <div class="panel"><dt>Cross-split groups</dt><dd id="cross"></dd></div>
+    </dl>
+    <div class="columns">
+      <section class="panel">
+        <div class="row">
+          <h2>Retention by split</h2>
+          <select id="filter" aria-label="Filter splits by dataset"></select>
+        </div>
+        <div class="legend"><span><i class="kept"></i>Kept</span><span><i class="lost"></i>Removed</span>Expand a row for classes and reasons.</div>
+        <div class="labels"><span>Dataset</span><span>Source rows</span><span>Retention</span><span>Controlled</span></div>
+        <div id="splits"></div>
+        <p class="hint">Source rows follow the original partitions where available. PRDECT-ID uses the full corpus. IndoLEM uses fold 0.</p>
+      </section>
+      <aside class="panel">
+        <h2>Overlap checks</h2>
+        <dl id="checks" class="checks"></dl>
+        <h2>Track B freeze</h2>
+        <div id="status"></div>
+        <p class="hint" id="method"></p>
+      </aside>
+    </div>
+    <footer>Stage 4 · Counts cover the whole run. The filter changes the split list only. Original Nuansa sets remain unreplicated.</footer>
+  </main>
+  <template id="entry">
+    <details>
+      <summary>
+        <span class="split"><b></b><small></small></span>
+        <span class="origin"></span>
+        <span class="bar"><span class="kept"></span><span class="lost"></span></span>
+        <span class="number"></span>
+      </summary>
+      <div class="detail"></div>
+    </details>
+  </template>
+  <script id="demo" type="application/json">
+{
+  "schema": "sentbench-public-v1",
+  "demo": true,
+  "frozen": false,
+  "policy": {
+    "version": "public-v1",
+    "normalization": "NFKC, casefold, collapse whitespace",
+    "unicode": "15.1.0",
+    "near": "character trigram set Jaccard >= 85%, at least 12 characters",
+    "priority": [
+      "test",
+      "validation",
+      "train"
+    ]
+  },
+  "sources": {
+    "indolem": {
+      "revision": "indolem/indolem@777fdc680cfa85243f08e60045e3d34ca49756ed",
+      "license": "CC BY-SA 4.0 per SEACrowd; verify upstream terms",
+      "origin": "fold_0_export",
+      "task": "sentiment_binary",
+      "fields": [
+        "sentence",
+        "sentiment"
+      ],
+      "indices": [
+        "negative",
+        "positive"
+      ],
+      "domain": "mixed",
+      "platform": "indolem",
+      "use": "Binary evaluation only; one fold, not a five-fold result"
+    },
+    "nusax": {
+      "revision": "IndoNLP/nusax@75b0be5d982348332509f296e10d9bf9cb66d60f",
+      "license": "CC BY-SA 4.0",
+      "origin": "official",
+      "task": "sentiment_3class",
+      "fields": [
+        "id",
+        "text",
+        "label"
+      ],
+      "indices": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "domain": "mixed",
+      "platform": "nusax",
+      "use": "Parallel evaluation"
+    },
+    "prdect_id": {
+      "revision": "doi:10.17632/574v66hf2v.1",
+      "license": "CC BY 4.0",
+      "origin": "full_corpus_evaluation",
+      "task": "sentiment_binary",
+      "fields": [
+        "Customer Review",
+        "Sentiment"
+      ],
+      "indices": [],
+      "domain": "product",
+      "platform": "tokopedia",
+      "use": "Binary evaluation only; no official partition claimed"
+    },
+    "smsa": {
+      "revision": "IndoNLP/indonlu@ce728f6926a36174b9923dfe49d6a6839b6e9bb7",
+      "license": "IndoNLU repo MIT; original corpus terms require separate confirmation",
+      "origin": "official",
+      "task": "sentiment_3class",
+      "fields": [
+        "text",
+        "label"
+      ],
+      "indices": [
+        "positive",
+        "neutral",
+        "negative"
+      ],
+      "domain": "mixed",
+      "platform": "indonlu",
+      "use": "Reference evaluation; controlled supervision subject to corpus permission"
+    }
+  },
+  "splits": [
+    {
+      "source": "indolem",
+      "split": "test",
+      "invalid": {},
+      "official": {
+        "rows": 1,
+        "groups": 1,
+        "classes": {
+          "positive": 1
+        },
+        "languages": {
+          "ind": 1
+        }
+      },
+      "controlled": {
+        "rows": 1,
+        "groups": 1,
+        "classes": {
+          "positive": 1
+        },
+        "languages": {
+          "ind": 1
+        }
+      },
+      "removed": {},
+      "reasons": {}
+    },
+    {
+      "source": "nusax",
+      "split": "test",
+      "invalid": {},
+      "official": {
+        "rows": 2,
+        "groups": 1,
+        "classes": {
+          "negative": 2
+        },
+        "languages": {
+          "jav": 1,
+          "ind": 1
+        }
+      },
+      "controlled": {
+        "rows": 2,
+        "groups": 1,
+        "classes": {
+          "negative": 2
+        },
+        "languages": {
+          "jav": 1,
+          "ind": 1
+        }
+      },
+      "removed": {},
+      "reasons": {}
+    },
+    {
+      "source": "prdect_id",
+      "split": "test",
+      "invalid": {
+        "label": 1
+      },
+      "official": {
+        "rows": 1,
+        "groups": 1,
+        "classes": {
+          "negative": 1
+        },
+        "languages": {
+          "ind": 1
+        }
+      },
+      "controlled": {
+        "rows": 0,
+        "groups": 0,
+        "classes": {},
+        "languages": {}
+      },
+      "removed": {
+        "negative": 1
+      },
+      "reasons": {
+        "pending_near": 1
+      }
+    },
+    {
+      "source": "smsa",
+      "split": "train",
+      "invalid": {},
+      "official": {
+        "rows": 6,
+        "groups": 6,
+        "classes": {
+          "positive": 2,
+          "negative": 2,
+          "neutral": 2
+        },
+        "languages": {
+          "ind": 6
+        }
+      },
+      "controlled": {
+        "rows": 4,
+        "groups": 4,
+        "classes": {
+          "positive": 1,
+          "negative": 1,
+          "neutral": 2
+        },
+        "languages": {
+          "ind": 4
+        }
+      },
+      "removed": {
+        "positive": 1,
+        "negative": 1
+      },
+      "reasons": {
+        "higher_priority_split": 2
+      }
+    },
+    {
+      "source": "smsa",
+      "split": "validation",
+      "invalid": {},
+      "official": {
+        "rows": 3,
+        "groups": 3,
+        "classes": {
+          "negative": 1,
+          "neutral": 1,
+          "positive": 1
+        },
+        "languages": {
+          "ind": 3
+        }
+      },
+      "controlled": {
+        "rows": 3,
+        "groups": 3,
+        "classes": {
+          "negative": 1,
+          "neutral": 1,
+          "positive": 1
+        },
+        "languages": {
+          "ind": 3
+        }
+      },
+      "removed": {},
+      "reasons": {}
+    },
+    {
+      "source": "smsa",
+      "split": "test",
+      "invalid": {},
+      "official": {
+        "rows": 2,
+        "groups": 2,
+        "classes": {
+          "negative": 1,
+          "positive": 1
+        },
+        "languages": {
+          "ind": 2
+        }
+      },
+      "controlled": {
+        "rows": 1,
+        "groups": 1,
+        "classes": {
+          "positive": 1
+        },
+        "languages": {
+          "ind": 1
+        }
+      },
+      "removed": {
+        "negative": 1
+      },
+      "reasons": {
+        "pending_near": 1
+      }
+    }
+  ],
+  "audit": {
+    "exact_repeats": 1,
+    "normalized_only": 1,
+    "near_candidates": 1,
+    "pending": 1,
+    "accept": 0,
+    "reject": 0,
+    "parallel_families": 1,
+    "unresolved_parallel": 0,
+    "official_cross_split": 2,
+    "controlled_cross_split": 0
+  },
+  "blockers": [
+    "Synthetic example only",
+    "Invalid source records",
+    "Pending near-match decisions",
+    "prdect_id test has no controlled examples"
+  ],
+  "nuansa_original": "unreplicated"
+}
+  </script>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const names = {smsa:"SmSA", nusax:"NusaX", indolem:"IndoLEM", prdect_id:"PRDECT-ID"};
+    const checks = {
+      exact_repeats:"Exact repeats", normalized_only:"Additional normalized matches",
+      near_candidates:"Near matches", pending:"Awaiting review", accept:"Accepted links",
+      reject:"Rejected links", parallel_families:"Parallel families", unresolved_parallel:"Unresolved families"
+    };
+    const format = n => n.toLocaleString("en-US");
+    const total = values => values.reduce((a,b) => a+b,0);
+    const sum = obj => total(Object.values(obj));
+    const list = obj => Object.entries(obj).map(([k,n])=>`${k.replaceAll("_"," ")}: ${format(n)}`).join(" · ") || "None";
+    function add(parent,tag,text) {
+      const item = document.createElement(tag);
+      item.textContent = text;
+      parent.append(item);
+      return item;
+    }
+    function splitRow(s, info) {
+      const el = $("entry").content.firstElementChild.cloneNode(true);
+      const find = selector => el.querySelector(selector);
+      const o = s.official, c = s.controlled;
+      el.dataset.source = s.source;
+      find("b").textContent = names[s.source];
+      find("small").textContent = s.split === "test" && s.source === "prdect_id" ? "full corpus" : s.split;
+      find(".origin").textContent = format(o.rows);
+      const pct = 100*c.rows/o.rows;
+      find(".kept").style.width = `${pct}%`;
+      find(".number").textContent = `${format(c.rows)} · ${format(Math.round(pct*10)/10)}%`;
+      for (const [label,value] of [
+        ["Source classes",list(o.classes)],["Controlled classes",list(c.classes)],
+        ["Connected groups",`${format(o.groups)} → ${format(c.groups)}`],
+        ["Controlled languages",list(c.languages)],["Removed classes",list(s.removed)],
+        ["Removal reasons",list(s.reasons)],["Invalid input",list(s.invalid)],
+        ["Split origin",info.origin.replaceAll("_"," ")],["Scope",info.use],
+        ["License",info.license],["Revision",info.revision]
+      ]) {
+        const p = add(find(".detail"),"p","");
+        add(p,"b",label + ": ");
+        p.append(value);
+      }
+      return el;
+    }
+    function show(report) {
+      const {audit:a, splits, sources, blockers, policy} = report;
+      const valid = n => Number.isSafeInteger(n) && n>=0;
+      const counts = obj => Object.values(obj).every(valid);
+      if (report.schema!=="sentbench-public-v1" || typeof report.demo!=="boolean" ||
+          typeof report.frozen!=="boolean" || !Array.isArray(blockers) || !blockers.every(x=>typeof x==="string") ||
+          !Array.isArray(splits) || !splits.length || typeof policy.near!=="string" ||
+          ![...Object.keys(checks),"official_cross_split","controlled_cross_split"].every(k=>valid(a[k])) ||
+          !splits.every(s=>Object.hasOwn(names,s.source) && ["train","validation","test"].includes(s.split) &&
+            s.official.rows>0 && [s.official,s.controlled].every(v=>valid(v.rows) && valid(v.groups) &&
+              counts(v.classes) && counts(v.languages) && sum(v.classes)===v.rows && sum(v.languages)===v.rows) &&
+            counts(s.invalid) && counts(s.removed) && counts(s.reasons) &&
+            sum(s.removed)===sum(s.reasons) && s.official.rows===s.controlled.rows+sum(s.removed))) {
+        throw Error("Invalid summary");
+      }
+      const rows = splits.map(s=>splitRow(s,sources[s.source]));
+      const original = total(splits.map(s=>s.official.rows)), kept = total(splits.map(s=>s.controlled.rows));
+      $("error").textContent = "";
+      $("mode").textContent = report.demo ? "Synthetic demo · illustrative counts" : "Imported public audit";
+      $("reset").hidden = report === demo;
+      $("original").textContent = format(original);
+      $("controlled").textContent = format(kept);
+      $("removed").textContent = format(original-kept);
+      $("cross").textContent = `${format(a.official_cross_split)} → ${format(a.controlled_cross_split)}`;
+      $("filter").replaceChildren(new Option("All datasets",""));
+      for (const key of new Set(splits.map(s=>s.source))) $("filter").add(new Option(names[key],key));
+      $("splits").replaceChildren(...rows);
+      $("checks").replaceChildren();
+      for (const [key,label] of Object.entries({...checks,invalid:"Invalid records"})) {
+        const row = add($("checks"),"div","");
+        row.className = "row";
+        add(row,"dt",label);
+        add(row,"dd",format(key==="invalid" ? total(splits.map(s=>sum(s.invalid))) : a[key]));
+      }
+      const status = $("status");
+      status.replaceChildren();
+      status.className = blockers.length ? "warning" : "hint";
+      if (blockers.length) {
+        add(status,"b","On hold");
+        const ul = add(status,"ul","");
+        for (const item of blockers) add(ul,"li",item);
+      } else add(status,"p",report.frozen ? "Training and development IDs frozen." : "Awaiting maintainer sign-off.");
+      $("method").textContent = `Near-match rule: ${policy.near}.`;
+    }
+    const demo = JSON.parse($("demo").textContent);
+    $("filter").onchange = e => {
+      for (const el of $("splits").children) el.hidden = !!e.target.value && el.dataset.source!==e.target.value;
+    };
+    $("open").onclick = () => $("file").click();
+    $("reset").onclick = () => show(demo);
+    $("file").onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      try { show(JSON.parse(await file.text())); }
+      catch { $("error").textContent = "Could not load this file. Choose a Stage 4 summary.json. The previous view is still shown."; }
+    };
+    show(demo);
+  </script>
+</body>
+</html>

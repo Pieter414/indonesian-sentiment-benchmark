@@ -18,6 +18,10 @@ class UniqueLoader(yaml.SafeLoader):
 
 def load_config(directory: str, name: str, schema):
     key = TypeAdapter(Name).validate_python(name)
+    if directory == "datasets" and schema is Dataset and key.startswith("stage4-"):
+        from .datasets.stage4 import load_split
+
+        return load_split(key)
     path = Path("configs") / directory / f"{key}.yaml"
     obj = TypeAdapter(schema).validate_python(
         yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueLoader)

@@ -60,6 +60,12 @@ Checked the exported choices by ID against the fixture. The reviewer confirmed a
 
 **Decision:** accept fixture v1 unchanged and close Stage 3. The completed review and reproducibility checks establish harness correctness on these synthetic cases. Proceed to [Stage 4](../docs/stages/04-public-datasets.md) for public dataset integration and overlap auditing.
 
+## P04 · Public overlap audit · planned 2026-12-16
+
+Question: do source links change the SmSA supervision available for transfer? Prediction: at least one SmSA training or development group connects to held-out examples because NusaX translated sampled SmSA texts. A source selection confined to matching partitions could instead produce no cross-boundary links. Check linked groups and attrition by split and class; distinguish confirmed links from quarantined candidates. No model scores or ranking claims.
+
+Use protocol v0.2, [public-v1](../docs/stages/04-public-datasets.md#audit-policy-public-v1), the [pinned source contracts](../src/sentbench/datasets/public.py) and the [Stage 4 commands](../scripts/README.md#stage-4-public-audit). Deterministic CPU processing, no random sampling or seed. Record the committed revision, authorized sources and run name before execution. Require zero controlled boundary violations. Public results and the freeze decision are pending a separate revision.
+
 ## Before the run
 
 ```text

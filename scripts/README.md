@@ -26,6 +26,67 @@ The researcher runs commands from `~/nlp/` on the GPU server and pastes aggregat
 3. Run the experiment with explicit configuration, seeds, and a private output path. Use a persistent terminal for long jobs.
 4. Record coverage, warnings, the artifact version, and approved aggregate metrics in the [experiment log](../research/experiment_log.md).
 
+## Stage 4 public audit
+
+Open [04-audit.html](../docs/stages/04-audit.html) directly in a browser. The built-in demo uses handwritten examples. To reproduce the demo from the repository root:
+
+```bash
+uv run --locked sentbench audit-public --run preview --demo
+uv run --locked sentbench validate --dataset stage4-preview-controlled-smsa-train
+```
+
+Select **Open summary** and choose `private/stage4/runs/preview/summary.json`. The page reads the file locally. Run `uv run --locked scripts/build_audit_view.py` to refresh the embedded preview after changing the demo.
+
+### Server handoff
+
+Before building public splits, check [source permissions and exposure](../docs/stages/04-public-datasets.md), explain the matching rule and one way it can mislead, and record the [P04 prediction](../research/experiment_log.md) and committed revision. The audit runs on CPU. Allow for downloads and review; runtime has not been measured. Check available memory and disk space first.
+
+```bash
+cd ~/nlp
+git pull --ff-only
+git rev-parse HEAD
+uv sync --locked --extra hf
+free -h
+df -h .
+```
+
+Run only the sources cleared for this use. For an initial SmSA, NusaX and PRDECT-ID audit:
+
+```bash
+uv run --no-sync sentbench audit-public --run public01 --fetch \
+  --source smsa --source nusax --source prdect_id
+```
+
+`--fetch` downloads missing pinned files to `private/stage4/inputs/`. Without it, the command is offline. A partial audit can diagnose problems but cannot freeze Track B. Send only aggregate stdout, or the redacted error and last relevant log lines on failure. For the dashboard, transfer only the run's `summary.json` to your laptop. Each invocation needs a new run name.
+
+IndoLEM requires an authorized UTF-8 fold 0 CSV export with `sentence,sentiment` headers in `private/stage4/inputs/`: `indolem-ind-train.csv`, `indolem-ind-validation.csv` (development), `indolem-ind-test.csv`. Confirm the source revision, fold and checksums privately. Once all four sources are present:
+
+```bash
+sources=(--source smsa --source nusax --source prdect_id --source indolem)
+uv run --no-sync sentbench audit-public --run public02 "${sources[@]}"
+uv run --no-sync sentbench validate --dataset stage4-public02-official-smsa-test
+```
+
+### Review and freeze
+
+Keep `private/stage4/runs/public02/` on the server. `official.json` and `controlled.json` contain split fingerprints. `inputs.json` records file hashes. `original_groups.json`, the split files and `excluded.json` preserve the linkage and removal trail. `applied.json` records decisions actually used.
+
+1. Review `candidates.json` privately by key. In `decisions.json` change `pending` to `accept` for a common source or `reject` for distinct sources. Leave uncertain links pending. Retain the snapshot and all keys. Rebuild with the same inputs:
+
+   ```bash
+   uv run --no-sync sentbench audit-public --run public03 --review public02 "${sources[@]}"
+   ```
+
+2. Review counts, authorized fingerprints, language alignment, unresolved families and attrition against the [audit policy](../docs/stages/04-public-datasets.md#audit-policy-public-v1). A changed input or policy needs a fresh audit. Record any decision or protocol amendment before the next run.
+3. Only after the maintainer signs off and all blockers are resolved, freeze the controlled SmSA training and development IDs:
+
+   ```bash
+   uv run --no-sync sentbench audit-public --run frozen01 --review public03 --freeze "${sources[@]}"
+   uv run --no-sync sentbench validate --dataset stage4-frozen01-controlled-smsa-train
+   ```
+
+The private `frozen01/track_b.json` contains only the controlled version and eligible SmSA training and development IDs. Use `stage4-<run>-<official|controlled>-<source>-<split>` in the harness for nonempty splits. Preserve the run directory; keep row files and split fingerprints out of Git and chat.
+
 ## Stage 3 Release 0
 
 First [review the fixture](../docs/stages/03-correctness.md#review-the-smoke-suite) and record the review and run budget in the [experiment log](../research/experiment_log.md). Commit and push the approved configuration before collecting results. On the confirmed server, from the project checkout:
