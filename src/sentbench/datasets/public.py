@@ -108,6 +108,8 @@ class Authorization(Contract):
         source = cls.name.lower()
         path = ROOT / f"{source}.json"
         evidence = ROOT / f"{source}-evidence"
+        if ROOT.parent.is_symlink() or ROOT.is_symlink():
+            raise ValueError("Expected a private authorization directory without symlinks")
         if any(p.is_symlink() or not p.is_file() for p in (path, evidence)):
             raise ValueError(
                 f"{cls.name} authorization missing: require {path} and {evidence.name}. "
@@ -198,7 +200,18 @@ def files_for(source: str) -> Iterator[InputFile]:
 
 
 def read_input(spec: InputFile, fetch: bool) -> bytes:
-    path = ROOT / "inputs" / spec.name
+    inputs = ROOT / "inputs"
+    if any(p.is_symlink() for p in (ROOT.parent, ROOT, inputs)):
+        raise ValueError("Expected a private input directory without symlinks")
+    path = inputs / spec.name
+    if spec.source == "indolem":
+        original = inputs / "indolem"
+        if original.is_symlink():
+            raise ValueError("Expected a regular IndoLEM fold directory")
+        if original.exists():
+            if path.exists() or path.is_symlink():
+                raise ValueError("Ambiguous IndoLEM cache: use only one fold 0 layout")
+            path = original / INDOLEM_FILES[spec.split]
     if path.is_symlink():
         raise ValueError(f"Expected a regular input: {spec.name}")
     if path.is_file():

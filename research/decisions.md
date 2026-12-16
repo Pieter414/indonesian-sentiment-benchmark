@@ -84,6 +84,12 @@ The researcher accepted the [documented SmSA evidence](../docs/stages/04-public-
 
 Check the [three-source run](../scripts/README.md#three-source-preparation) against `public01` under the original input identity, then apply `public-v2` with no imported decisions. Keep all three-source counts provisional. The four-source requirement, private supervision record, independent Stage 5 checks and 2026-12-23 review still apply.
 
+## 2026-12-16 · D17 · IndoLEM fold 0 integration
+
+The researcher confirmed that the licensing is acceptable for this study and requested integration. Proceed with the [original IndoLEM sentiment fold](../docs/stages/04-public-datasets.md#indolem-fold-0) for private overlap checks and supplementary binary test evaluation. Treat SEACrowd's license field as catalog metadata. This decision records the researcher's assessment; no new statement from the original authors was supplied.
+
+Keep the [D14](#2026-12-16--d14--evidence-for-public-dataset-use) evidence requirements. Record the basis for Twitter and hotel reviews privately alongside the original file hashes and mapping. [Compare the four-source audit](../scripts/README.md#audit-all-four-sources) with the verified `prep01` run before reviewing a freeze. Use the same three cached inputs and leave all near matches pending for this comparison. Only SmSA supplies controlled supervision.
+
 ## Entry template
 
 ```text

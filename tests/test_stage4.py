@@ -372,6 +372,17 @@ def test_partial_diagnostic_cannot_grant_supervision(monkeypatch, full_inputs):
     assert not stage4.folder("unsafe").exists()
 
 
+def write_public01():
+    corpus = stage4.read_corpus(["smsa", "nusax", "prdect_id"], demo=False, fetch=False)
+    legacy = audit(corpus, policy=V1_POLICY)
+    root = stage4.folder("public01")
+    root.mkdir(parents=True)
+    (root / "inputs.json").write_text(json.dumps(corpus.files))
+    (root / "applied.json").write_text(legacy.review.model_dump_json())
+    (root / "decisions.json").write_text("unreviewed draft")
+    return root
+
+
 @pytest.fixture
 def public01(monkeypatch, full_inputs):
     for filename in ("smsa.json", "indolem.json", "smsa-evidence", "indolem-evidence"):
@@ -383,14 +394,71 @@ def public01(monkeypatch, full_inputs):
         return read(spec, fetch)
 
     monkeypatch.setattr(stage4, "read_input", cached)
-    corpus = stage4.read_corpus(["smsa", "nusax", "prdect_id"], demo=False, fetch=False)
-    legacy = audit(corpus, policy=V1_POLICY)
-    root = stage4.folder("public01")
-    root.mkdir(parents=True)
-    (root / "inputs.json").write_text(json.dumps(corpus.files))
-    (root / "applied.json").write_text(legacy.review.model_dump_json())
-    (root / "decisions.json").write_text("unreviewed draft")
-    return root
+    return write_public01()
+
+
+def test_indolem_original_fold_replays_preparation_and_reports_linked_losses(
+    monkeypatch, full_inputs
+):
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    read = stage4.read_input
+
+    def cached(spec, fetch):
+        assert not fetch
+        raw = read(spec, fetch)
+        if spec.source == "smsa" and spec.split == "train":
+            return raw + b"\nluar biasa\tpositive"
+        return raw
+
+    monkeypatch.setattr(stage4, "read_input", cached)
+    write_public01()
+    stage4.prepare_public("prep01")
+    monkeypatch.setattr(stage4, "code_revision", lambda: "b" * 40)
+    fold = public.ROOT / "inputs" / "indolem"
+    fold.mkdir()
+    for spec in public.files_for("indolem"):
+        (fold.parent / spec.name).rename(fold / public.INDOLEM_FILES[spec.split])
+    test = fold / "test0.csv"
+    test.write_bytes(test.read_bytes() + b"\ntrain bagus,1")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        stage4.build("public02", list(SOURCES))
+    full_inputs["sha256"][test.name] = hashlib.sha256(test.read_bytes()).hexdigest()
+    (public.ROOT / "indolem.json").write_text(json.dumps(full_inputs))
+
+    stage4.build("public02", list(SOURCES))
+    command = ["verify-public", "--run", "public02", "--prepared-from", "prep01"]
+    output = CliRunner().invoke(app, command, catch_exceptions=False)
+    assert output.exit_code == 0 and "Verified both protocols" in output.output
+    assert "train bagus" not in output.output
+    assert full_inputs["evidence_sha256"] not in output.output
+    report, _ = json.JSONDecoder().raw_decode(output.output)
+    assert report["code_revision"] == "b" * 40 and not report["frozen"]
+    assert report["audit"]["controlled_cross_split"] == 0
+    impact = report["indolem_impact"]
+    assert impact["code_revision"] == "a" * 40 and len(impact["splits"]) == 7
+    assert {(s["source"], s["split"]): s["lost"] for s in impact["splits"] if s["lost"]} == {
+        ("smsa", "train"): 1,
+        ("nusax", "train"): 12,
+    }
+    assert all(
+        s["retained_before"] - s["lost"] == s["retained_after"] and not s["gained"]
+        for s in impact["splits"]
+    )
+    assert not (stage4.folder("public02") / "track_b.json").exists()
+    (stage4.folder("prep01") / "controlled.json").write_text("{}")
+    with pytest.raises(ValueError, match="prep01/controlled.json"):
+        stage4.verify_public("public02", prepared_from="prep01")
+
+
+def test_indolem_rejects_ambiguous_cache_or_symlink(full_inputs):
+    fold = public.ROOT / "inputs" / "indolem"
+    fold.mkdir()
+    with pytest.raises(ValueError, match="Ambiguous IndoLEM cache"):
+        stage4.build("mixed", list(SOURCES))
+    fold.rmdir()
+    fold.symlink_to("another-fold")
+    with pytest.raises(ValueError, match="regular IndoLEM fold directory"):
+        stage4.build("linked", list(SOURCES))
 
 
 def test_three_source_preparation_replays_without_importing_or_freezing(public01, monkeypatch):

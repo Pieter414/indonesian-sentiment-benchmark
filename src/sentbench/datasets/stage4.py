@@ -323,7 +323,9 @@ def public_report(corpus: Corpus, result: Audit, demo: bool) -> dict:
     return report
 
 
-def verify_public(run: str, frozen_from: str | None = None) -> dict:
+def verify_public(
+    run: str, frozen_from: str | None = None, *, prepared_from: str | None = None
+) -> dict:
     """Rebuild all four sources offline and compare every private artifact."""
     directory = folder(run)
     decisions = Decisions.model_validate_json((directory / "applied.json").read_bytes())
@@ -335,16 +337,13 @@ def verify_public(run: str, frozen_from: str | None = None) -> dict:
         check_files(folder(frozen_from), frozen_from, corpus, result, report)
         report.update(frozen=True, frozen_from=frozen_from)
     check_files(directory, run, corpus, result, report)
+    if prepared_from is not None:
+        report["indolem_impact"] = compare_preparation(prepared_from, corpus, result)
     return report
 
 
-def prepare_public(run: str) -> dict:
-    """Replay the public01 inputs under public-v2, without importing review decisions."""
-    directory = folder(run)
+def preparation_audit(corpus: Corpus) -> tuple[Audit, dict]:
     reference = folder("public01")
-    if directory == reference:
-        raise ValueError("Keep public01 intact. Choose a separate preparation run.")
-    corpus = read_corpus(list(PREPARATION_SOURCES), demo=False, fetch=False)
     original = Decisions.model_validate_json((reference / "applied.json").read_bytes())
     if (
         corpus.files != json.loads((reference / "inputs.json").read_bytes())
@@ -355,6 +354,55 @@ def prepare_public(run: str) -> dict:
     report = public_report(corpus, result, demo=False)
     if report["blockers"] != [PARTIAL_COVERAGE]:
         raise ValueError("Preparation failed: " + "; ".join(report["blockers"]))
+    return result, report
+
+
+def compare_preparation(run: str, corpus: Corpus, result: Audit) -> dict:
+    """Isolate changes in retained IDs when adding IndoLEM to the same three inputs."""
+    if result.counts["accept"] or result.counts["reject"]:
+        raise ValueError("Cannot isolate IndoLEM impact with changed near-match decisions")
+    directory = folder(run)
+    revision = json.loads((directory / "summary.json").read_bytes()).get("code_revision")
+    if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Missing preparation revision")
+    baseline = Corpus(
+        rows=[row for row in corpus.rows if row.source in PREPARATION_SOURCES],
+        files={
+            spec.name: corpus.files[spec.name]
+            for source in PREPARATION_SOURCES
+            for spec in files_for(source)
+        },
+        languages=corpus.languages,
+    )
+    prior, report = preparation_audit(baseline)
+    # Reconstruct the archived manifests at their recorded revision, not the integration commit.
+    report["code_revision"] = revision
+    check_files(directory, run, baseline, prior, report)
+    before, after = partitions(prior.controlled), partitions(result.controlled)
+    changes = []
+    for source, split in sorted(before, key=lambda key: (key[0], SPLITS.index(key[1]))):
+        old = {row.example_id for row in before[source, split]}
+        new = {row.example_id for row in after[source, split]}
+        changes.append(
+            {
+                "source": source,
+                "split": split,
+                "retained_before": len(old),
+                "retained_after": len(new),
+                "lost": len(old - new),
+                "gained": len(new - old),
+            }
+        )
+    return {"prepared_from": run, "code_revision": revision, "splits": changes}
+
+
+def prepare_public(run: str) -> dict:
+    """Replay the public01 inputs under public-v2, without importing review decisions."""
+    directory = folder(run)
+    if directory == folder("public01"):
+        raise ValueError("Keep public01 intact. Choose a separate preparation run.")
+    corpus = read_corpus(list(PREPARATION_SOURCES), demo=False, fetch=False)
+    result, report = preparation_audit(corpus)
     if not directory.exists():
         save_run(run, corpus, result, report)
     check_files(directory, run, corpus, result, report)

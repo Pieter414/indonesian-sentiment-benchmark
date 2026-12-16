@@ -147,7 +147,7 @@ This clarification was unblinded and came after the [original result](#p04d--bli
 
 ## P04e · Four-source audit and freeze · planned 2026-12-16
 
-**Blocked, no four-source results.** The [official documentation and licensing review](../docs/stages/04-public-datasets.md#indolem-fold-0) established the proposed fold and mixed domains. Upstream authorization, original file hashes, observed class distributions and independent confirmation of the mapping remain outstanding. Confirm SmSA reuse terms before supervision. Keep the `public01` audit and P04d verdict as historical evidence.
+**Initial status before [D17](decisions.md#2026-12-16--d17--indolem-fold-0-integration).** The [official documentation and licensing review](../docs/stages/04-public-datasets.md#indolem-fold-0) established the proposed fold and mixed domains. Upstream authorization, original file hashes, observed class distributions and independent confirmation of the mapping were outstanding. Keep the `public01` audit and P04d verdict as historical evidence.
 
 Under [D11](decisions.md#2026-12-16--d11--conservative-exclusion-and-indolem), the deterministic CPU audit uses `public-v2` with no sampling or seed. Record the clean commit before the [four-source run](../scripts/README.md#audit-all-four-sources). Expect unresolved links to reduce coverage but leave zero identified controlled boundary crossings. A transitive link or changed source could invalidate that expectation. Require full exclusion of blocked components, consistent linked families, preserved official splits and reproducible controlled IDs.
 
@@ -184,6 +184,12 @@ All seven official and controlled row counts matched [public01](#p04--public01-r
 Identified cross-split groups fell from 57 to zero. All 476 near candidates remained pending and 926 of 1,000 NusaX families remained unresolved. The 900 pending groups and 923 unresolved groups overlap: their union quarantined 1,419 groups (11,641 rows). This left 17,465 of 18,884 distinct groups across sources. Split priority removed another 69 rows, leaving 18,450 of 30,160.
 
 **Decision:** keep controlled NusaX descriptive. Its test split represents only 33 groups and validation lacks positive examples. `Partial source coverage` was the sole blocker. Track B remains unfrozen pending a fresh four-source audit and freeze verification.
+
+### P04e · IndoLEM integration plan · 2026-12-16
+
+**Awaiting server audit.** Under [D17](decisions.md#2026-12-16--d17--indolem-fold-0-integration), add only the original IndoLEM fold 0 to the [verified three-source inputs](#p04f--prep01-verified--2026-12-16). The baseline establishes the CSV columns. The pinned SEACrowd loader maps `0` to negative and `1` to positive. Check the private source records and trusted split hashes before the [offline run](../scripts/README.md#audit-all-four-sources).
+
+Run `public02` and `verify-public --run public02 --prepared-from prep01` at the same clean commit, CPU, deterministic `public-v2`, no seed. Expect the earlier official rows to remain identical. New links can remove previously retained rows through quarantine or split priority. With decisions still pending, investigate any gains before freezing. Report changes by source and split, IndoLEM class and group support, and controlled crossings. Record actual results and any subsequent freeze separately.
 
 ## P05a · Annotation guide trial · planned 2026-12-16
 

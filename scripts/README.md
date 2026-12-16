@@ -102,15 +102,11 @@ Only `approved` is accepted. Keep both files private. Historical `public01` repl
 
 ### Authorize IndoLEM fold 0
 
-**Blocked pending evidence.** The [source review](../docs/stages/04-public-datasets.md#indolem-fold-0) has not established upstream permission for both components. Obtain the original terms or written authorization for research use of the Twitter posts and hotel reviews. Record the authority, permitted uses, restrictions, release revision, label evidence and trusted file checksums privately. Do not substitute a mirror or reconstructed split.
+Under [D17](../research/decisions.md#2026-12-16--d17--indolem-fold-0-integration), document the research-use basis for Twitter posts and hotel reviews separately. Keep the applicable terms or written authorization, permitted uses, restrictions, [label evidence](../docs/stages/04-public-datasets.md#indolem-fold-0), source revision and trusted file checksums private. SEACrowd's catalog license alone does not document the original terms.
 
-The [project contact](https://indolem.github.io/) is `indolem.benchmark@gmail.com`. Suggested request:
+On the server, stage the three original UTF-8 CSVs under `private/stage4/inputs/indolem/`. Keep their names, headers (`sentence,sentiment`) and bytes intact. Existing flat caches under `private/stage4/inputs/` also work. Use only one layout. The loader rejects ambiguous copies and symlinks. Obtain the expected SHA-256 values independently of the working copies, from a trusted original export at the pinned revision.
 
-> Which terms cover the Twitter and hotel-review components of IndoLEM Sentiment at revision `777fdc680cfa85243f08e60045e3d34ca49756ed`? May our university lab privately check overlap across the three fold 0 splits and evaluate on the test split, publishing only code and aggregate results? Could you confirm the label mapping and point us to trusted checksums for `train0.csv`, `dev0.csv` and `test0.csv`?
-
-After clearance, stage the original UTF-8 CSVs in `private/stage4/inputs/` on the server. Only rename the files. Keep `sentence,sentiment` and the original rows. Confirm `0` negative and `1` positive against upstream evidence. Obtain the expected SHA-256 for each original independently of the working copies.
-
-| Original | Server filename | Reference rows |
+| Original under `inputs/indolem/` | Existing flat name under `inputs/` | Reference rows |
 | --- | --- | ---: |
 | `train0.csv` | `indolem-ind-train.csv` | 3,638 |
 | `dev0.csv` | `indolem-ind-validation.csv` | 399 |
@@ -138,20 +134,22 @@ Both permission fields must equal `approved`. The software checks the record, ev
 
 ### Audit all four sources
 
-After [server setup](#server-handoff), confirm permissions for all four sources. The full audit checks both private records and their evidence before reading source files. The maintainer determines whether the evidence covers the intended use. The software checks the recorded decisions, revisions and hashes. Use the authorized cache. Compare the three earlier sources' hashes privately against `private/stage4/runs/public01/inputs.json`. Record the commit before the run and keep that checkout through verification. Use fresh run names if the names below already exist.
+After [server setup](#server-handoff), use the authorized cache and both private records above. The full audit checks the records and their evidence before reading source files. Keep the recorded checkout through verification and freeze. Use a fresh name for a new audit. If `public02` already succeeded, rerun only the verification command at its original revision.
 
 ```bash
 (
   set -e
   cd ~/nlp
   git rev-parse HEAD
-  uv run --no-sync sentbench audit-public --run public02 \
+  uv run --offline --no-sync sentbench audit-public --run public02 \
     --source smsa --source nusax --source prdect_id --source indolem
-  uv run --no-sync sentbench verify-public --run public02
+  uv run --offline --no-sync sentbench verify-public --run public02 --prepared-from prep01
 )
 ```
 
-`verify-public` replays the cached inputs and applied decisions. It compares both manifests, split contents, original groups, candidates, unresolved families, exclusions and private provenance against the run. It prints aggregate counts and exits nonzero on a blocker or mismatch. After success, go to [review and freeze](#review-and-freeze). The `public01` commands below document earlier investigations.
+`verify-public` replays the cached inputs and applied decisions. It compares both manifests, split contents, original groups, candidates, unresolved families, exclusions and private provenance against the run. It prints aggregate counts and exits nonzero on a blocker or mismatch.
+
+`--prepared-from prep01` also checks the original three inputs against `public01` and reconstructs both `prep01` manifests using their archived revision. Confirm `indolem_impact.code_revision` matches [P04f](../research/experiment_log.md#p04f--prep01-verified--2026-12-16). For each earlier split, `lost` and `gained` count changes in retained example IDs. The comparison requires all near matches to remain pending. It prints only counts and run metadata and leaves both runs intact. Check any gains and review the IndoLEM splits before [freezing](#review-and-freeze). The `public01` commands below document earlier investigations.
 
 ### Explain a saved audit
 

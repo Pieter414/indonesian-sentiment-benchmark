@@ -66,11 +66,15 @@ def verify_public(
     frozen_from: Annotated[
         str | None, typer.Option(help="For a freeze, the reviewed run that supplied the IDs.")
     ] = None,
+    prepared_from: Annotated[
+        str | None,
+        typer.Option(help="Replay a three-source preparation and report IndoLEM impact."),
+    ] = None,
 ):
     """Check both manifests, split files, exclusions and any frozen supervision against replay."""
     from .datasets.stage4 import verify_public as verify
 
-    report = verify(run, frozen_from)
+    report = verify(run, frozen_from, prepared_from=prepared_from)
     typer.echo(json.dumps(report, indent=2, sort_keys=True))
     typer.echo(
         "Verified frozen Track B IDs and both runs."
