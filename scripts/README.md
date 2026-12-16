@@ -132,6 +132,33 @@ Save the supporting evidence as a nonempty private file `private/stage4/indolem-
 
 Both permission fields must equal `approved`. The software checks the record, evidence digest, split identity, mapping and hashes. The maintainer verifies the content and authority of the evidence. The loader never downloads IndoLEM.
 
+### Check the private records
+
+The two records and their evidence live only on the server. A Git pull does not install them. To check both records without reading any dataset files, run from `~/nlp/`:
+
+```bash
+uv run --offline --no-sync python - <<'PY'
+from sentbench.datasets.public import ROOT, SupervisionApproval, indolem_approval
+
+failed = False
+for source, check in (("indolem", indolem_approval), ("smsa", SupervisionApproval.read)):
+    try:
+        check()
+    except (OSError, ValueError) as error:
+        failed = True
+        print(error)
+        if not ROOT.parent.is_symlink() and not ROOT.is_symlink():
+            for path in (ROOT / f"{source}.json", ROOT / f"{source}-evidence"):
+                if path.is_symlink() or not path.is_file():
+                    print("Missing or not a regular file:", path)
+    else:
+        print(source, "record and evidence digest OK")
+raise SystemExit(int(failed))
+PY
+```
+
+Complete the [IndoLEM](#authorize-indolem-fold-0) and [SmSA](#authorize-smsa-supervision) templates as needed. Keep the evidence and hashes private. If the audit stopped at authorization, reuse `public02` in the block below. Only a successful build writes `applied.json`; never create it manually or copy it from `prep01`.
+
 ### Audit all four sources
 
 After [server setup](#server-handoff), use the authorized cache and both private records above. The full audit checks the records and their evidence before reading source files. Keep the recorded checkout through verification and freeze. Use a fresh name for a new audit. If `public02` already succeeded, rerun only the verification command at its original revision.

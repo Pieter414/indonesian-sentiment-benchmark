@@ -191,6 +191,12 @@ Identified cross-split groups fell from 57 to zero. All 476 near candidates rema
 
 Run `public02` and `verify-public --run public02 --prepared-from prep01` at the same clean commit, CPU, deterministic `public-v2`, no seed. Expect the earlier official rows to remain identical. New links can remove previously retained rows through quarantine or split priority. With decisions still pending, investigate any gains before freezing. Report changes by source and split, IndoLEM class and group support, and controlled crossings. Record actual results and any subsequent freeze separately.
 
+### P04e · public02 stopped before input access · 2026-12-16
+
+Researcher-pasted server output, revision unreported. The [four-source audit](../scripts/README.md#audit-all-four-sources) stopped because `indolem.json` or `indolem-evidence` was missing or unusable. The separate `verify-public --run public02 --prepared-from prep01` command then failed because the audit had not produced `applied.json`. Neither the SmSA record nor the fold files were checked. No four-source counts, manifests or freeze resulted.
+
+Check both [private records](../scripts/README.md#check-the-private-records), then retry `public02` with the same policy. Run verification only after the audit succeeds.
+
 ## P05a · Annotation guide trial · planned 2026-12-16
 
 **Coordinator notes, not reviewer instructions.** Under [D12](decisions.md#2026-12-16--d12--evidence-constrained-pragmatic-interpretation), can two reviewers distinguish a status update from an implicit complaint using only the supplied wording? The researcher proposed these interpretations before independent review. Keep the examples out of both trial and benchmark.
