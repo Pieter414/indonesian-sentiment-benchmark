@@ -107,6 +107,18 @@ def validate_nusax(
 
 
 @app.command()
+def analyze_trial(
+    verify: Annotated[
+        bool, typer.Option(help="Check the separate adjudication after agreement is recorded.")
+    ] = False,
+):
+    """Compare the two complete private P05a submissions and print aggregate results."""
+    from .trial import analyze_trial as analyze
+
+    typer.echo(json.dumps(analyze(verify=verify), indent=2, sort_keys=True))
+
+
+@app.command()
 def validate(
     dataset: Annotated[str | None, typer.Option()] = None,
     experiment: Annotated[str | None, typer.Option()] = None,

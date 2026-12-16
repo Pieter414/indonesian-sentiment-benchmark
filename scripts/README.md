@@ -221,6 +221,52 @@ Return the commit and aggregate terminal output for both command blocks. On fail
 
 The private `frozen01/track_b.json` contains only the controlled version and eligible SmSA training and development IDs. Use `stage4-<run>-<official|controlled>-<source>-<split>` in the harness for nonempty splits. Preserve the run directory; keep row files and split fingerprints out of Git and chat.
 
+## Stage 5 guide trial analysis
+
+Wait for both final exports. Run this offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:
+
+```text
+manifest.json
+jawaban-P05a-A.json
+jawaban-P05a-B.json
+```
+
+Use the files from **Unduh jawaban**, never `draf-*` backups. Keep the originals private and unchanged. Record the checkout revision and the analyzer's file hash, then run:
+
+```bash
+git rev-parse HEAD
+git hash-object src/sentbench/trial.py
+uv run --offline --no-sync sentbench analyze-trial
+```
+
+The command checks guide v0.1, the 60-item inventory, each assigned packet, exact response coverage and required evidence. It matches the two different presentation orders by item ID. If validation fails, resolve the problem privately before comparing answers. Never fill missing answers yourself.
+
+The terminal prints aggregates only. Under `private/prep-p05a/analysis/`, `inputs.json` binds the original file hashes, `summary.json` records pre-adjudication statistics and `paired.json` aligns all responses for checking evidence, including agreements. Repeating the command checks the originals and preserves your worksheet.
+
+Read the matrix with A as rows and B as columns. Unweighted Cohen's kappa and raw agreement include all four outcomes. A `null` kappa means expected agreement is one. The explicitness denominator includes only pairs where both reviewers chose a polarity. Category rates describe these constructed items. Flag counts can overlap. Mean seconds per item divides each form's total active time by 60.
+
+### Adjudicate after recording agreement
+
+Open `private/prep-p05a/analysis/adjudication.json` privately. It contains only label disagreements. Keep the item order and both original answers. Edit only the `decision` object in each case. For example, on an invented item:
+
+```json
+{
+  "label": "negative",
+  "explicitness": "implicit",
+  "quotes": ["baru satu jam sudah harus dicas lagi"],
+  "rationale": "Penulis menekankan bahwa baterai habis jauh lebih cepat dari yang dijanjikan.",
+  "flags": []
+}
+```
+
+Choose `negative`, `neutral`, `positive` or `indeterminate`. Use `explicit` or `implicit` for polarity and `null` otherwise. Give a verbatim quote and rationale for every adjudication. If unresolved, choose `indeterminate` with at least one [guide flag](../docs/stages/05-annotation-id.md). Review explicitness disagreements separately, even if the sentiment labels agree.
+
+```bash
+uv run --offline --no-sync sentbench analyze-trial --verify
+```
+
+The first successful check records `adjudicated.json` separately. It rejects later changes to the worksheet. The unresolved count includes both agreed indeterminate responses and indeterminate adjudications. Report only the aggregate output and code revision. Keep the entire trial out of the benchmark.
+
 ## Stage 3 Release 0
 
 First [review the fixture](../docs/stages/03-correctness.md#review-the-smoke-suite) and record the review and run budget in the [experiment log](../research/experiment_log.md). Commit and push the approved configuration before collecting results. On the confirmed server, from the project checkout:
