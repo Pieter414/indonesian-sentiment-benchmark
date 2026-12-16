@@ -139,6 +139,12 @@ The researcher supplied aggregate output from `uv run --no-sync sentbench valida
 
 Keep the 54 selections as proposals. Inspect the two exceptions privately without regrading or redrawing. Do not apply the automatic rule to the unreviewed families or change `public-v1` membership on this evidence.
 
+### P04d follow-up · 2026-12-16
+
+After seeing the automatic first choices in the private comparison, the same reviewer withdrew the alternative selection and resolved the uncertain case in favor of the automatic choice. Together with the 53 original agreements, the reviewer now endorses all 55 proposed links. Only the two exceptions were revisited.
+
+This clarification was unblinded and came after the [original result](#p04d--blinded-top-1-validation--2026-12-16) was recorded at `09cb09ccda0a4c66f929e38e1356cc77d063a94e`. It closes the discrepancy review. The predeclared test remains **53/55, fail**. The later endorsement cannot establish a disagreement rate below 5% for the 438 families.
+
 ## Before the run
 
 ```text

@@ -4,7 +4,7 @@
 
 **In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
-The first NusaX pilot is complete. Next: [prepare the blinded validation sample](../../scripts/README.md#validate-automatic-nusax-links) and open the [source reviewer](04-linkage.html) offline.
+The NusaX pilot, blinded validation and [review of both exceptions](../../research/experiment_log.md#p04d-follow-up--2026-12-16) are complete. The automatic rule did not pass the blinded check. Proposed links remain separate from `public-v1`.
 
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
