@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from sentbench.cli import app
-from sentbench.datasets import public, stage4
+from sentbench.datasets import public, public_setup, stage4
 from sentbench.datasets.audit import V1_POLICY, Decisions, audit, near_matches, verify_membership
 from sentbench.datasets.loaders import prepare
 from sentbench.datasets.public import SOURCES, Corpus, InputFile, demo_corpus
@@ -319,6 +319,82 @@ def test_no_indolem_access_before_verified_permission(monkeypatch):
     with pytest.raises(ValueError, match="authorization missing"):
         stage4.build("trial", list(SOURCES), fetch=True)
     assert not stage4.folder("trial").exists()
+
+
+@pytest.fixture
+def staged_fold(full_inputs):
+    root = public.ROOT
+    for name in ("indolem.json", "indolem-evidence", "smsa.json", "smsa-evidence"):
+        (root / name).unlink()
+    fold = root / "inputs" / "indolem"
+    fold.mkdir()
+    for spec in public.files_for("indolem"):
+        (fold.parent / spec.name).rename(fold / public.INDOLEM_FILES[spec.split])
+    return [
+        "private synthetic Twitter reference",
+        "y",
+        "private synthetic hotel reference",
+        "y",
+        "private synthetic checksum source",
+        *full_inputs["sha256"].values(),
+        "private synthetic supervision basis",
+        "y",
+    ]
+
+
+def test_setup_public_recovers_missing_records_and_replays_without_writes(staged_fold, monkeypatch):
+    runner = CliRunner()
+    check = ["setup-public", "--check"]
+    missing = runner.invoke(app, check)
+    assert "indolem, smsa" in str(missing.exception)
+    assert not list(public.ROOT.glob("*-evidence"))
+    result = runner.invoke(
+        app, ["setup-public"], input="\n".join(staged_fold) + "\n", catch_exceptions=False
+    )
+    assert result.exit_code == 0 and "Verified both private records" in result.output
+    assert "private synthetic" not in result.output and staged_fold[5] not in result.output
+    records = [p for p in public.ROOT.iterdir() if p.is_file()]
+    assert {p.name for p in records} == {
+        "indolem.json",
+        "indolem-evidence",
+        "smsa.json",
+        "smsa-evidence",
+    }
+    assert all(p.stat().st_mode & 0o777 == 0o600 for p in records)
+    before = {p: (p.stat().st_ino, p.read_bytes()) for p in records}
+    for command in (check, ["setup-public"]):
+        assert runner.invoke(app, command, catch_exceptions=False).exit_code == 0
+    assert before == {p: (p.stat().st_ino, p.read_bytes()) for p in records}
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    stage4.build("public02", list(SOURCES))
+    assert not stage4.verify_public("public02")["frozen"]
+    (public.ROOT / "inputs/indolem/test0.csv").write_bytes(b"changed")
+    result = runner.invoke(app, check)
+    assert "checksum mismatch" in str(result.exception)
+    assert all(p.read_bytes() == content for p, (_, content) in before.items())
+
+
+@pytest.mark.parametrize("prompt", [1, 3, 9])
+def test_setup_requires_each_decision_before_input_access(staged_fold, monkeypatch, prompt):
+    monkeypatch.setattr(
+        public_setup, "read_input", lambda *_a, **_kw: pytest.fail("Premature input")
+    )
+    staged_fold[prompt] = "n"
+    result = CliRunner().invoke(app, ["setup-public"], input="\n".join(staged_fold) + "\n")
+    assert result.exit_code != 0
+    assert not any(p.is_file() for p in public.ROOT.iterdir())
+
+
+def test_setup_rejects_wrong_reference_and_preserves_partial_records(staged_fold):
+    staged_fold[6] = "a" * 64
+    result = CliRunner().invoke(app, ["setup-public"], input="\n".join(staged_fold) + "\n")
+    assert "checksum mismatch" in str(result.exception)
+    assert not any(p.is_file() for p in public.ROOT.iterdir())
+    path = public.ROOT / "smsa-evidence"
+    path.write_bytes(b"previous review")
+    result = CliRunner().invoke(app, ["setup-public"])
+    assert "Restore the original" in str(result.exception)
+    assert path.read_bytes() == b"previous review"
 
 
 @pytest.mark.parametrize("problem", ["missing", "scope", "revision", "empty", "changed"])

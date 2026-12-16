@@ -21,6 +21,19 @@ app = typer.Typer(
 
 
 @app.command()
+def setup_public(
+    check: Annotated[
+        bool, typer.Option("--check", help="Verify existing records without prompting or writing.")
+    ] = False,
+):
+    """Record the maintainer's Stage 4 decisions privately and check the staged fold hashes."""
+    from .datasets.public_setup import setup
+
+    setup(check=check)
+    typer.echo("Verified both private records, evidence digests and three IndoLEM fold 0 hashes.")
+
+
+@app.command()
 def audit_public(
     run: Annotated[str, typer.Option(help="New private run name.")],
     source: Annotated[list[str] | None, typer.Option(help="Repeat per authorized source.")] = None,

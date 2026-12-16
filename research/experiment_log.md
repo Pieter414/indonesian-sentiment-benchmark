@@ -195,7 +195,9 @@ Run `public02` and `verify-public --run public02 --prepared-from prep01` at the 
 
 Researcher-pasted server output, revision unreported. The [four-source audit](../scripts/README.md#audit-all-four-sources) stopped because `indolem.json` or `indolem-evidence` was missing or unusable. The separate `verify-public --run public02 --prepared-from prep01` command then failed because the audit had not produced `applied.json`. Neither the SmSA record nor the fold files were checked. No four-source counts, manifests or freeze resulted.
 
-Check both [private records](../scripts/README.md#check-the-private-records), then retry `public02` with the same policy. Run verification only after the audit succeeds.
+The researcher's subsequent server check found all four private record and evidence files absent. All three staged fold 0 files were nonempty. The reported source checkouts match the pinned IndoLEM (`777fdc680cfa85243f08e60045e3d34ca49756ed`) and IndoNLU (`ce728f6926a36174b9923dfe49d6a6839b6e9bb7`) revisions. The hotel-source checkout was `annisanurulazhar/absa-playground@96d9e309b8a6b06e1ac8efc53d753b7276c69d3f`. These checks establish neither the original fold checksums nor the applicable terms.
+
+[Set up and check the private records](../scripts/README.md#set-up-the-private-records), then retry `public02` with the same policy. Run verification only after the audit succeeds.
 
 ## P05a · Annotation guide trial · planned 2026-12-16
 

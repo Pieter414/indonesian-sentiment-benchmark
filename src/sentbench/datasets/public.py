@@ -11,7 +11,7 @@ from tempfile import NamedTemporaryFile
 from typing import Annotated, ClassVar, Literal, Self
 from urllib.request import urlopen
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from ..artifacts import digest
 from ..schemas import Contract, Example, Task, labels_for
@@ -113,7 +113,7 @@ class Authorization(Contract):
         if any(p.is_symlink() or not p.is_file() for p in (path, evidence)):
             raise ValueError(
                 f"{cls.name} authorization missing: require {path} and {evidence.name}. "
-                "See scripts/README.md."
+                "Run sentbench setup-public on the server. See scripts/README.md."
             )
         try:
             approval = cls.model_validate_json(path.read_bytes(), strict=True)
@@ -140,19 +140,21 @@ class FoldApproval(Authorization):
     labels: dict[str, str]
     sha256: dict[str, SHA256]
 
+    @model_validator(mode="after")
+    def check_fold(self) -> Self:
+        source = SOURCES["indolem"]
+        if self.labels != {str(i): label for i, label in enumerate(source.indices)}:
+            raise ValueError("IndoLEM label mapping mismatch")
+        if set(self.sha256) != set(INDOLEM_FILES.values()) or len(set(self.sha256.values())) != 3:
+            raise ValueError(
+                "Expected distinct checksums for the three official IndoLEM fold 0 files"
+            )
+        return self
 
-def indolem_approval() -> FoldApproval:
-    """Bind the maintainer's permission and mapping review to exact official files."""
-    approval = FoldApproval.read()
-    source = SOURCES["indolem"]
-    if approval.labels != {str(i): label for i, label in enumerate(source.indices)}:
-        raise ValueError("IndoLEM label mapping mismatch")
-    if (
-        set(approval.sha256) != set(INDOLEM_FILES.values())
-        or len(set(approval.sha256.values())) != 3
-    ):
-        raise ValueError("Expected distinct checksums for the three official IndoLEM fold 0 files")
-    return approval
+    def verify_digest(self, split: str, actual: str) -> None:
+        original = INDOLEM_FILES[split]
+        if actual != self.sha256[original]:
+            raise ValueError(f"IndoLEM checksum mismatch: {split} must match {original}")
 
 
 def metadata(sources: set[str]) -> dict:
@@ -267,9 +269,7 @@ class Corpus:
             raise ValueError(f"Duplicate input: {spec.name}")
         self.files[spec.name] = hashlib.sha256(raw).hexdigest()
         if spec.source == "indolem" and self.indolem:
-            original = INDOLEM_FILES[spec.split]
-            if self.files[spec.name] != self.indolem.sha256[original]:
-                raise ValueError(f"IndoLEM checksum mismatch: {spec.name} must match {original}")
+            self.indolem.verify_digest(spec.split, self.files[spec.name])
         if spec.source == "nusax":
             self.languages.add(spec.language)
         try:

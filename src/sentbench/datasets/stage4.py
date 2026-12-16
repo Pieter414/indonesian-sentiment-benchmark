@@ -17,11 +17,11 @@ from .public import (
     SOURCES,
     SPLITS,
     Corpus,
+    FoldApproval,
     Record,
     SupervisionApproval,
     demo_corpus,
     files_for,
-    indolem_approval,
     metadata,
     read_input,
 )
@@ -200,7 +200,7 @@ def read_corpus(sources: list[str], demo: bool, fetch: bool) -> Corpus:
         return demo_corpus()
     requested = set(sources)
     corpus = Corpus(
-        indolem=indolem_approval() if "indolem" in requested else None,
+        indolem=FoldApproval.read() if "indolem" in requested else None,
         smsa=SupervisionApproval.read() if requested == SOURCES.keys() else None,
     )
     for source in sorted(requested):
@@ -328,6 +328,10 @@ def verify_public(
 ) -> dict:
     """Rebuild all four sources offline and compare every private artifact."""
     directory = folder(run)
+    if not directory.exists():
+        raise ValueError(
+            f"No audit run {run}. Resolve any audit-public errors before verification."
+        )
     decisions = Decisions.model_validate_json((directory / "applied.json").read_bytes())
     corpus = read_corpus(list(SOURCES), demo=False, fetch=False)
     result = audit(corpus, decisions)

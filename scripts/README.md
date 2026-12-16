@@ -86,6 +86,25 @@ install -m 600 "$HOME/Downloads/PRDECT-ID Dataset.csv" private/stage4/inputs/prd
 
 Repeat the same `partial_v2` command with `--fetch`. A download failure leaves the run name available. The loader reuses cached inputs, verifies the CSV against the publisher's v1 SHA-256 and fetches missing files. A checksum mismatch means the staged bytes differ from v1. Check that you downloaded the original CSV rather than a ZIP or a browser challenge page.
 
+### Set up the private records
+
+On the server, stage the [original fold 0 files](#authorize-indolem-fold-0) and have the following ready:
+
+- The applicable terms or written permission for Twitter and hotel reviews separately, and the basis for controlled SmSA supervision. Include the authority, reference, scope and restrictions for each.
+- The source of independently trusted SHA-256 values and the three digests for `train0.csv`, `dev0.csv` and `test0.csv` at the pinned revision. Hashing the staged copies alone cannot establish provenance.
+
+From `~/nlp/`, run in a private terminal:
+
+```bash
+uv run --offline --no-sync sentbench setup-public
+```
+
+Enter one line per prompt. Private references and digests are hidden. The maintainer confirms each use separately. Decline or cancel if any basis is missing. The program records the maintainer's review; it cannot establish the authority of a reference. A catalog default or a matching repository revision alone does not settle permission.
+
+After all decisions and fold hashes pass, the command saves `indolem-evidence`, `indolem.json`, `smsa-evidence` and `smsa.json` under `private/stage4/` with owner-only access. Keep all four files on the server. A repeat run verifies complete pairs without replacing them. If a pair is incomplete or changed, restore the original private files or preserve the old pair separately and start a fresh review. A new record invalidates prior reviews.
+
+The templates below document the file formats for manual setup. Skip them if the guided setup succeeded.
+
 ### Authorize SmSA supervision
 
 The [license review](../docs/stages/04-public-datasets.md#research-use-evidence) records the dataset-specific NusaCrowd statement and the repository metadata discrepancy. No supervision files are needed for `prep01`. For the full audit, document the basis and scope of the maintainer's supervision decision, including the pinned release, applicable terms and restrictions, in `private/stage4/smsa-evidence` on the server. Run `sha256sum private/stage4/smsa-evidence`. Record the decision in `private/stage4/smsa.json` using this template:
@@ -134,30 +153,13 @@ Both permission fields must equal `approved`. The software checks the record, ev
 
 ### Check the private records
 
-The two records and their evidence live only on the server. A Git pull does not install them. To check both records without reading any dataset files, run from `~/nlp/`:
+To verify the existing records, evidence digests and fold hashes without prompting or writing, run from `~/nlp/`:
 
 ```bash
-uv run --offline --no-sync python - <<'PY'
-from sentbench.datasets.public import ROOT, SupervisionApproval, indolem_approval
-
-failed = False
-for source, check in (("indolem", indolem_approval), ("smsa", SupervisionApproval.read)):
-    try:
-        check()
-    except (OSError, ValueError) as error:
-        failed = True
-        print(error)
-        if not ROOT.parent.is_symlink() and not ROOT.is_symlink():
-            for path in (ROOT / f"{source}.json", ROOT / f"{source}-evidence"):
-                if path.is_symlink() or not path.is_file():
-                    print("Missing or not a regular file:", path)
-    else:
-        print(source, "record and evidence digest OK")
-raise SystemExit(int(failed))
-PY
+uv run --offline --no-sync sentbench setup-public --check
 ```
 
-Complete the [IndoLEM](#authorize-indolem-fold-0) and [SmSA](#authorize-smsa-supervision) templates as needed. Keep the evidence and hashes private. If the audit stopped at authorization, reuse `public02` in the block below. Only a successful build writes `applied.json`; never create it manually or copy it from `prep01`.
+If the records are missing, [run setup](#set-up-the-private-records). If the audit stopped at authorization, reuse `public02` in the block below. Only a successful build writes `applied.json`; never create it manually or copy it from `prep01`.
 
 ### Audit all four sources
 
@@ -168,6 +170,7 @@ After [server setup](#server-handoff), use the authorized cache and both private
   set -e
   cd ~/nlp
   git rev-parse HEAD
+  uv run --offline --no-sync sentbench setup-public --check
   uv run --offline --no-sync sentbench audit-public --run public02 \
     --source smsa --source nusax --source prdect_id --source indolem
   uv run --offline --no-sync sentbench verify-public --run public02 --prepared-from prep01
