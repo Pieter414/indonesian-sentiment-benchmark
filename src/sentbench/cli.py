@@ -50,6 +50,17 @@ def audit_public(
 
 
 @app.command()
+def prepare_public(run: Annotated[str, typer.Option(help="New or existing preparation run.")]):
+    """Prepare or replay only the three cached public01 sources, without a Track B freeze."""
+    from .datasets.stage4 import folder, prepare_public
+
+    report = prepare_public(run)
+    typer.echo(json.dumps(report, indent=2, sort_keys=True))
+    typer.echo("Verified public01 inputs and both three-source manifests. Track B remains blocked.")
+    typer.echo(folder(run) / "summary.json")
+
+
+@app.command()
 def verify_public(
     run: Annotated[str, typer.Option(help="Complete public-v2 run to verify offline.")],
     frozen_from: Annotated[

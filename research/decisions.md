@@ -78,6 +78,12 @@ F1 file identities (`git hash-object <path>` from the repository root):
 | [Quality and sizing](../docs/stages/05-quality-statistics.md) | `432114a367e4c1b3ebec6a16b28cf6baa18210ff` |
 | [Evaluation protocol](../docs/research/protocol.md) | `3940c32fb0282f6067979ac0e96440f7da6731ee` |
 
+## 2026-12-16 · D16 · Three-source preparation
+
+The researcher accepted the [documented SmSA evidence](../docs/stages/04-public-datasets.md#research-use-evidence) for internal research preparation and requested that work proceed while awaiting IndoLEM's reply. Use the cached three-class IndoNLU release, NusaX-Senti and PRDECT-ID v1. This is a study decision, not a new statement from the rights holder.
+
+Check the [three-source run](../scripts/README.md#three-source-preparation) against `public01` under the original input identity, then apply `public-v2` with no imported decisions. Keep all three-source counts provisional. The four-source requirement, private supervision record, independent Stage 5 checks and 2026-12-23 review still apply.
+
 ## Entry template
 
 ```text

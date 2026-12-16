@@ -50,7 +50,25 @@ free -h
 df -h .
 ```
 
-Keep `public01` intact as the `public-v1` reference. For the final run, check [SmSA supervision](#authorize-smsa-supervision) and [IndoLEM fold 0](#authorize-indolem-fold-0) before the [four-source audit](#audit-all-four-sources). For a new partial `public-v2` diagnostic with cleared sources only:
+### Three-source preparation
+
+After [server setup](#server-handoff), use the original `public01` cache. Record the checkout revision with the [preparation plan](../research/experiment_log.md#p04f--three-source-preparation--planned-2026-12-16). Run from `~/nlp/`:
+
+```bash
+uv run --offline --no-sync sentbench prepare-public --run prep01
+```
+
+This CPU command checks the cached SmSA, NusaX and PRDECT-ID hashes against `public01/inputs.json` and reconstructs the historical `public-v1` snapshot recorded in `applied.json`. It starts a fresh `public-v2` audit with all near matches pending. It neither downloads inputs nor reads IndoLEM or approval files.
+
+The first run writes `private/stage4/runs/prep01/` and checks both manifests, splits, exclusions and group membership. Repeat the command at the same revision for a read-only replay. A mismatch stops the check. Preserve both runs and investigate the cache or revision before retrying.
+
+Success prints **Verified public01 inputs and both three-source manifests. Track B remains blocked.** `Partial source coverage` is the expected freeze blocker. Any other blocker fails preparation. Share only aggregate terminal output and the revision. Open `prep01/summary.json` in the offline dashboard for the coverage review. Keep all other files private.
+
+For the final run, check [SmSA supervision](#authorize-smsa-supervision) and [IndoLEM fold 0](#authorize-indolem-fold-0) before the [four-source audit](#audit-all-four-sources). Start from the authorized cache, never `--review prep01`. IndoLEM can change group membership across all sources.
+
+### Partial acquisition reference
+
+The following command is for a separate diagnostic when acquiring cleared sources. It does not check the cache against `public01`. Use `prepare-public` above for the current handoff.
 
 ```bash
 uv run --no-sync sentbench audit-public --run partial_v2 --fetch \
@@ -70,11 +88,7 @@ Repeat the same `partial_v2` command with `--fetch`. A download failure leaves t
 
 ### Authorize SmSA supervision
 
-The [license review](../docs/stages/04-public-datasets.md#research-use-evidence) identifies a dataset-specific statement from NusaCrowd. Verify that the terms cover the original SmSA release and the proposed use. If the scope is unclear, ask the [IndoNLU maintainers](https://github.com/IndoNLP/indonlu/issues):
-
-> IndoNLU §3.1.1 cites Purwarianti and Crisdayanti (2019), whose experiment used binary labels. Does the CC BY-SA 4.0 license listed by NusaCrowd cover the full three-class SmSA release, including neutral examples, at IndoNLU revision `ce728f6926a36174b9923dfe49d6a6839b6e9bb7`? May our university lab use the training and validation splits for supervised fine-tuning and model selection, and the test split for evaluation? We will keep the text private and publish code and aggregate results. Please point us to the applicable terms and attribution requirements.
-
-Once confirmed, save the applicable terms or written permission, source, scope and restrictions in `private/stage4/smsa-evidence` on the server. Run `sha256sum private/stage4/smsa-evidence`. The maintainer records the decision in `private/stage4/smsa.json` using this template:
+The [license review](../docs/stages/04-public-datasets.md#research-use-evidence) records the dataset-specific NusaCrowd statement and the repository metadata discrepancy. No supervision files are needed for `prep01`. For the full audit, document the basis and scope of the maintainer's supervision decision, including the pinned release, applicable terms and restrictions, in `private/stage4/smsa-evidence` on the server. Run `sha256sum private/stage4/smsa-evidence`. Record the decision in `private/stage4/smsa.json` using this template:
 
 ```json
 {

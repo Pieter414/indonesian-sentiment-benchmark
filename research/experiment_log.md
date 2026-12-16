@@ -159,6 +159,12 @@ Local synthetic verification of `6d192f64e9aa24fdcb0a03fe75d3fbbace567e9e`, CPU,
 
 The offline dashboard displayed both policies. Replaying a synthetic `public-v1` run built at `3c9d3e8` preserved its files and review queue identity. The real `public01` run remains on the server. **Stage 4 remains open:** no authorized IndoLEM inputs, four-source server result or verified Track B freeze have been reported.
 
+## P04f · Three-source preparation · planned 2026-12-16
+
+**Awaiting server run.** Under [D16](decisions.md#2026-12-16--d16--three-source-preparation), run [prep01](../scripts/README.md#three-source-preparation) on CPU at a clean recorded revision. The audit is deterministic with no sampling. Expect unchanged official and retained counts relative to [public01](#p04--public01-retry-completed-freeze-blocked--2026-12-16): the same cached sources, matching rules, pending decisions and exclusion priority apply. A changed input, grouping rule or imported decision could invalidate this comparison.
+
+Require both manifests to replay, zero controlled crossings and full quarantine of pending and unresolved groups. Review per-split class and group coverage against the reference. Report the commit and aggregate results separately. This check cannot establish final four-source coverage or authorize Track B.
+
 ## P05a · Annotation guide trial · planned 2026-12-16
 
 **Coordinator notes, not reviewer instructions.** Under [D12](decisions.md#2026-12-16--d12--evidence-constrained-pragmatic-interpretation), can two reviewers distinguish a status update from an implicit complaint using only the supplied wording? The researcher proposed these interpretations before independent review. Keep the examples out of both trial and benchmark.

@@ -90,7 +90,7 @@ class Audit:
     unresolved: dict[str, str]
 
 
-def audit(corpus: Corpus, review: Decisions | None = None, *, policy: dict = POLICY) -> Audit:
+def audit_snapshot(corpus: Corpus, policy: dict) -> str:
     sources = metadata({r.source for r in corpus.rows})
     if policy == V1_POLICY and "smsa" in sources:
         sources["smsa"]["license"] = (
@@ -106,7 +106,11 @@ def audit(corpus: Corpus, review: Decisions | None = None, *, policy: dict = POL
         for approval in (corpus.indolem, corpus.smsa):
             if approval:
                 identity.append(approval.model_dump())
-    snapshot = digest(identity)
+    return digest(identity)
+
+
+def audit(corpus: Corpus, review: Decisions | None = None, *, policy: dict = POLICY) -> Audit:
+    snapshot = audit_snapshot(corpus, policy)
     if review and review.snapshot != snapshot:
         raise ValueError("Review belongs to different inputs or audit policy")
     rows = sorted(corpus.rows, key=lambda row: row.example_id)

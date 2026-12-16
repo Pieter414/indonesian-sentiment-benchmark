@@ -372,6 +372,68 @@ def test_partial_diagnostic_cannot_grant_supervision(monkeypatch, full_inputs):
     assert not stage4.folder("unsafe").exists()
 
 
+@pytest.fixture
+def public01(monkeypatch, full_inputs):
+    for filename in ("smsa.json", "indolem.json", "smsa-evidence", "indolem-evidence"):
+        (public.ROOT / filename).unlink()
+    read = stage4.read_input
+
+    def cached(spec, fetch):
+        assert not fetch and spec.source in {"smsa", "nusax", "prdect_id"}
+        return read(spec, fetch)
+
+    monkeypatch.setattr(stage4, "read_input", cached)
+    corpus = stage4.read_corpus(["smsa", "nusax", "prdect_id"], demo=False, fetch=False)
+    legacy = audit(corpus, policy=V1_POLICY)
+    root = stage4.folder("public01")
+    root.mkdir(parents=True)
+    (root / "inputs.json").write_text(json.dumps(corpus.files))
+    (root / "applied.json").write_text(legacy.review.model_dump_json())
+    (root / "decisions.json").write_text("unreviewed draft")
+    return root
+
+
+def test_three_source_preparation_replays_without_importing_or_freezing(public01, monkeypatch):
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    before = {p.name: p.read_bytes() for p in public01.iterdir()}
+    command = ["prepare-public", "--run", "prep01"]
+    first = CliRunner().invoke(app, command, catch_exceptions=False)
+    assert first.exit_code == 0 and "Track B remains blocked" in first.output
+    assert "Pengiriman" not in first.output and "snapshot" not in first.output
+    prepared = stage4.folder("prep01")
+    report = json.loads((prepared / "summary.json").read_bytes())
+    assert set(report["sources"]) == {"smsa", "nusax", "prdect_id"}
+    assert report["policy"]["version"] == "public-v2" and report["audit"]["pending"] == 1
+    assert report["audit"]["controlled_cross_split"] == 0
+    assert report["membership"]["quarantined_groups"] > 0
+    assert not report["frozen"] and not (prepared / "track_b.json").exists()
+    assert (prepared / "official.json").is_file() and (prepared / "controlled.json").is_file()
+    assert CliRunner().invoke(app, command, catch_exceptions=False).output == first.output
+    assert before == {p.name: p.read_bytes() for p in public01.iterdir()}
+    (prepared / "controlled.json").write_text("{}")
+    with pytest.raises(ValueError, match="Replay mismatch"):
+        stage4.prepare_public("prep01")
+    assert (prepared / "controlled.json").read_text() == "{}"
+
+
+@pytest.mark.parametrize("problem", ["hash", "snapshot", "reference_counts", "dirty"])
+def test_preparation_rejects_drift_before_publishing(public01, monkeypatch, problem):
+    if problem != "reference_counts":
+        monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    if problem == "hash":
+        (public01 / "inputs.json").write_text("{}")
+    elif problem == "snapshot":
+        path = public01 / "applied.json"
+        applied = json.loads(path.read_bytes())
+        applied["snapshot"] = "0" * 64
+        path.write_text(json.dumps(applied))
+    elif problem == "dirty":
+        monkeypatch.setattr(stage4, "code_revision", lambda: None)
+    with pytest.raises(ValueError, match="public01|reference counts|clean, committed"):
+        stage4.prepare_public("prep01")
+    assert not stage4.folder("prep01").exists()
+
+
 @pytest.mark.parametrize(
     "problem", ["fold", "labels", "revision", "permission", "evidence", "swap"]
 )

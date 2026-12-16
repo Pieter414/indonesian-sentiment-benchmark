@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from ..artifacts import digest, write_json
 from ..schemas import Dataset, DatasetManifest, Example, labels_for
-from .audit import POLICY, V1_POLICY, Audit, Decisions, audit, verify_membership
+from .audit import POLICY, V1_POLICY, Audit, Decisions, audit, audit_snapshot, verify_membership
 from .public import (
     LANGUAGES,
     ROOT,
@@ -27,6 +27,8 @@ from .public import (
 )
 from .validation import validate
 
+PREPARATION_SOURCES = ("smsa", "nusax", "prdect_id")
+PARTIAL_COVERAGE = "Partial source coverage"
 REFERENCE_SIZES = {
     "smsa": {"train": 11000, "validation": 1260, "test": 500},
     "nusax": {"train": 500, "validation": 100, "test": 400},
@@ -70,16 +72,16 @@ def overview(corpus: Corpus, result: Audit, demo: bool) -> dict:
     if demo:
         blockers.append("Synthetic example only")
     if sources != SOURCES.keys():
-        blockers.append("Partial source coverage")
+        blockers.append(PARTIAL_COVERAGE)
     if corpus.invalid:
         blockers.append("Invalid source records")
     if not demo:
-        expected_inputs = {spec.name for source in SOURCES for spec in files_for(source)}
+        expected_inputs = {spec.name for source in sources for spec in files_for(source)}
         if corpus.files.keys() != expected_inputs:
             blockers.append("Incomplete source file coverage")
-        if not corpus.indolem:
+        if "indolem" in sources and not corpus.indolem:
             blockers.append("IndoLEM authorization outstanding")
-        if not corpus.smsa:
+        if sources == SOURCES.keys() and not corpus.smsa:
             blockers.append("SmSA supervision authorization not verified")
         if result.counts["controlled_cross_split"]:
             blockers.append("Controlled groups cross split boundaries")
@@ -336,6 +338,29 @@ def verify_public(run: str, frozen_from: str | None = None) -> dict:
     return report
 
 
+def prepare_public(run: str) -> dict:
+    """Replay the public01 inputs under public-v2, without importing review decisions."""
+    directory = folder(run)
+    reference = folder("public01")
+    if directory == reference:
+        raise ValueError("Keep public01 intact. Choose a separate preparation run.")
+    corpus = read_corpus(list(PREPARATION_SOURCES), demo=False, fetch=False)
+    original = Decisions.model_validate_json((reference / "applied.json").read_bytes())
+    if (
+        corpus.files != json.loads((reference / "inputs.json").read_bytes())
+        or audit_snapshot(corpus, V1_POLICY) != original.snapshot
+    ):
+        raise ValueError("Inputs or policy differ from public01. Check the cache and revision.")
+    result = audit(corpus)
+    report = public_report(corpus, result, demo=False)
+    if report["blockers"] != [PARTIAL_COVERAGE]:
+        raise ValueError("Preparation failed: " + "; ".join(report["blockers"]))
+    if not directory.exists():
+        save_run(run, corpus, result, report)
+    check_files(directory, run, corpus, result, report)
+    return report
+
+
 def build(
     run: str,
     sources: list[str],
@@ -364,12 +389,17 @@ def build(
         require_ready(report)
         check_files(folder(review), review, corpus, result, report)
         report.update(frozen=True, frozen_from=review)
+    save_run(run, corpus, result, report)
+    return report
+
+
+def save_run(run: str, corpus: Corpus, result: Audit, report: dict) -> None:
+    destination = folder(run)
     destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with TemporaryDirectory(dir=destination.parent) as tmp:
         directory = Path(tmp)
         for name, content in run_files(run, corpus, result, report):
             write_json(directory / name, content)
-        if freeze:
+        if report["frozen"]:
             check_files(directory, run, corpus, result, report)
         directory.rename(destination)
-    return report
