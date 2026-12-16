@@ -6,7 +6,7 @@
 
 **[Three-source preparation passed](../../research/experiment_log.md#p04f--prep01-verified--2026-12-16).** The [server replay](../../scripts/README.md#three-source-preparation) verified the `public01` inputs and both `public-v2` manifests for SmSA, NusaX and PRDECT-ID. Adding IndoLEM can connect groups across sources and change which examples survive. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
 
-**IndoLEM integration in progress.** With the [private records for SmSA and both IndoLEM components](#research-use-evidence) in place, [run the four-source audit](../../scripts/README.md#audit-all-four-sources) and compare the retained examples against `prep01`. Track B remains unfrozen.
+**[Four-source audit passed](../../research/experiment_log.md#p04e--public02-verified--2026-12-16).** Adding IndoLEM fold 0 removed one SmSA training example from `prep01`. The other six earlier splits retained the same IDs. [Freeze and verify the eligible SmSA IDs](../../scripts/README.md#review-and-freeze) against `public02` at `fe41a7c` before starting Track B.
 
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
@@ -138,10 +138,10 @@ Create a model-by-source matrix with evidence for supervision, known split overl
 ## Completion checklist
 
 - [x] Identify dataset licenses for NusaX-Senti and PRDECT-ID v1.
-- [ ] Confirm and record SmSA controlled supervision rights.
-- [ ] Confirm both IndoLEM permissions and fold 0 provenance, including label mapping and file hashes.
-- [ ] Remote validation reports class distributions, groups, invalid records, and split fingerprints.
-- [ ] Official and controlled protocols have distinct manifests and audit counts.
-- [ ] Related groups cannot cross controlled boundaries.
+- [x] Record the maintainer's confirmation of SmSA controlled supervision rights privately.
+- [x] Record the maintainer's confirmation for both IndoLEM components and check the fold 0 label mapping and file hashes.
+- [x] Remote validation reports class distributions, groups, invalid records, and private split fingerprints.
+- [x] Official and controlled protocols have distinct manifests and audit counts.
+- [x] No identified groups cross controlled boundaries.
 - [x] The training-provenance matrix distinguishes known, unknown, and verified exposure.
 - [ ] Freeze eligible training and development IDs privately and verify the frozen run against the reviewed run before Track B.

@@ -187,7 +187,7 @@ Identified cross-split groups fell from 57 to zero. All 476 near candidates rema
 
 ### P04e · IndoLEM integration plan · 2026-12-16
 
-**Awaiting server audit.** Under [D17](decisions.md#2026-12-16--d17--indolem-fold-0-integration), add only the original IndoLEM fold 0 to the [verified three-source inputs](#p04f--prep01-verified--2026-12-16). The baseline establishes the CSV columns. The pinned SEACrowd loader maps `0` to negative and `1` to positive. Check the private source records and trusted split hashes before the [offline run](../scripts/README.md#audit-all-four-sources).
+**Pre-run expectation.** Under [D17](decisions.md#2026-12-16--d17--indolem-fold-0-integration), add only the original IndoLEM fold 0 to the [verified three-source inputs](#p04f--prep01-verified--2026-12-16). The baseline establishes the CSV columns. The pinned SEACrowd loader maps `0` to negative and `1` to positive. Check the private source records and trusted split hashes before the [offline run](../scripts/README.md#audit-all-four-sources).
 
 Run `public02` and `verify-public --run public02 --prepared-from prep01` at the same clean commit, CPU, deterministic `public-v2`, no seed. Expect the earlier official rows to remain identical. New links can remove previously retained rows through quarantine or split priority. With decisions still pending, investigate any gains before freezing. Report changes by source and split, IndoLEM class and group support, and controlled crossings. Record actual results and any subsequent freeze separately.
 
@@ -197,7 +197,34 @@ Researcher-pasted server output, revision unreported. The [four-source audit](..
 
 The researcher's subsequent server check found all four private record and evidence files absent. All three staged fold 0 files were nonempty. The reported source checkouts match the pinned IndoLEM (`777fdc680cfa85243f08e60045e3d34ca49756ed`) and IndoNLU (`ce728f6926a36174b9923dfe49d6a6839b6e9bb7`) revisions. The hotel-source checkout was `annisanurulazhar/absa-playground@96d9e309b8a6b06e1ac8efc53d753b7276c69d3f`. These checks establish neither the original fold checksums nor the applicable terms.
 
-[Set up and check the private records](../scripts/README.md#set-up-the-private-records), then retry `public02` with the same policy. Run verification only after the audit succeeds.
+### P04e · Private setup passed · 2026-12-16
+
+The researcher reported a server fast-forward to `fe41a7c` and ran `uv run --offline --no-sync sentbench setup-public` from `~/nlp/`. The [setup](../scripts/README.md#set-up-the-private-records) verified both private records and their evidence digests. All three staged IndoLEM fold 0 files matched the supplied reference hashes. The maintainer is responsible for the underlying terms and reference provenance.
+
+### P04e · public02 verified · 2026-12-16
+
+**Four-source audit passed.** The researcher supplied the [server verification](../scripts/README.md#audit-all-four-sources) message and aggregates from `verify_public("public02", prepared_from="prep01")` at `fe41a7c8a54092efda223d98a43b59d5914449bc`. Deterministic CPU, `public-v2`, no sampling or seed. Both manifests replayed, with no invalid rows or blockers and `frozen=False`.
+
+Counts are official → controlled. Each class cell gives rows / groups containing that class. Groups can contain multiple labels and span sources. PRDECT-ID and IndoLEM are binary.
+
+| Source | Split | Rows | Distinct groups | Negative | Neutral | Positive |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| IndoLEM | Train | 3,638 → 3,401 | 3,557 → 3,358 | 2,567/2,513 → 2,453/2,425 | — | 1,071/1,048 → 948/935 |
+| IndoLEM | Validation | 399 → 375 | 398 → 375 | 282/281 → 269/269 | — | 117/117 → 106/106 |
+| IndoLEM | Test | 1,011 → 963 | 1,001 → 955 | 713/707 → 690/686 | — | 298/295 → 273/270 |
+| NusaX | Train | 6,000 → 396 | 499 → 33 | 2,304/192 → 168/14 | 1,428/119 → 192/16 | 2,268/189 → 36/3 |
+| NusaX | Validation | 1,200 → 60 | 100 → 5 | 456/38 → 12/1 | 288/24 → 48/4 | 456/38 → 0/0 |
+| NusaX | Test | 4,800 → 396 | 399 → 33 | 1,836/152 → 120/10 | 1,152/96 → 240/20 | 1,812/151 → 36/3 |
+| PRDECT-ID | Full corpus | 5,400 → 5,333 | 5,288 → 5,224 | 2,821/2,746 → 2,814/2,740 | — | 2,579/2,542 → 2,519/2,484 |
+| SmSA | Train | 11,000 → 10,520 | 10,933 → 10,459 | 3,436/3,412 → 3,251/3,227 | 1,148/1,138 → 1,009/1,000 | 6,416/6,383 → 6,260/6,232 |
+| SmSA | Validation | 1,260 → 1,252 | 1,260 → 1,252 | 394/394 → 392/392 | 131/131 → 127/127 | 735/735 → 733/733 |
+| SmSA | Test | 500 → 492 | 500 → 492 | 204/204 → 204/204 | 88/88 → 80/80 | 208/208 → 208/208 |
+
+The audit found 322 exact repeats and 112 additional normalized matches. All 649 near candidates remained pending. Of 1,000 NusaX families, 926 remained unresolved. The union of 1,104 pending and 923 unresolved groups quarantined 1,623 groups and 11,871 rows. Split priority removed 149 more rows. Overall, 35,208 → 23,188 rows and 23,775 → 22,152 distinct groups. Identified cross-split groups fell from 119 to zero. Unknown links can remain.
+
+**Impact versus [prep01](#p04f--prep01-verified--2026-12-16)** (`a0f56a4cb2c5c1f088d5bd6f677e3542cd203936`): one negative SmSA training row lost, no other losses and no gains across the seven earlier splits. IndoLEM retained 4,739 of 5,048 rows, with 230 pending-match exclusions and 79 split-priority exclusions. Only the fold 0 test split supplies supplementary evaluation. Its 955 controlled groups include one containing both labels. Resample whole groups. Keep NusaX descriptive: 33 controlled test groups, only three positive.
+
+**Decision:** the observed coverage supports the [private Track B freeze](../scripts/README.md#review-and-freeze) from `public02` at the same revision. Expect 10,520 SmSA training and 1,252 validation IDs. Stage 4 remains open until the frozen IDs replay and both splits validate.
 
 ## P05a · Annotation guide trial · planned 2026-12-16
 
