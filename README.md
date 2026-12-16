@@ -2,7 +2,7 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**[Stage 3 in progress](docs/stages/03-correctness.md).** The 100-case synthetic suite and three pinned classifier configurations are ready for review. Release 0 still needs [remote verification](scripts/README.md#stage-3-release-0).
+**[Stage 3 automated checks passed](docs/stages/03-correctness.md).** The three-classifier baseline, shuffled pass and offline replay passed. Release 0 awaits the [human review record](docs/stages/03-correctness.md#review-the-smoke-suite).
 
 ## Try the harness
 

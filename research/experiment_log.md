@@ -36,6 +36,22 @@ The server probe at `d168385` returned HTTP 401 with default credentials and suc
 
 Resync the locked `hf` extra and [validate all tokenizers](../scripts/README.md#stage-3-release-0) before retrying. The Protobuf version participates in the prediction cache key, so rerun the baseline before the shuffled pass.
 
+## R0 · Remote baseline passed · 2026-12-16
+
+Source: researcher-pasted output from the [baseline commands](../scripts/README.md#stage-3-release-0) and [verifier](../src/sentbench/release0.py). Run `release0`, revision `d0ee57bf5cb9bedd72e5144cdcc0b411c350d92e`, GPU 0 (NVIDIA GeForce RTX 3060), [baseline configuration](../configs/experiments/release0.yaml), float32, batch size 8, inference seed 42. The locked environment installed Protobuf `7.37.0`. All three tokenizer checks passed with implicit Hub credentials disabled.
+
+Nuansa-Base, mdhugol and CardiffNLP each returned 100 statuses: 98 successful, two expected errors, zero missing and zero cached. The verifier confirmed the exact error categories on the excluded IDs, duplicate-text agreement and long-input truncation. Offline replay reproduced the metrics, comparisons, slice rows and Markdown report under `results/release0/`. The `torch_dtype` deprecation warning did not interrupt execution.
+
+The baseline matched the pre-run coverage prediction. The baseline-only verifier reported `shuffled: not checked` before the second pass.
+
+## R0 · Shuffled pass verified · 2026-12-16
+
+Source: researcher-pasted `release0_shuffled` prediction output and `uv run --no-sync --offline python -m sentbench.release0 --shuffled`. The [second pass](../configs/experiments/release0_shuffled.yaml) used the same revision `d0ee57bf5cb9bedd72e5144cdcc0b411c350d92e` and RTX 3060 environment as the baseline. Batch size changed from 8 to 3, with shuffle seed `20261215` and inference seed `42`.
+
+Nuansa-Base, mdhugol and CardiffNLP each returned 98 successes and the two expected errors across 100 IDs, with no missing rows or cache hits. The [verifier](../src/sentbench/release0.py) reported `replay: passed` and `shuffled: passed`. Decisions, error categories, token counts and truncation flags agreed by ID. Every absolute probability difference was within `1e-5`; the verifier does not report the observed maximum.
+
+The result met the pre-run reproducibility criteria. Retain `results/release0/` and `results/release0_shuffled/` on the server. The automated checks are complete; record the human review date and disposition for [fixture v1](../configs/datasets/release0.yaml) before closing Release 0.
+
 ## Before the run
 
 ```text

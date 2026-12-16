@@ -2,7 +2,7 @@
 
 [Previous: harness](02-harness.md) · [Roadmap](../roadmap.md) · [Next: public datasets](04-public-datasets.md)
 
-**In progress.** Local checks use synthetic model outputs. The fixture still needs human review, followed by [remote checkpoint verification](../../scripts/README.md#stage-3-release-0). Smoke accuracy cannot establish a model ranking.
+**Automated checks passed.** The [baseline, shuffled pass and offline replay](../../research/experiment_log.md) passed at revision `d0ee57b`. The human review record is the remaining Release 0 requirement. Smoke accuracy cannot establish a model ranking.
 
 ## Review the smoke suite
 
@@ -69,7 +69,7 @@ The [verifier](../../src/sentbench/release0.py) checks the frozen configuration,
 - [x] Synthetic fixtures exercise all three classes, invalid inputs, and paired cases.
 - [x] Local acceptance tests exercise all three mappings with simulated outputs.
 - [ ] Human review recorded for the frozen fixture.
-- [ ] Remote environment and compute allowance confirmed.
-- [ ] All three adapters complete remote smoke inference with coverage accounting.
-- [ ] Acceptance cases pass and artifacts identify the exact revisions.
-- [ ] Offline replay reproduces the smoke comparison and slice report.
+- [x] Remote environment and compute allowance confirmed.
+- [x] All three adapters complete remote smoke inference with coverage accounting.
+- [x] Acceptance cases pass and artifacts identify the exact revisions.
+- [x] Offline replay reproduces the smoke comparison and slice report.
