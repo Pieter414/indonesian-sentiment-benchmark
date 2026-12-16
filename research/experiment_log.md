@@ -153,6 +153,12 @@ Under [D11](decisions.md#2026-12-16--d11--conservative-exclusion-and-indolem), t
 
 Record the server revision, aggregate rows and groups by split and class, exclusions, residual uncertainty, and both [verification outcomes](../scripts/README.md#review-and-freeze) in a subsequent revision. Synthetic checks cannot establish real coverage, permissions or a completed freeze.
 
+### P04e implementation check · 2026-12-16
+
+Local synthetic verification of `6d192f64e9aa24fdcb0a03fe75d3fbbace567e9e`, CPU, deterministic audit. `uv run --offline --no-sync pytest -q` passed all 53 tests. Ruff lint and format checks passed for `src/sentbench`, `scripts` and `tests`. The [four-source fixture](../tests/test_stage4.py) exercised both manifests and frozen ID replay with invented records and a stand-in revision. Altered inputs, approvals, quarantined membership, manifests and IDs failed verification. A separate CLI check without permission evidence stopped before creating a run.
+
+The offline dashboard displayed both policies. Replaying a synthetic `public-v1` run built at `3c9d3e8` preserved its files and review queue identity. The real `public01` run remains on the server. **Stage 4 remains open:** no authorized IndoLEM inputs, four-source server result or verified Track B freeze have been reported.
+
 ## Before the run
 
 ```text
