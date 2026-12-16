@@ -4,7 +4,7 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
-**[Stage 4 in progress](stages/04-public-datasets.md).** [Four-source replay and coverage review passed](../research/experiment_log.md#p04e--public02-verified--2026-12-16). Next, [freeze and verify Track B](../scripts/README.md#review-and-freeze) on the server at `fe41a7c` using `public02`. Review any unresolved permissions on 2026-12-23. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
+**[Stage 4 complete](stages/04-public-datasets.md).** The [four-source audit](../research/experiment_log.md#p04e--public02-verified--2026-12-16) and [private Track B supervision freeze](../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
 **[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The coordinator protocols cover [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md). The final guide and allocation await trial review and feasibility evidence.
 
@@ -28,7 +28,7 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 | 0 | [1. Research protocol](stages/01-protocol.md) | Complete: research design, evidence review, and resource assessment |
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Complete: CLI, validated manifests, prediction cache, and offline replay |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Complete: human review, three-classifier smoke runs and offline replay |
-| 1 | [4. Public datasets](stages/04-public-datasets.md) | [Split dashboard](stages/04-audit.html), [blinded validation](../scripts/README.md#validate-automatic-nusax-links) and [NusaX source reviewer](stages/04-linkage.html) |
+| 1 | [4. Public datasets](stages/04-public-datasets.md) | Complete: verified official and controlled splits, frozen SmSA training and validation IDs |
 | 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | [Provisional annotation protocol](stages/05-independent-benchmark.md#annotation-protocol-v01) and [Indonesian reviewer guide](stages/05-annotation-id.md) |
 | 1 | [6. Released systems](stages/06-released-systems.md) | Track A comparison |
 | 1 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | Track B comparison |

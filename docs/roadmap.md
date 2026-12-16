@@ -13,7 +13,7 @@ Allow roughly 10–15 weeks for one primary researcher with annotator support an
 | [1. Protocol](stages/01-protocol.md) | 3–5 days | Project setup | Dated protocol, hypotheses, and feasibility review |
 | [2. Harness](stages/02-harness.md) | 4–7 days | Task boundaries agreed | Prediction and scoring run independently |
 | [3. Correctness](stages/03-correctness.md) | 3–5 days | Core contracts available | Three-system smoke report reproduces offline |
-| [4. Public datasets](stages/04-public-datasets.md) | 5–7 days | Release 0 | Audited official and overlap-controlled splits |
+| [4. Public datasets](stages/04-public-datasets.md) | 5–7 days | Release 0 | [Verified four-source audit and frozen supervision IDs](../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) |
 | [5. Independent benchmark](stages/05-independent-benchmark.md) | 2–4 weeks, provisional | Guide trial and methodology in parallel with Stage 4. Benchmark annotation requires F2–F4. | Verified [F5 private freeze](stages/05-independent-benchmark.md#freeze-sequence) with agreement and support reports |
 | [6. Released systems](stages/06-released-systems.md) | 3–5 days | Frozen evaluation sets and system specifications | Six-system Track A report |
 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | 1–2 weeks | Audited training splits and frozen training protocol | Seven encoders, two classical baselines, and seed-level results |

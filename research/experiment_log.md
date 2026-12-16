@@ -226,6 +226,17 @@ The audit found 322 exact repeats and 112 additional normalized matches. All 649
 
 **Decision:** the observed coverage supports the [private Track B freeze](../scripts/README.md#review-and-freeze) from `public02` at the same revision. Expect 10,520 SmSA training and 1,252 validation IDs. Stage 4 remains open until the frozen IDs replay and both splits validate.
 
+### P04e · Stage 4 closeout · 2026-12-16
+
+**Pass.** The researcher reported `Verified frozen Track B IDs and both runs.` from the [server freeze and replay](../scripts/README.md#review-and-freeze). The verifier reproduced the reviewed [four-source audit](#p04e--public02-verified--2026-12-16) `public02` and `frozen01`, including the private SmSA supervision IDs. Revision `fe41a7c8a54092efda223d98a43b59d5914449bc`, `public-v2`, deterministic CPU, no sampling or seed.
+
+| Validated split | Expected from public02 | Requested | Eligible | Excluded at validation |
+| --- | ---: | ---: | ---: | ---: |
+| `stage4-frozen01-controlled-smsa-train` | 10,520 | 10,520 | 10,520 | 0 |
+| `stage4-frozen01-controlled-smsa-validation` | 1,252 | 1,252 | 1,252 | 0 |
+
+Both counts matched the reviewed splits. Validation removed no further rows after overlap filtering. Use `frozen01` for Track B supervision and the four-source freeze for Stage 5 independence checks. Preserve both runs, the inputs and the evidence privately. The independent benchmark and training protocol have separate freeze requirements.
+
 ## P05a · Annotation guide trial · planned 2026-12-16
 
 **Coordinator notes, not reviewer instructions.** Under [D12](decisions.md#2026-12-16--d12--evidence-constrained-pragmatic-interpretation), can two reviewers distinguish a status update from an implicit complaint using only the supplied wording? The researcher proposed these interpretations before independent review. Keep the examples out of both trial and benchmark.

@@ -2,7 +2,7 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**[Stage 4 in progress](docs/stages/04-public-datasets.md).** Open the [dataset audit dashboard](docs/stages/04-audit.html) locally for a synthetic preview. The [remote audit](scripts/README.md#stage-4-public-audit) produces an aggregate summary for the same dashboard. [Release 0](docs/stages/03-correctness.md) is complete.
+**[Stage 4 complete](docs/stages/04-public-datasets.md).** The four-source audit and [Track B supervision freeze](research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. The [Stage 5 guide trial](docs/stages/05-independent-benchmark.md#independent-guide-trial) is in progress. Open the [dataset audit dashboard](docs/stages/04-audit.html) locally for a synthetic preview.
 
 ## Try the harness
 

@@ -2,11 +2,13 @@
 
 [Previous: correctness](03-correctness.md) · [Roadmap](../roadmap.md) · [Next: independent benchmark](05-independent-benchmark.md)
 
-**In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
+**[Complete · 2026-12-16](../../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16).** The private `frozen01` run reproduced `public02` at `fe41a7c`. Track B uses 10,520 controlled SmSA training examples and 1,252 validation examples. Both splits validated without additional exclusions.
+
+Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
 **[Three-source preparation passed](../../research/experiment_log.md#p04f--prep01-verified--2026-12-16).** The [server replay](../../scripts/README.md#three-source-preparation) verified the `public01` inputs and both `public-v2` manifests for SmSA, NusaX and PRDECT-ID. Adding IndoLEM can connect groups across sources and change which examples survive. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
 
-**[Four-source audit passed](../../research/experiment_log.md#p04e--public02-verified--2026-12-16).** Adding IndoLEM fold 0 removed one SmSA training example from `prep01`. The other six earlier splits retained the same IDs. [Freeze and verify the eligible SmSA IDs](../../scripts/README.md#review-and-freeze) against `public02` at `fe41a7c` before starting Track B.
+**[Four-source audit passed](../../research/experiment_log.md#p04e--public02-verified--2026-12-16).** Adding IndoLEM fold 0 removed one SmSA training example from `prep01`. The other six earlier splits retained the same IDs. Preserve the [reviewed and frozen runs](../../scripts/README.md#review-and-freeze) for replay.
 
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
@@ -144,4 +146,4 @@ Create a model-by-source matrix with evidence for supervision, known split overl
 - [x] Official and controlled protocols have distinct manifests and audit counts.
 - [x] No identified groups cross controlled boundaries.
 - [x] The training-provenance matrix distinguishes known, unknown, and verified exposure.
-- [ ] Freeze eligible training and development IDs privately and verify the frozen run against the reviewed run before Track B.
+- [x] Freeze eligible training and development IDs privately and verify the frozen run against the reviewed run before Track B.
