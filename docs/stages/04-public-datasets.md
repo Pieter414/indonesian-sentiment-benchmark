@@ -4,7 +4,7 @@
 
 **In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
-**Freeze blocked.** The [IndoLEM permission check](#indolem-fold-0) is open. The four-source audit and frozen IDs still need server verification. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
+**Freeze blocked.** Confirm [SmSA supervision and both IndoLEM sentiment components](#research-use-evidence) before the four-source server audit. Verify the reviewed run and frozen IDs separately. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
 
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
@@ -22,6 +22,8 @@ For each source, record its revision, license, split origin, class counts, group
 
 The [source contracts](../../src/sentbench/datasets/public.py) pin the raw repositories separately from the [Hub metadata revisions](../../manifests/public/stage1-candidates.toml). Confirm the [corpus terms](../research/feasibility.md#public-sources) and authorized input fingerprints before freezing. A cached file's checksum establishes its identity across runs, not its provenance.
 
+The [Hugging Face `smsa` loader](https://huggingface.co/datasets/indonlp/indonlu/blob/939bfb4e87cd0f4f717f4222ec19c55cdc302982/indonlu.py) points to the IndoNLU `train_preprocess.tsv`, `valid_preprocess.tsv` and `test_preprocess.tsv` files on `master`. The [existing audit](../../research/experiment_log.md#p04--public01-retry-completed-freeze-blocked--2026-12-16) used the same paths at commit `ce728f6926a36174b9923dfe49d6a6839b6e9bb7`. Reuse the pinned inputs and verify their hashes rather than fetching the moving branch or counting a second copy as independent. Historical `public-v1` snapshots retain the old license string for replay.
+
 | Source | Input and mapping | Reference check |
 | --- | --- | --- |
 | [SmSA](https://huggingface.co/datasets/indonlp/indonlu/blob/939bfb4e87cd0f4f717f4222ec19c55cdc302982/README.md) | Headerless text and sentiment TSV. Named labels or 0/1/2 = positive/neutral/negative. | Train, validation and test sizes from the card. Original reuse terms still need confirmation. |
@@ -30,6 +32,19 @@ The [source contracts](../../src/sentbench/datasets/public.py) pin the raw repos
 | [IndoLEM](#indolem-fold-0) | Original fold 0 CSVs, `sentence,sentiment`. Expected `0` negative and `1` positive. | Check permission for both components, provenance, split-specific hashes, sizes and mapping. |
 
 The `official` manifest preserves valid rows in the supplied partitions and records their origins. Invalid rows count separately. Binary evaluation uses [unrestricted output first, polarity-only second](../research/protocol.md#binary-protocols). Original Nuansa sets remain **unreplicated**.
+
+### Research use evidence
+
+Scope: university research, private processing, public code and aggregate reports. SmSA alone supplies controlled training and development examples. Keep source text, row-level outputs and permission correspondence private.
+
+| Dataset | Evidence checked 2026-12-16 | Decision for this study |
+| --- | --- | --- |
+| SmSA | The [IndoNLP NusaCrowd loader](https://github.com/IndoNLP/nusa-crowd/blob/f3768bedf1038067080adf8bbc0a304c2ced2d96/nusacrowd/nusa_datasets/smsa/smsa.py#L45-L50) names CC BY-SA 4.0 for SmSA and references all three original paths. The IndoNLU Hub card lists MIT. [PR 37](https://github.com/IndoNLP/indonlu/pull/37) changed the [repository license](https://github.com/IndoNLP/indonlu/blob/ce728f6926a36174b9923dfe49d6a6839b6e9bb7/LICENSE) to Apache-2.0. | Open. The loader is dataset-specific evidence. Confirm its applicability to the original corpus and [record the basis for supervision](../../scripts/README.md#authorize-smsa-supervision). |
+| NusaX-Senti | The [authors](https://github.com/IndoNLP/nusax/blob/75b0be5d982348332509f296e10d9bf9cb66d60f/README.md#license) distinguish CC BY-SA data from Apache-2.0 code. The [dataset card](https://huggingface.co/datasets/indonlp/NusaX-senti/blob/a450ba4b1b6d2216c3674d3e576b2e85ce729add/README.md) specifies [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). | License identified for parallel evaluation. Attribute the dataset and describe filtering. ShareAlike applies if sharing adapted material. |
+| PRDECT-ID | The [v1 DOI record](https://api.datacite.org/dois/10.17632/574v66hf2v.1) specifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). | License identified for binary evaluation. Credit the creators, cite the versioned DOI, link the license and describe changes. |
+| IndoLEM sentiment | The [task authors](https://github.com/indolem/indolem/issues/2#issuecomment-743939411) refer to original publications. The SEACrowd card reports CC BY-SA 4.0. | Open for Twitter and hotel reviews. [Verify both components](../../scripts/README.md#authorize-indolem-fold-0). Other datasets published by the same organization do not establish these terms. |
+
+Review unresolved cases on **2026-12-23**. If IndoLEM remains unresolved, bring the proposed three-source roster back to the researcher for an explicit, versioned decision before changing the protocol or freeze checks. The date grants no permission. Unresolved SmSA supervision still blocks Track B.
 
 ### IndoLEM fold 0
 
@@ -114,7 +129,9 @@ Create a model-by-source matrix with evidence for supervision, known split overl
 
 ## Completion checklist
 
-- [ ] Confirm upstream permissions and fold 0 provenance, including label mapping and file hashes.
+- [x] Identify dataset licenses for NusaX-Senti and PRDECT-ID v1.
+- [ ] Confirm and record SmSA controlled supervision rights.
+- [ ] Confirm both IndoLEM permissions and fold 0 provenance, including label mapping and file hashes.
 - [ ] Remote validation reports class distributions, groups, invalid records, and split fingerprints.
 - [ ] Official and controlled protocols have distinct manifests and audit counts.
 - [ ] Related groups cannot cross controlled boundaries.

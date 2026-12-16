@@ -92,14 +92,20 @@ class Audit:
 
 def audit(corpus: Corpus, review: Decisions | None = None, *, policy: dict = POLICY) -> Audit:
     sources = metadata({r.source for r in corpus.rows})
+    if policy == V1_POLICY and "smsa" in sources:
+        sources["smsa"]["license"] = (
+            "IndoNLU repo MIT; original corpus terms require separate confirmation"
+        )
     if policy == V1_POLICY and "indolem" in sources:
         sources["indolem"].update(
             license="CC BY-SA 4.0 per SEACrowd; verify upstream terms",
             use="Binary evaluation only; one fold, not a five-fold result",
         )
     identity = [corpus.files, policy, sources]
-    if policy == POLICY and corpus.approval:
-        identity.append(corpus.approval.model_dump())
+    if policy == POLICY:
+        for approval in (corpus.indolem, corpus.smsa):
+            if approval:
+                identity.append(approval.model_dump())
     snapshot = digest(identity)
     if review and review.snapshot != snapshot:
         raise ValueError("Review belongs to different inputs or audit policy")

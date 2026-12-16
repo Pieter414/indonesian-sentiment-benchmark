@@ -250,6 +250,17 @@ def full_inputs(monkeypatch):
         "sha256": hashes,
     }
     (root / "indolem.json").write_text(json.dumps(approval))
+    evidence = b"Synthetic SmSA supervision terms"
+    (root / "smsa-evidence").write_bytes(evidence)
+    (root / "smsa.json").write_text(
+        json.dumps(
+            {
+                "revision": SOURCES["smsa"].revision,
+                "controlled_supervision": "approved",
+                "evidence_sha256": hashlib.sha256(evidence).hexdigest(),
+            }
+        )
+    )
     monkeypatch.setattr(stage4, "read_input", miniature)
     monkeypatch.setattr(stage4, "code_revision", lambda: "a" * 40)
     return approval
@@ -294,6 +305,9 @@ def test_freeze_only_complete_reviewed_smsa_supervision(monkeypatch, full_inputs
     assert output.exit_code == 0 and "Verified frozen" in output.output
     assert "Pengiriman" not in output.output and ids["train"][0] not in output.output
     assert full_inputs["evidence_sha256"] not in output.output
+    approval = json.loads((public.ROOT / "smsa.json").read_bytes())
+    assert json.loads((stage4.folder("frozen") / "smsa.json").read_bytes()) == approval
+    assert approval["evidence_sha256"] not in output.output
     ids["train"].append(retained.examples[0].example_id)
     (stage4.folder("frozen") / "track_b.json").write_text(json.dumps(ids))
     with pytest.raises(ValueError, match="track_b.json"):
@@ -305,6 +319,57 @@ def test_no_indolem_access_before_verified_permission(monkeypatch):
     with pytest.raises(ValueError, match="authorization missing"):
         stage4.build("trial", list(SOURCES), fetch=True)
     assert not stage4.folder("trial").exists()
+
+
+@pytest.mark.parametrize("problem", ["missing", "scope", "revision", "empty", "changed"])
+def test_full_audit_requires_smsa_supervision_before_access(monkeypatch, full_inputs, problem):
+    path = public.ROOT / "smsa.json"
+    evidence = public.ROOT / "smsa-evidence"
+    record = json.loads(path.read_bytes())
+    if problem == "missing":
+        evidence.unlink()
+    elif problem == "scope":
+        record["controlled_supervision"] = "evaluation_only"
+    elif problem == "revision":
+        record["revision"] = "main"
+    elif problem == "empty":
+        evidence.write_bytes(b" \n")
+        record["evidence_sha256"] = hashlib.sha256(evidence.read_bytes()).hexdigest()
+    else:
+        evidence.write_bytes(b"Unreviewed change")
+    path.write_text(json.dumps(record))
+    monkeypatch.setattr(stage4, "read_input", lambda *_: pytest.fail("Read before authorization"))
+    with pytest.raises(ValueError, match="SmSA"):
+        stage4.build("trial", list(SOURCES), fetch=True)
+    assert not stage4.folder("trial").exists()
+
+
+def test_replaced_smsa_authorization_requires_fresh_review(monkeypatch, full_inputs):
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    stage4.build("reviewed", list(SOURCES))
+    stage4.build("frozen", list(SOURCES), review="reviewed", freeze=True)
+    path = public.ROOT / "smsa.json"
+    record = json.loads(path.read_bytes())
+    replacement = b"Revised synthetic terms"
+    (public.ROOT / "smsa-evidence").write_bytes(replacement)
+    record["evidence_sha256"] = hashlib.sha256(replacement).hexdigest()
+    path.write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="different inputs"):
+        stage4.verify_public("frozen", "reviewed")
+    with pytest.raises(ValueError, match="different inputs"):
+        stage4.build("second", list(SOURCES), review="reviewed", freeze=True)
+    assert not stage4.folder("second").exists()
+
+
+def test_partial_diagnostic_cannot_grant_supervision(monkeypatch, full_inputs):
+    monkeypatch.setattr(stage4, "REFERENCE_SIZES", {})
+    (public.ROOT / "smsa.json").unlink()
+    sources = ["smsa", "nusax", "prdect_id"]
+    summary = stage4.build("partial", sources)
+    assert "Partial source coverage" in summary["blockers"]
+    with pytest.raises(ValueError, match="Cannot freeze"):
+        stage4.build("unsafe", sources, review="partial", freeze=True)
+    assert not stage4.folder("unsafe").exists()
 
 
 @pytest.mark.parametrize(
@@ -343,6 +408,8 @@ def test_fold_contract_blocks_unapproved_or_changed_inputs(full_inputs, problem)
         "unresolved.json",
         "decisions.json",
         "inputs.json",
+        "smsa.json",
+        "indolem.json",
     ],
 )
 def test_freeze_rejects_drift_in_prior_run(monkeypatch, full_inputs, file):

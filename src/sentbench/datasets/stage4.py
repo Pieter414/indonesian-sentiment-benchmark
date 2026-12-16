@@ -18,6 +18,7 @@ from .public import (
     SPLITS,
     Corpus,
     Record,
+    SupervisionApproval,
     demo_corpus,
     files_for,
     indolem_approval,
@@ -76,8 +77,10 @@ def overview(corpus: Corpus, result: Audit, demo: bool) -> dict:
         expected_inputs = {spec.name for source in SOURCES for spec in files_for(source)}
         if corpus.files.keys() != expected_inputs:
             blockers.append("Incomplete source file coverage")
-        if not corpus.approval:
+        if not corpus.indolem:
             blockers.append("IndoLEM authorization outstanding")
+        if not corpus.smsa:
+            blockers.append("SmSA supervision authorization not verified")
         if result.counts["controlled_cross_split"]:
             blockers.append("Controlled groups cross split boundaries")
     for source, split in sorted(official, key=lambda key: (key[0], SPLITS.index(key[1]))):
@@ -193,8 +196,12 @@ def load_split(name: str) -> Dataset:
 def read_corpus(sources: list[str], demo: bool, fetch: bool) -> Corpus:
     if demo:
         return demo_corpus()
-    corpus = Corpus(approval=indolem_approval() if "indolem" in sources else None)
-    for source in sorted(set(sources)):
+    requested = set(sources)
+    corpus = Corpus(
+        indolem=indolem_approval() if "indolem" in requested else None,
+        smsa=SupervisionApproval.read() if requested == SOURCES.keys() else None,
+    )
+    for source in sorted(requested):
         for spec in files_for(source):
             corpus.add(spec, read_input(spec, fetch))
     return corpus
@@ -242,8 +249,10 @@ def run_files(
 ) -> Iterator[tuple[str, dict | list]]:
     yield "summary.json", report
     yield "inputs.json", corpus.files
-    if corpus.approval:
-        yield "indolem.json", corpus.approval.model_dump()
+    if corpus.indolem:
+        yield "indolem.json", corpus.indolem.model_dump()
+    if corpus.smsa:
+        yield "smsa.json", corpus.smsa.model_dump()
     yield "original_groups.json", {r.example_id: r.source_group for r in corpus.rows}
     yield "unresolved.json", result.unresolved
     yield "excluded.json", result.excluded

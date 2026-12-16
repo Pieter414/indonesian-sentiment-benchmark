@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal, Self
 from urllib.request import urlopen
 
 from pydantic import Field, ValidationError
@@ -50,7 +50,7 @@ class Source:
 SOURCES = {
     "smsa": Source(
         "IndoNLP/indonlu@ce728f6926a36174b9923dfe49d6a6839b6e9bb7",
-        "IndoNLU repo MIT; original corpus terms require separate confirmation",
+        "NusaCrowd reports CC BY-SA 4.0 for SmSA; verify supervision rights separately",
         "official",
         "sentiment_3class",
         ("text", "label"),
@@ -98,39 +98,53 @@ INDOLEM_FILES = {"train": "train0.csv", "validation": "dev0.csv", "test": "test0
 SHA256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
-class FoldApproval(Contract):
+class Authorization(Contract):
+    name: ClassVar[str]
     revision: str
+    evidence_sha256: SHA256
+
+    @classmethod
+    def read(cls) -> Self:
+        source = cls.name.lower()
+        path = ROOT / f"{source}.json"
+        evidence = ROOT / f"{source}-evidence"
+        if any(p.is_symlink() or not p.is_file() for p in (path, evidence)):
+            raise ValueError(
+                f"{cls.name} authorization missing: require {path} and {evidence.name}. "
+                "See scripts/README.md."
+            )
+        try:
+            approval = cls.model_validate_json(path.read_bytes(), strict=True)
+        except ValidationError:
+            raise ValueError(f"Invalid {cls.name} authorization record") from None
+        if approval.revision != SOURCES[source].revision:
+            raise ValueError(f"{cls.name} revision mismatch")
+        content = evidence.read_bytes()
+        if not content.strip() or hashlib.sha256(content).hexdigest() != approval.evidence_sha256:
+            raise ValueError(f"{cls.name} authorization evidence mismatch")
+        return approval
+
+
+class SupervisionApproval(Authorization):
+    name = "SmSA"
+    controlled_supervision: Literal["approved"]
+
+
+class FoldApproval(Authorization):
+    name = "IndoLEM"
     fold: int = Field(strict=True, ge=0, le=0)
     twitter_research_use: Literal["approved"]
     hotel_reviews_research_use: Literal["approved"]
-    evidence_sha256: SHA256
     labels: dict[str, str]
     sha256: dict[str, SHA256]
 
 
 def indolem_approval() -> FoldApproval:
     """Bind the maintainer's permission and mapping review to exact official files."""
-    path = ROOT / "indolem.json"
-    evidence = ROOT / "indolem-evidence"
-    if any(p.is_symlink() or not p.is_file() for p in (path, evidence)):
-        raise ValueError(
-            "IndoLEM authorization missing: require private/stage4/indolem.json and "
-            "indolem-evidence covering Twitter and hotel reviews. See scripts/README.md."
-        )
-    try:
-        approval = FoldApproval.model_validate_json(path.read_bytes(), strict=True)
-    except ValidationError:
-        raise ValueError("Invalid IndoLEM authorization or fold 0 checksum record") from None
-    if (
-        not evidence.stat().st_size
-        or hashlib.sha256(evidence.read_bytes()).hexdigest() != approval.evidence_sha256
-    ):
-        raise ValueError("IndoLEM authorization evidence mismatch")
+    approval = FoldApproval.read()
     source = SOURCES["indolem"]
-    if approval.revision != source.revision or approval.labels != {
-        str(i): label for i, label in enumerate(source.indices)
-    }:
-        raise ValueError("IndoLEM revision or label mapping mismatch")
+    if approval.labels != {str(i): label for i, label in enumerate(source.indices)}:
+        raise ValueError("IndoLEM label mapping mismatch")
     if (
         set(approval.sha256) != set(INDOLEM_FILES.values())
         or len(set(approval.sha256.values())) != 3
@@ -232,15 +246,16 @@ class Corpus:
     files: dict[str, str] = field(default_factory=dict)
     invalid: Counter[tuple[str, str, str]] = field(default_factory=Counter)
     languages: set[str] = field(default_factory=set)
-    approval: FoldApproval | None = None
+    indolem: FoldApproval | None = None
+    smsa: SupervisionApproval | None = None
 
     def add(self, spec: InputFile, raw: bytes) -> None:
         if spec.name in self.files:
             raise ValueError(f"Duplicate input: {spec.name}")
         self.files[spec.name] = hashlib.sha256(raw).hexdigest()
-        if spec.source == "indolem" and self.approval:
+        if spec.source == "indolem" and self.indolem:
             original = INDOLEM_FILES[spec.split]
-            if self.files[spec.name] != self.approval.sha256[original]:
+            if self.files[spec.name] != self.indolem.sha256[original]:
                 raise ValueError(f"IndoLEM checksum mismatch: {spec.name} must match {original}")
         if spec.source == "nusax":
             self.languages.add(spec.language)
@@ -269,7 +284,7 @@ class Corpus:
             item = dict(zip(fields, values, strict=True))
             text = item[source.fields[-2]]
             label = item[source.fields[-1]].strip().casefold()
-            if spec.source == "indolem" and self.approval and label not in self.approval.labels:
+            if spec.source == "indolem" and self.indolem and label not in self.indolem.labels:
                 raise ValueError(f"{spec.name}: expected official binary indices 0 or 1")
             if label in ("0", "1", "2") and int(label) < len(source.indices):
                 label = source.indices[int(label)]

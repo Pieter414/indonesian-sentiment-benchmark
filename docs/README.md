@@ -4,7 +4,7 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
-**[Stage 4 in progress](stages/04-public-datasets.md).** `public-v2` uses conservative exclusion. [IndoLEM authorization](../scripts/README.md#authorize-indolem-fold-0), the four-source server audit and freeze verification remain open. The [audit dashboard](stages/04-audit.html) opens offline with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
+**[Stage 4 in progress](stages/04-public-datasets.md).** `public-v2` uses conservative exclusion. [SmSA supervision and IndoLEM sentiment permissions](stages/04-public-datasets.md#research-use-evidence), the four-source server audit and freeze verification remain open. Review outstanding permissions on 2026-12-23. The [audit dashboard](stages/04-audit.html) opens offline with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
 ## Research design
 

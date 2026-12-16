@@ -14,6 +14,6 @@ uv run --locked ruff format --check src/sentbench tests
 
 Run the [Release 0 checkpoint checks](../docs/stages/03-correctness.md) separately on the remote server. Never include private test items in fixtures.
 
-[Stage 4 tests](test_stage4.py) use invented records to check source mappings, transitive exclusions, parallel families, the near-match threshold, legacy replay and the offline demo. The four-source fixture checks permission and fold mismatches, quarantine of pending endpoints and translations, both manifests, and exact frozen SmSA IDs. These tests do not approve any real source.
+[Stage 4 tests](test_stage4.py) use invented records to check source mappings, transitive exclusions, parallel families, the near-match threshold, legacy replay and the offline demo. The four-source fixture checks SmSA supervision and IndoLEM evidence before input access, changed permissions after review, fold mismatches, quarantine of pending endpoints and translations, both manifests, and exact frozen SmSA IDs. These tests do not approve any real source.
 
 [Top-1 validation tests](test_top1.py) reconstruct the pilot counts with synthetic texts. They check the minimum sample size, pilot exclusion, blinding, replay, incomplete reviews, disagreement rules and protection against regrading.

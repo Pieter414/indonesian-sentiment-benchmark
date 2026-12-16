@@ -50,7 +50,7 @@ free -h
 df -h .
 ```
 
-Keep `public01` intact as the `public-v1` reference. For the final run, go to [IndoLEM authorization](#authorize-indolem-fold-0) and the [four-source audit](#audit-all-four-sources). For a new partial `public-v2` diagnostic with cleared sources only:
+Keep `public01` intact as the `public-v1` reference. For the final run, check [SmSA supervision](#authorize-smsa-supervision) and [IndoLEM fold 0](#authorize-indolem-fold-0) before the [four-source audit](#audit-all-four-sources). For a new partial `public-v2` diagnostic with cleared sources only:
 
 ```bash
 uv run --no-sync sentbench audit-public --run partial_v2 --fetch \
@@ -68,9 +68,31 @@ install -m 600 "$HOME/Downloads/PRDECT-ID Dataset.csv" private/stage4/inputs/prd
 
 Repeat the same `partial_v2` command with `--fetch`. A download failure leaves the run name available. The loader reuses cached inputs, verifies the CSV against the publisher's v1 SHA-256 and fetches missing files. A checksum mismatch means the staged bytes differ from v1. Check that you downloaded the original CSV rather than a ZIP or a browser challenge page.
 
+### Authorize SmSA supervision
+
+The [license review](../docs/stages/04-public-datasets.md#research-use-evidence) identifies a dataset-specific statement from NusaCrowd. Verify that the terms cover the original SmSA release and the proposed use. If the scope is unclear, ask the [IndoNLU maintainers](https://github.com/IndoNLP/indonlu/issues):
+
+> Does CC BY-SA 4.0 as listed by NusaCrowd apply to the SmSA corpus in IndoNLU revision `ce728f6926a36174b9923dfe49d6a6839b6e9bb7`? May our university lab use the training and validation splits for supervised fine-tuning and model selection, and the test split for evaluation? We will keep the text private and publish code and aggregate results. Please point us to the applicable terms and attribution requirements.
+
+Once confirmed, save the applicable terms or written permission, source, scope and restrictions in `private/stage4/smsa-evidence` on the server. Run `sha256sum private/stage4/smsa-evidence`. The maintainer records the decision in `private/stage4/smsa.json` using this template:
+
+```json
+{
+  "revision": "IndoNLP/indonlu@ce728f6926a36174b9923dfe49d6a6839b6e9bb7",
+  "controlled_supervision": "<approved only when verified>",
+  "evidence_sha256": "<lowercase SHA-256 of smsa-evidence>"
+}
+```
+
+Only `approved` is accepted. Keep both files private. Historical `public01` replay and partial diagnostics do not need a supervision decision and cannot authorize training.
+
 ### Authorize IndoLEM fold 0
 
 **Blocked pending evidence.** The [source review](../docs/stages/04-public-datasets.md#indolem-fold-0) has not established upstream permission for both components. Obtain the original terms or written authorization for research use of the Twitter posts and hotel reviews. Record the authority, permitted uses, restrictions, release revision, label evidence and trusted file checksums privately. Do not substitute a mirror or reconstructed split.
+
+The [project contact](https://indolem.github.io/) is `indolem.benchmark@gmail.com`. Suggested request:
+
+> Which terms cover the Twitter and hotel-review components of IndoLEM Sentiment at revision `777fdc680cfa85243f08e60045e3d34ca49756ed`? May our university lab privately check overlap across the three fold 0 splits and evaluate on the test split, publishing only code and aggregate results? Could you confirm the label mapping and point us to trusted checksums for `train0.csv`, `dev0.csv` and `test0.csv`?
 
 After clearance, stage the original UTF-8 CSVs in `private/stage4/inputs/` on the server. Only rename the files. Keep `sentence,sentiment` and the original rows. Confirm `0` negative and `1` positive against upstream evidence. Obtain the expected SHA-256 for each original independently of the working copies.
 
@@ -102,7 +124,7 @@ Both permission fields must equal `approved`. The software checks the record, ev
 
 ### Audit all four sources
 
-After [server setup](#server-handoff), confirm permissions for all four sources, including SmSA supervision. Use the authorized cache. Compare the three earlier sources' hashes privately against `public01/inputs.json`. Record the commit before the run and keep that checkout through verification. Use fresh run names if the names below already exist.
+After [server setup](#server-handoff), confirm permissions for all four sources. The full audit checks both private records and their evidence before reading source files. The maintainer determines whether the evidence covers the intended use. The software checks the recorded decisions, revisions and hashes. Use the authorized cache. Compare the three earlier sources' hashes privately against `private/stage4/runs/public01/inputs.json`. Record the commit before the run and keep that checkout through verification. Use fresh run names if the names below already exist.
 
 ```bash
 (
@@ -176,7 +198,7 @@ The first complete score fixes `result.json`. Replays must match the frozen assi
 
 ### Review and freeze
 
-Keep `private/stage4/runs/public02/` on the server. `official.json` and `controlled.json` contain split fingerprints. `inputs.json` records file hashes. `original_groups.json`, the split files and `excluded.json` preserve the linkage and removal trail. `applied.json` records decisions actually used.
+Keep `private/stage4/runs/public02/` on the server. `official.json` and `controlled.json` contain split fingerprints. `inputs.json` records file hashes. `smsa.json` and `indolem.json` bind the reviewed permissions to the run. Preserve the original evidence files for replay. `original_groups.json`, the split files and `excluded.json` preserve the linkage and removal trail. `applied.json` records decisions actually used.
 
 1. Review [conservative exclusions](../docs/stages/04-public-datasets.md#conservative-exclusion-public-v2). Check official and retained rows, classes, group counts, languages and reasons for losses. `unresolved.json` records private family reasons. Confirm quarantine and zero controlled crossings. Leave uncertain decisions pending. Never import exploratory or unblinded proposals.
 2. Keep `public02` unchanged. Any revision to the inputs, approval, decisions or code requires a fresh audit and verification. A freeze rejects edits to the reviewed run.
