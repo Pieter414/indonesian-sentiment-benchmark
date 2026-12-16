@@ -122,6 +122,23 @@ The researcher expected a plausible source in roughly half or fewer of the 40 pi
 
 The 438 pending families at or above 0.50 form a separate validation population. Keep the pilot export private and unchanged. No validation result or change to controlled membership is recorded here.
 
+## P04d · Blinded top-1 validation · 2026-12-16
+
+`public01`, Stage 4 supporting check. [D10](decisions.md#2026-12-16--d10--stage-4-supporting-linkage-validation) predicted fewer than 5% disagreements across 438 eligible families. The [protocol](../docs/stages/04-public-datasets.md#supporting-method-automatic-linkage-validation) required zero disagreements in one random draw of 55 without replacement (`nusax-top1-v1`, seed `20261216`, one-sided α = 0.05). Protocol revision `cd69fc61e40ff8ca8e3fb4a293cf44496646db91`; the server SHA was not in the pasted output.
+
+The researcher supplied aggregate output from `uv run --no-sync sentbench validate-nusax --run public01 --verify`. Private result: `private/stage4/maps/public01/top1/result.json`. All 55 decisions were present.
+
+| Question | Result |
+| --- | ---: |
+| Did the reviewer select a source anywhere in the shortlist? | 54/55 (98.2%) |
+| Did the reviewer select the automatic first choice? | 53/55 (96.4%) |
+| Did the reviewer select a different source? | 1/55 |
+| Was the reviewer unsure? | 1/55 |
+
+**Decision: fail.** The different choice and the uncertain case both count against automatic acceptance. The observed disagreement rate (2/55, 3.6%) was below 5%, but the sample did not establish that the population rate is below 5%. The earlier pilot measured shortlist selections (39/40), not top-1 agreement. Neither review independently verified historical origin.
+
+Keep the 54 selections as proposals. Inspect the two exceptions privately without regrading or redrawing. Do not apply the automatic rule to the unreviewed families or change `public-v1` membership on this evidence.
+
 ## Before the run
 
 ```text
