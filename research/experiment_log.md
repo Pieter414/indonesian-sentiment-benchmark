@@ -30,6 +30,12 @@ Source: researcher-pasted terminal output. Both `release0` and `release0_shuffle
 
 The pinned Nuansa revision was publicly accessible from a separate client. Check [Hub access on the server](../scripts/README.md#stage-3-release-0) before retrying the baseline. The server-side cause remains unresolved.
 
+## R0 · Tokenizer initialization failure · 2026-12-16
+
+The server probe at `d168385` returned HTTP 401 with default credentials and succeeded anonymously for all three pinned configs. The next prediction attempt reached CardiffNLP's XLM-R tokenizer. SentencePiece `0.2.3` loaded bindings generated with Protobuf `7.36.1` against runtime `6.33.6` and raised `VersionError`. The same failure reproduced locally by importing `sentencepiece_model_pb2`. No completed baseline or model scores were reported.
+
+Resync the locked `hf` extra and [validate all tokenizers](../scripts/README.md#stage-3-release-0) before retrying. The Protobuf version participates in the prediction cache key, so rerun the baseline before the shuffled pass.
+
 ## Before the run
 
 ```text

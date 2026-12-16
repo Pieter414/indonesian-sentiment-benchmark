@@ -38,12 +38,12 @@ SH
 
 If only the default request fails, implicit authentication may be interfering. Both passes below disable implicit credentials for these public checkpoints. If anonymous access fails too, stop and share the status lines. This check tests config access, not large-file downloads.
 
-Run the baseline after the probe passes. The `bash -e` blocks stop at the first failure so a failed prediction cannot trigger report generation or verification.
+Run the baseline after the probe passes. `--tokenizers` loads the three pinned tokenizers and encodes a synthetic batch before any model weights are loaded. This exercises CardiffNLP's SentencePiece conversion with the locked Protobuf runtime. The `bash -e` blocks stop at the first failure.
 
 ```bash
 bash -e <<'SH'
 export HF_HUB_DISABLE_IMPLICIT_TOKEN=1
-uv run --no-sync sentbench validate --experiment release0
+uv run --no-sync sentbench validate --experiment release0 --tokenizers
 CUDA_VISIBLE_DEVICES=0 uv run --no-sync sentbench predict --experiment release0
 uv run --no-sync --offline sentbench report --run release0
 uv run --no-sync --offline python -m sentbench.release0
@@ -74,7 +74,7 @@ If a separate loading check is needed and budgeted, use the short synthetic fixt
 git pull --ff-only
 uv sync --locked --extra hf
 nvidia-smi
-uv run --locked --extra hf sentbench validate --experiment cardiff_preflight
+uv run --locked --extra hf sentbench validate --experiment cardiff_preflight --tokenizers
 CUDA_VISIBLE_DEVICES=0 uv run --locked --extra hf sentbench predict --experiment cardiff_preflight
 uv run --no-sync sentbench report --run cardiff_preflight
 ```

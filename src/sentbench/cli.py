@@ -10,7 +10,7 @@ from . import evaluation, reporting
 from .artifacts import run_dir
 from .datasets.loaders import prepare
 from .registry import load_config, resolve
-from .schemas import Dataset
+from .schemas import Dataset, ReleasedModel
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -23,14 +23,19 @@ app = typer.Typer(
 def validate(
     dataset: Annotated[str | None, typer.Option()] = None,
     experiment: Annotated[str | None, typer.Option()] = None,
+    tokenizers: Annotated[
+        bool, typer.Option(help="Load and test the experiment's pinned HF tokenizers.")
+    ] = False,
 ):
     """Validate one dataset or an entire experiment without loading weights."""
     if (dataset is None) == (experiment is None):
         raise typer.BadParameter("Choose exactly one of --dataset or --experiment")
     if experiment is not None:
-        _, source, models = resolve(experiment)
+        config, source, models = resolve(experiment)
         typer.echo(f"{experiment}: {len(models)} configured adapters")
     else:
+        if tokenizers:
+            raise typer.BadParameter("--tokenizers requires --experiment")
         source = load_config("datasets", dataset, Dataset)
     inputs, gold = prepare(source)
     eligible = sum(row.annotation_status == "eligible" for row in gold)
@@ -38,6 +43,21 @@ def validate(
         f"{source.manifest.name}: {source.manifest.task}, split={source.manifest.split}, "
         f"{len(inputs)} requested, {eligible} eligible, {len(inputs) - eligible} excluded"
     )
+    if tokenizers:
+        from .adapters.hf_classifier import load_tokenizer
+
+        for model in models:
+            if not isinstance(model, ReleasedModel):
+                raise typer.BadParameter("--tokenizers requires a Hugging Face experiment")
+            typer.echo(f"{model.name} @ {model.tokenizer_revision[:7]}: loading tokenizer")
+            tokenizer = load_tokenizer(model, config.inference)
+            tokenizer(
+                ["Bagus", "Barang sudah sampai."],
+                padding=True,
+                truncation=True,
+                max_length=config.inference.max_length,
+            )
+            typer.echo(f"{model.name}: {type(tokenizer).__name__} OK")
 
 
 @app.command()

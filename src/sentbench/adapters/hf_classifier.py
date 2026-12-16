@@ -4,6 +4,24 @@ from ..schemas import InferenceSettings, ModelInput, ReleasedModel
 from .base import Output
 
 
+def load_tokenizer(spec: ReleasedModel, settings: InferenceSettings):
+    try:
+        from transformers import AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError(
+            "Install the remote inference environment with uv sync --extra hf"
+        ) from exc
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        spec.tokenizer_id,
+        revision=spec.tokenizer_revision,
+        trust_remote_code=False,
+    )
+    if tokenizer.model_max_length < settings.max_length:
+        raise ValueError("Requested maximum length exceeds tokenizer capacity")
+    return tokenizer
+
+
 def verify_head(spec: ReleasedModel, config, loading_info: dict) -> None:
     if not any(a.endswith("ForSequenceClassification") for a in config.architectures or []):
         raise ValueError("Checkpoint does not declare a sequence classification head")
@@ -21,13 +39,14 @@ class HFClassifier:
     def __init__(self, spec: ReleasedModel, settings: InferenceSettings):
         try:
             import torch
-            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+            from transformers import AutoModelForSequenceClassification
         except ImportError as exc:
             raise RuntimeError(
                 "Install the remote inference environment with uv sync --extra hf"
             ) from exc
 
         self.settings = settings
+        self.tokenizer = load_tokenizer(spec, settings)
         torch.manual_seed(settings.seed)
         model, info = AutoModelForSequenceClassification.from_pretrained(
             spec.model_id,
@@ -37,13 +56,6 @@ class HFClassifier:
             trust_remote_code=False,
         )
         verify_head(spec, model.config, info)
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            spec.tokenizer_id,
-            revision=spec.tokenizer_revision,
-            trust_remote_code=False,
-        )
-        if self.tokenizer.model_max_length < settings.max_length:
-            raise ValueError("Requested maximum length exceeds tokenizer capacity")
         self.model = model.to(settings.device).eval()
 
     def predict(self, inputs: list[ModelInput]) -> dict[str, Output]:
