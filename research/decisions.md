@@ -24,6 +24,10 @@ Previous design: v0.1, commit `16325ea`. Evidence: the researcher's staffing and
 | D07 | Plan remote runs for one 12 GB GPU per job. | The researcher reports two RTX 3060 devices. Verify memory and scheduling on the server before Stage 3. Measure training feasibility in development pilots. |
 | D08 | Close the design review and proceed to synthetic harness work. | The resource review resolves planning questions. [Later deadlines](../docs/research/protocol.md#decisions-due-before-execution) still require source permissions, assignments, and an execution freeze. |
 
+## 2026-12-16 · D09 · Stage 4 exploratory source retrieval
+
+After observing the [public01 linkage breakdown](experiment_log.md#p04--public01-linkage-replay--2026-12-16), the researcher proposed that edits pushed some original texts just under the matching threshold. Compare an unrestricted lexical shortlist against the unchanged 0.85 audit rule before considering semantic retrieval or a model judge. [NusaX map v1](../docs/stages/04-public-datasets.md#unmatched-family-review--nusax-map-v1) records human proposals separately. Retrieval similarity alone cannot establish derivation. No change to controlled membership or confirmatory comparisons.
+
 ## Entry template
 
 ```text

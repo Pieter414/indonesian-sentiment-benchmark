@@ -58,6 +58,21 @@ def explain_public(run: Annotated[str, typer.Option(help="Existing Stage 4 run."
 
 
 @app.command()
+def map_nusax(
+    run: Annotated[str, typer.Option(help="Existing Stage 4 run.")],
+    verify: Annotated[
+        bool, typer.Option(help="Check an exported review.json against replay.")
+    ] = False,
+):
+    """Rank SmSA candidates for no_smsa_match families without changing the audit."""
+    from .datasets.linkage import map_nusax as map_families
+
+    path, summary = map_families(run, verify)
+    typer.echo(json.dumps(summary, indent=2, sort_keys=True))
+    typer.echo(path)
+
+
+@app.command()
 def validate(
     dataset: Annotated[str | None, typer.Option()] = None,
     experiment: Annotated[str | None, typer.Option()] = None,

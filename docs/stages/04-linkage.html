@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Source review · SentBench</title>
+  <style>
+    :root {
+      --ink:#18333b; --muted:#516976; --line:#d8e3e5; --teal:#066d5e; --pale:#e4f5ef;
+      color:var(--ink); background:#f3f7f7; font:15px/1.52 system-ui,sans-serif;
+      font-variant-numeric:tabular-nums;
+    }
+    * { box-sizing:border-box }
+    [hidden] { display:none!important }
+    body,h1,h2,p { margin:0 }
+    .wrap { width:min(1150px,94%); margin:auto }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px }
+    header { background:white; border-bottom:1px solid var(--line); padding:15px 0 }
+    .brand { font-size:1.25rem; font-weight:760; letter-spacing:-.04em }
+    svg { width:34px; background:var(--teal); border-radius:10px; padding:6px }
+    .tag { font-size:.79rem; font-weight:650; color:var(--teal); background:var(--pale); padding:4px 8px; border-radius:7px; letter-spacing:0 }
+    button,select,textarea { font:600 .9rem system-ui; color:inherit; background:white; border:1px solid var(--line); border-radius:9px; padding:10px 13px; max-width:100% }
+    button,select,summary,input { cursor:pointer }
+    button:hover:enabled,select:hover { border-color:var(--teal) }
+    button:disabled { opacity:.5; cursor:default }
+    .primary,button[aria-pressed=true] { background:var(--teal); border-color:var(--teal); color:white }
+    .primary:hover:enabled { background:#054e44 }
+    :focus-visible { outline:3px solid #399d92; outline-offset:3px }
+    h1 { margin:25px 0 4px; font-size:clamp(1.7rem,3vw,2.2rem); line-height:1.2; letter-spacing:-.045em }
+    h2 { font-size:1.08rem; letter-spacing:-.025em }
+    p,small,.muted { color:var(--muted) }
+    small,.muted { font-size:.85rem }
+    .panel { background:white; border:1px solid var(--line); border-radius:15px; padding:20px; min-width:0 }
+    #intro { margin:30px auto; max-width:700px; padding:clamp(20px,4vw,40px) }
+    #intro h2 { font-size:1.35rem }
+    #intro p { margin:12px 0 18px }
+    #intro li { padding:5px 0 }
+    #intro ol { padding-left:21px; margin-bottom:22px }
+    #alert { background:#fff1d6; color:#83420c; border-radius:8px; padding:12px; margin-top:15px }
+    #alert:empty { display:none }
+    .progress { margin:20px 0 15px }
+    progress { width:100%; height:8px; border:none; display:block; margin:10px 0 15px; accent-color:var(--teal) }
+    progress::-webkit-progress-bar { background:#eaf0f1; border-radius:20px }
+    progress::-webkit-progress-value { background:var(--teal); border-radius:20px }
+    .columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:16px; align-items:start }
+    .source { position:sticky; top:14px }
+    .text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; margin:12px 0; color:var(--ink) }
+    #origin { font-size:1.16rem; font-weight:510; background:#eff8f5; padding:16px; border-radius:11px }
+    summary { font-size:.91rem; font-weight:650; color:var(--teal) }
+    details { margin:14px 0 }
+    details select { margin-top:10px }
+    .section { margin-top:16px; border-top:1px solid var(--line); padding-top:14px }
+    .choices { justify-content:start; margin:10px 0 }
+    textarea { width:100%; font:400 1rem/1.5 system-ui; resize:vertical; display:block; margin-top:6px }
+    .list { display:grid; gap:10px; min-width:0 }
+    .list .row { justify-content:space-between }
+    .candidate { text-align:left; display:block; padding:16px; border-radius:13px; line-height:1.5; width:100%; font-weight:500; min-width:0 }
+    .candidate[aria-pressed=true] { background:#f1fbf8; color:var(--ink); box-shadow:inset 0 0 0 1px var(--teal) }
+    .candidate .text { display:block; font-size:1rem; margin-bottom:3px }
+    .candidate strong { color:var(--teal) }
+    .candidate small { display:block; margin-top:7px }
+    .candidate[aria-pressed=true] strong::after { content:" · Selected" }
+    #cards { display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
+    #decision { font-weight:680; color:var(--teal) }
+    footer { margin:22px 0 36px; color:var(--muted); font-size:.84rem }
+    @media(max-width:820px) {
+      .columns { grid-template-columns:minmax(0,1fr) }
+      .source { position:static }
+      .panel { padding:15px }
+      button,select { font-size:.86rem; padding:10px 9px }
+      .actions { width:100%; justify-content:start }
+      textarea { font-size:16px }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap row">
+    <div class="row brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none">
+        <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 12v-2m4 4V8m4 5V9"/>
+      </svg>
+      SentBench <span class="tag">Stage 04 · Private review</span>
+    </div>
+    <div class="row actions">
+      <button id="open">Open queue</button>
+      <button id="restore" disabled>Import review</button>
+      <button class="primary" id="export" disabled>Export review</button>
+      <input id="queueFile" type="file" accept=".json" hidden>
+      <input id="backupFile" type="file" accept=".json" hidden>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <h1>NusaX source review</h1>
+    <p>Which SmSA text, if any, is the source of the Indonesian sentence?</p>
+    <p id="alert" role="alert"></p>
+    <section class="panel" id="intro">
+      <h2>Review unmatched families</h2>
+      <p>Open the private <code>queue.json</code> from <code>sentbench map-nusax</code>. This page works offline. Keep the queue and exported decisions private.</p>
+      <ol>
+        <li>Compare specific details, wording and event order. Matching sentiment or topic alone is weak evidence.</li>
+        <li>Select one likely source, <b>None shown</b> if all candidates differ, or <b>Unsure</b> if the evidence is ambiguous. You can consult the parallel translations.</li>
+        <li>Export a backup as <code>review.json</code>. The choices are proposals for adjudication.</li>
+      </ol>
+      <button class="primary" id="start">Choose queue.json</button>
+    </section>
+    <section id="workspace" hidden>
+      <div class="panel progress">
+        <div class="row"><b id="count"></b><span class="muted" id="totals" role="status"></span></div>
+        <progress id="bar" aria-label="Reviewed families"></progress>
+        <nav class="row">
+          <div class="row">
+            <select id="jump" aria-label="Jump to family"></select>
+            <button id="prev">← Previous</button><button id="next">Next →</button>
+          </div>
+          <div class="row">
+            <select id="filter" aria-label="Find next by status">
+              <option value="pending">Pending</option><option value="unsure">Unsure</option>
+              <option value="none">None shown</option><option value="proposed">Proposed</option>
+            </select>
+            <button class="primary" id="find">Find next</button>
+          </div>
+        </nav>
+      </div>
+      <div class="columns">
+        <section class="panel source">
+          <div class="row"><h2 id="title" aria-live="polite"></h2><span class="tag">Indonesian</span></div>
+          <p class="text" lang="id" id="origin"></p>
+          <details id="parallel">
+            <summary>Consult parallel translations</summary>
+            <select id="language" aria-label="Translation language"></select>
+            <p class="text" id="translation"></p>
+          </details>
+          <div class="section">
+            <div class="row"><span id="decision" role="status"></span><button id="clear">Clear choice</button></div>
+            <div class="row choices">
+              <button id="none">None shown</button>
+              <button id="unsure">Unsure</button>
+            </div>
+            <small>Choose a candidate to propose a source. Check the details even when the similarity is high.</small>
+            <label><textarea rows="2" id="note" maxlength="2000" aria-label="Private note" placeholder="Optional note: what evidence supports the choice?"></textarea></label>
+          </div>
+          <div class="section row"><small id="saved"></small><button id="copy">Copy counts</button></div>
+        </section>
+        <section class="list">
+          <div class="row"><h2>SmSA candidates</h2><label class="muted"><input type="checkbox" id="scores"> Show similarity</label></div>
+          <div id="cards"></div>
+        </section>
+      </div>
+      <footer>Similarity measures shared three-character sequences. Scores are not probabilities. A missing source in this shortlist does not prove that the sentence is new.</footer>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const statuses = {pending:"Pending", proposed:"Proposed", none:"None shown", unsure:"Unsure"};
+    const languages = {ace:"Acehnese",ban:"Balinese",bbc:"Toba Batak",bjn:"Banjarese",bug:"Buginese",eng:"English",jav:"Javanese",mad:"Madurese",min:"Minangkabau",nij:"Ngaju",sun:"Sundanese"};
+    const hash = x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x);
+    const status = a => hash(a.choice) ? "proposed" : a.choice;
+    let queue, answers, index, canSave;
+    const item = () => queue.items[index];
+    const answer = () => answers[item().key];
+    const storage = () => "sentbench.linkage." + queue.queue;
+    const backup = () => ({queue:queue.queue, answers});
+
+    function validateQueue(q) {
+      if (q.schema!=="nusax-map-v1" || !hash(q.queue) || !Array.isArray(q.items) || !q.items.length ||
+          new Set(q.items.map(i=>i.key)).size!==q.items.length ||
+          !q.items.every(i=>hash(i.key) && typeof i.texts.ind==="string" &&
+            Object.entries(i.texts).every(([k,v])=>(k==="ind" || Object.hasOwn(languages,k)) && typeof v==="string") &&
+            Array.isArray(i.candidates) && i.candidates.every(c=>hash(c.key) && typeof c.text==="string" &&
+              Array.isArray(c.ids) && c.ids.length && c.ids.every(hash) && Number.isFinite(c.score) && c.score>=0 && c.score<=1))) {
+        throw Error();
+      }
+    }
+    function validated(state) {
+      if (state.queue!==queue.queue || Object.keys(state.answers).length!==queue.items.length) throw Error();
+      for (const i of queue.items) {
+        const a = state.answers[i.key];
+        if (typeof a.note!=="string" || a.note.length>2000 ||
+            !(["pending","none","unsure"].includes(a.choice) || i.candidates.some(c=>c.key===a.choice))) throw Error();
+      }
+      return state.answers;
+    }
+    function storageWarning() {
+      canSave=false;
+      $("saved").textContent="Export before leaving";
+      $("alert").textContent="Local save unavailable or unreadable. Export a backup before leaving.";
+    }
+    function save() {
+      if (!canSave) return;
+      try {
+        localStorage.setItem(storage(),JSON.stringify({...backup(),index}));
+        $("saved").textContent="Saved in this browser";
+      } catch { storageWarning(); }
+    }
+    function load(q) {
+      validateQueue(q);
+      if (queue && !canSave && !confirm("Replace this review? Export a backup first to keep it.")) return;
+      queue=q;
+      index=0;
+      answers=Object.fromEntries(q.items.map(i=>[i.key,{choice:"pending",note:""}]));
+      canSave=true;
+      try {
+        const saved=JSON.parse(localStorage.getItem(storage()));
+        if (saved) {
+          answers=validated(saved);
+          if (Number.isInteger(saved.index) && q.items[saved.index]) index=saved.index;
+        }
+      } catch { storageWarning(); }
+      $("jump").replaceChildren(...q.items.map((_,i)=>new Option(`Family ${i+1}`,i)));
+      $("intro").hidden=true;
+      $("workspace").hidden=false;
+      $("restore").disabled=$("export").disabled=false;
+      render();
+    }
+    function refresh() {
+      const tally={pending:0,proposed:0,none:0,unsure:0};
+      for (const a of Object.values(answers)) tally[status(a)]++;
+      const reviewed=queue.items.length-tally.pending;
+      $("count").textContent=`${reviewed} / ${queue.items.length} reviewed`;
+      $("totals").textContent=Object.entries(tally).map(([key,n])=>`${statuses[key]}: ${n}`).join(" · ");
+      $("bar").max=queue.items.length;
+      $("bar").value=reviewed;
+      $("find").disabled=!tally[$("filter").value];
+      const choice=answer().choice;
+      $("decision").textContent=status(answer())==="proposed" ?
+        `Proposed: candidate ${item().candidates.findIndex(c=>c.key===choice)+1}` : statuses[choice];
+      $("clear").disabled=choice==="pending";
+      for (const b of document.querySelectorAll("#cards button,#none,#unsure")) {
+        b.setAttribute("aria-pressed",String((b.dataset.key || b.id)===choice));
+      }
+      $("copy").textContent="Copy counts";
+      save();
+    }
+    function choose(choice) {
+      answer().choice=choice;
+      refresh();
+    }
+    function showTranslation() {
+      const lang=$("language").value;
+      $("translation").lang=lang;
+      $("translation").textContent=item().texts[lang] || "";
+    }
+    function renderCards() {
+      $("cards").replaceChildren();
+      if (!item().candidates.length) $("cards").textContent="No text with shared trigrams or matching letters and digits.";
+      item().candidates.forEach((c,i)=>{
+        const b=document.createElement("button");
+        b.className="candidate";
+        b.dataset.key=c.key;
+        b.onclick=()=>choose(c.key);
+        const heading=document.createElement("strong");
+        heading.textContent=`Candidate ${i+1}`;
+        const text=document.createElement("span");
+        text.className="text";
+        text.lang="id";
+        text.textContent=c.text;
+        b.append(heading,text);
+        const extra=[];
+        if (c.ids.length>1) extra.push(`${c.ids.length} normalized duplicates · group only`);
+        if ($("scores").checked) {
+          extra.push(`Jaccard ${(100*c.score).toFixed(2)}%`);
+          extra.push(c.short ? "Below length minimum" :
+            `${Math.abs(queue.threshold-100*c.score).toFixed(2)} points ${100*c.score<queue.threshold?"below":"at or above"} cutoff`);
+          if (c.compact) extra.push("Same letters and digits");
+        }
+        if (extra.length) {
+          const info=document.createElement("small");
+          info.textContent=extra.join(" · ");
+          b.append(info);
+        }
+        $("cards").append(b);
+      });
+      refresh();
+    }
+    function render() {
+      $("title").textContent=`NusaX · Family ${index+1}`;
+      $("jump").value=index;
+      $("prev").disabled=index===0;
+      $("next").disabled=index===queue.items.length-1;
+      $("origin").textContent=item().texts.ind;
+      $("note").value=answer().note;
+      const lang=Object.keys(item().texts).filter(k=>k!=="ind");
+      $("parallel").open=false;
+      $("parallel").hidden=!lang.length;
+      $("language").replaceChildren(...lang.map(k=>new Option(languages[k],k)));
+      showTranslation();
+      renderCards();
+      if (document.querySelector(".progress").getBoundingClientRect().top<0) document.querySelector(".progress").scrollIntoView();
+    }
+    $("start").onclick=$("open").onclick=()=>$("queueFile").click();
+    $("restore").onclick=()=>$("backupFile").click();
+    for (const input of [$("queueFile"),$("backupFile")]) input.onchange=async()=>{
+      const file=input.files[0];
+      if (!file) return;
+      input.value="";
+      $("alert").textContent="";
+      try {
+        const data=JSON.parse(await file.text());
+        if (input===$("queueFile")) load(data);
+        else {
+          const restored=validated(data);
+          if (!confirm("Replace current decisions with this review?")) return;
+          answers=restored;
+          render();
+        }
+      } catch {
+        $("alert").textContent=input===$("queueFile") ? "Choose a valid queue.json." : "Invalid review or different queue. Current decisions kept.";
+      }
+    };
+    $("language").onchange=showTranslation;
+    $("scores").onchange=renderCards;
+    $("note").oninput=()=>{ answer().note=$("note").value; save(); };
+    $("clear").onclick=()=>choose("pending");
+    $("none").onclick=()=>choose("none");
+    $("unsure").onclick=()=>choose("unsure");
+    $("prev").onclick=()=>{ index--; render(); };
+    $("next").onclick=()=>{ index++; render(); };
+    $("jump").onchange=e=>{ index=Number(e.target.value); render(); };
+    $("filter").onchange=refresh;
+    $("find").onclick=()=>{
+      for (let n=1;n<=queue.items.length;n++) {
+        const i=(index+n)%queue.items.length;
+        if (status(answers[queue.items[i].key])===$("filter").value) { index=i; render(); return; }
+      }
+    };
+    $("copy").onclick=async()=>{
+      const counts=$("count").textContent+" · "+$("totals").textContent;
+      try { await navigator.clipboard.writeText(counts); $("copy").textContent="Copied"; }
+      catch { prompt("Copy aggregate counts",counts); }
+    };
+    $("export").onclick=()=>{
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(backup(),null,2)],{type:"application/json"}));
+      link.download="review.json";
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+    };
+  </script>
+</body>
+</html>

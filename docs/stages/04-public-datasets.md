@@ -4,6 +4,8 @@
 
 **In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
+For the unmatched NusaX families, [build a private candidate queue](../../scripts/README.md#map-unmatched-nusax-families) and open the [source reviewer](04-linkage.html) offline.
+
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
 ## Integration order
@@ -47,6 +49,17 @@ The [audit](../../src/sentbench/datasets/audit.py) joins exact texts and forms a
 Use source identity to decide links, not sentiment agreement alone. An accepted match joins components; a rejection adds no edge. Pending matches quarantine both connected components. NusaX needs an Indonesian match to SmSA through text or an accepted link, consistent labels and one member per language. An unmatched family, missing translation or label conflict blocks the group. Shared thread or translation membership alone cannot establish an Indonesian text match.
 
 The controlled protocol uses **test → validation → train** priority across all selected sources. Keep rows in the highest-priority split of each resolved component. Keep same-split repeats grouped for resampling. Optional `thread_id`, `pair_id` and shared `source_id` fields in authorized flat exports connect threads, two-member pairs and derived variants within the source. Incomplete or originally split pairs stop the build. Recheck groups, threads and pairs after removal. A zero crossing count only covers identified links.
+
+### Unmatched-family review · `nusax-map-v1`
+
+The [first replay](../../research/experiment_log.md#p04--public01-linkage-replay--2026-12-16) found 521 families without an Indonesian text link or a direct pending SmSA candidate. The [mapper](../../src/sentbench/datasets/linkage.py) retrieves candidates for exactly this category. It excludes the 404 families already awaiting near-match review, the label conflict and resolved families. This is an exploratory check of the existing threshold.
+
+1. Search all SmSA splits using the Indonesian member. Use the same normalization and character trigram sets as `public-v1`. Rank positive Jaccard scores without filtering on sentiment. Keep up to five distinct normalized texts, breaking ties lexicographically. Include any additional texts with the same nonempty sequence of letters and digits after normalization. Group duplicate normalized SmSA records together. Display a representative and preserve all matching IDs privately.
+2. Count the best length-eligible score per family in `[0, .50)`, `[.50, .70)`, `[.70, .80)`, `[.80, .85)` or `[.85, 1]`. Treat no shared trigrams as zero. Separate Indonesian queries under 12 characters. The shortlist may include short texts even though the official near-match rule ignores them.
+3. Compare specific events, entities, numbers, uncommon phrases and sequence of details. A polarity reversal, generic praise or shared topic alone cannot establish an original source. Use translations as secondary context. Check similarity after forming a judgment; rank is visible, gold labels are hidden.
+4. Choose a plausible source group, **None shown** if none fits, or **Unsure** when ambiguous. An absent shortlist match does not prove a sentence is new. Duplicate source rows and sources selected by multiple families need adjudication.
+
+The review is a private proposal map. It cannot change `public-v1` decisions, remove quarantines or freeze training IDs. Record a separate linkage policy and validation evidence before incorporating any proposed links. Semantic similarity could help retrieve paraphrases but cannot by itself distinguish a common topic from shared origin.
 
 ## Released-system exposure
 

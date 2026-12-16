@@ -181,7 +181,7 @@ def read_corpus(sources: list[str], demo: bool, fetch: bool) -> Corpus:
     return corpus
 
 
-def explain_public(run: str) -> dict:
+def replay_public(run: str) -> Audit:
     """Reproduce a saved audit offline using the decisions applied at build time."""
     directory = folder(run)
     report = json.loads((directory / "summary.json").read_bytes())
@@ -195,7 +195,11 @@ def explain_public(run: str) -> dict:
         (directory / "excluded.json").read_bytes()
     ):
         raise ValueError("Replay differs from the saved audit; check the run and code revision")
-    return result.linkage
+    return result
+
+
+def explain_public(run: str) -> dict:
+    return replay_public(run).linkage
 
 
 def build(

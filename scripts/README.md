@@ -88,6 +88,27 @@ Each NusaX family counts once in its split, under the first applicable condition
 
 `smsa_train_or_validation_to_nusax_test_groups` counts distinct official connected groups where a resolved NusaX test family's Indonesian member links to SmSA train or validation by normalized text or accepted text links. This is the P04 check. It excludes pending-only evidence. Resolution alone does not guarantee retention: a separate pending edge can quarantine the whole group.
 
+### Map unmatched NusaX families
+
+From `~/nlp` on the server, use the same locked Python environment and cached inputs as `public01`. This is an offline CPU job. It replays the saved audit and writes a separate private queue. Runtime has not been measured.
+
+```bash
+git rev-parse HEAD
+uv run --no-sync sentbench map-nusax --run public01
+```
+
+Check `families: 521` and the split counts (254 train, 52 validation, 215 test). Send only the aggregate terminal output in chat. The score bands measure the [threshold hypothesis](../docs/stages/04-public-datasets.md#unmatched-family-review--nusax-map-v1); the alphanumeric count can overlap any band.
+
+1. On an authorized review device, open [04-linkage.html](../docs/stages/04-linkage.html) directly in a browser. Use **Open queue** to select `private/stage4/maps/public01/queue.json`. This file includes source and test text. Keep it private and offline.
+2. Review the candidates. **Find next** skips to another family with the selected status. Progress saves in this browser when storage is available. Reopen the same queue to resume. **Export review** saves `review.json` with decisions, keys and notes. To restore a backup, open its queue first and use **Import review**.
+3. Store the export at `private/stage4/maps/public01/review.json` on the server. Keep it separate from the original audit's `decisions.json`. Verify a partial or complete review:
+
+   ```bash
+   uv run --no-sync sentbench map-nusax --run public01 --verify
+   ```
+
+The verifier rebuilds the queue, checks its identity, family coverage and candidate membership, and prints aggregate counts. `by_best_eligible_band` groups decisions by the best eligible candidate. `proposed_in_80_to_85` counts selected candidates in that interval. Keep the review file private.
+
 ### Review and freeze
 
 Keep `private/stage4/runs/public02/` on the server. `official.json` and `controlled.json` contain split fingerprints. `inputs.json` records file hashes. `original_groups.json`, the split files and `excluded.json` preserve the linkage and removal trail. `applied.json` records decisions actually used.

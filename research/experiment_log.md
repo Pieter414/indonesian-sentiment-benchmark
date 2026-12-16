@@ -86,6 +86,27 @@ The audit counted 183 exact repeats, 94 additional normalized matches and 476 pe
 
 **Decision:** keep the freeze blocked for missing IndoLEM coverage, pending decisions and unresolved families. [Replay the linkage breakdown](../scripts/README.md#explain-a-saved-audit) before changing the linkage policy. The excluded rows include quarantined cases; they are not a count of proven duplicates.
 
+## P04 · public01 linkage replay · 2026-12-16
+
+Source: researcher-pasted output of [`uv run --no-sync sentbench explain-public --run public01`](../scripts/README.md#explain-a-saved-audit). Diagnostic implementation: `7bc29af`; original audit: `5046c9d`. The deterministic replay used the saved decisions under `public-v1`. Each NusaX family contributes to one column.
+
+| Split | Resolved | Pending SmSA candidate | No SmSA match | SmSA label conflict | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 36 | 209 | 254 | 1 | 500 |
+| Validation | 5 | 43 | 52 | 0 | 100 |
+| Test | 33 | 152 | 215 | 0 | 400 |
+| **Total** | **74** | **404** | **521** | **1** | **1,000** |
+
+The 926 unresolved families reconcile with `public01`. No family failed the Indonesian-member, language-coverage or within-family label checks. The 404 count is in families with a pending SmSA candidate; the original 476 count is in candidate pairs across all sources.
+
+**P04:** the replay identified 33 distinct official groups linking SmSA training or validation to NusaX test. This meets the pre-run prediction of at least one. The count covers established links only. “No SmSA match” means no established link or direct pending candidate under this policy; it does not establish independent origin. Keep the freeze blocked.
+
+## P04b · NusaX candidate retrieval · planned 2026-12-16
+
+Exploratory, after the `public01` replay and before retrieving its unmatched families. The researcher's hypothesis is that small edits left some Indonesian texts just below the 0.85 Jaccard threshold. Define “just below” as `[0.80, 0.85)`. Competing explanations include shorter texts excluded by the length rule, substantive rewriting, or no corresponding text in this SmSA snapshot.
+
+Use the [mapping commands](../scripts/README.md#map-unmatched-nusax-families) on `public01` with [nusax-map-v1](../docs/stages/04-public-datasets.md#unmatched-family-review--nusax-map-v1). Record the committed revision with the run. CPU, deterministic, no sampling or seed. Report best eligible score bands for all 521 families, short queries, alphanumeric matches, empty shortlists and human selections by band. No eligible candidate near the cutoff would contradict the narrow threshold explanation. Similarity alone cannot verify a link; record ambiguous cases separately. No results yet.
+
 ## Before the run
 
 ```text

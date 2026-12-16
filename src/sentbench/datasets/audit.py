@@ -11,11 +11,12 @@ from ..schemas import Contract
 from .public import SPLITS, Corpus, Record, metadata
 
 THRESHOLD = 85
+MIN_LENGTH = 12
 POLICY = {
     "version": "public-v1",
     "normalization": "NFKC, casefold, collapse whitespace",
     "unicode": unicodedata.unidata_version,
-    "near": f"character trigram set Jaccard >= {THRESHOLD}%, at least 12 characters",
+    "near": f"character trigram set Jaccard >= {THRESHOLD}%, at least {MIN_LENGTH} characters",
     "priority": list(reversed(SPLITS)),
 }
 
@@ -24,13 +25,13 @@ def normalize(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
+def trigrams(text: str) -> set[str]:
+    return {text[i : i + 3] for i in range(len(text) - 2)}
+
+
 def near_matches(texts: dict[str, str]) -> Iterator[tuple[str, str, float]]:
     """Exact threshold join: index rare prefixes, verify candidates on full sets."""
-    grams = {
-        key: {text[i : i + 3] for i in range(len(text) - 2)}
-        for key, text in texts.items()
-        if len(text) >= 12
-    }
+    grams = {key: trigrams(text) for key, text in texts.items() if len(text) >= MIN_LENGTH}
     frequency = Counter(g for values in grams.values() for g in values)
     postings = defaultdict(list)
     for key in sorted(grams, key=lambda k: (len(grams[k]), k)):
@@ -80,6 +81,7 @@ class Audit:
     candidates: list[dict]
     review: Decisions
     linkage: dict
+    unmatched: dict[str, list[Record]]
 
 
 def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
@@ -151,6 +153,7 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
 
     unresolved = set()
     outcomes = defaultdict(Counter)
+    unmatched = {}
     transfer_groups = set()
     for family in parallel.values():
         first = family[0]
@@ -177,6 +180,8 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
                 ):
                     transfer_groups.add(groups.root(first.example_id))
         outcomes[first.split][reason] += 1
+        if reason == "no_smsa_match":
+            unmatched[first.source_group] = family
         if reason != "resolved":
             unresolved.add(first.example_id)
 
@@ -223,4 +228,5 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
             "nusax_families_by_split": dict(outcomes),
             "smsa_train_or_validation_to_nusax_test_groups": len(transfer_groups),
         },
+        unmatched,
     )
