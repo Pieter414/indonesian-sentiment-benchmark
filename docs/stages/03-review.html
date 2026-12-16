@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Sentiment review · SentBench</title>
+  <style>
+    :root {
+      --ink: #162f38; --secondary: #546975; --line: #dce5e6; --surface: #f3f7f7;
+      --teal: #076e60; --mint: #ddf3ec; --amber: #95510a; --rose: #ae3e4b;
+      font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--surface);
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body, h1, h2, h3, p, blockquote { margin: 0 }
+    button, select, textarea { font: inherit; color: inherit }
+    button, select { cursor: pointer }
+    button {
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+      background: white; border: 1px solid var(--line); border-radius: 9px;
+      font-size: .9rem; font-weight: 620; line-height: 1.3; padding: 10px 14px;
+    }
+    button:disabled { opacity: .45; cursor: default }
+    button:hover:not(:disabled) { border-color: #87a7a5; background: #f3f9f7 }
+    :focus-visible { outline: 3px solid #22988b; outline-offset: 3px }
+    button.primary { background: var(--teal); border-color: var(--teal); color: white }
+    button.primary:hover:not(:disabled) { background: #075448; border-color: #075448 }
+    .quiet { background: transparent; border-color: transparent; color: var(--secondary); padding: 8px }
+    svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8 }
+    .row, .between { display: flex; gap: 10px; align-items: center }
+    .between { justify-content: space-between }
+    .wrap { width: min(1160px, 93%); margin: auto }
+    header { background: white; border-bottom: 1px solid var(--line) }
+    header .wrap { min-height: 74px }
+    .logo { display: grid; place-items: center; background: var(--teal); color: white; width: 36px; height: 36px; border-radius: 11px }
+    .logo svg { width: 26px; height: 26px }
+    .brand { font-weight: 760; font-size: 1.3rem; letter-spacing: -.045em }
+    .chip, .tag { background: var(--surface); color: var(--secondary); font-size: .8rem; padding: 4px 9px; border-radius: 6px; font-weight: 570 }
+    .chip { background: var(--mint); color: var(--teal) }
+    .saved { font-size: .83rem; color: var(--secondary); gap: 6px; margin-right: 12px }
+    .saved svg { color: var(--teal) }
+    .intro { margin: 32px 0 24px; flex-wrap: wrap }
+    h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); line-height: 1.2; letter-spacing: -.045em }
+    h2 { font-size: 1.12rem; letter-spacing: -.025em }
+    h3, .question { font-size: .98rem; font-weight: 650 }
+    p { color: var(--secondary) }
+    .intro p { margin-top: 6px; font-size: .94rem }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; align-items: start }
+    .panel, dialog { background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 3px 8px #14323b04, 0 1px 2px #14323b05 }
+    .panel { padding: 24px }
+    #workspace { min-width: 0 }
+    .topline { margin-bottom: 18px }
+    .upper { font-size: .76rem; letter-spacing: .115em; text-transform: uppercase; color: var(--teal); font-weight: 750 }
+    .meta { color: var(--secondary); font-size: .86rem; flex-wrap: wrap; gap: 7px }
+    .meta code { color: var(--teal); font-weight: 700; font-size: .93rem }
+    .case { min-width: 0 }
+    .flag[aria-pressed=true] { background: #fff1d9; color: var(--amber); border-color: #f1d097 }
+    .flag[aria-pressed=true] svg { fill: #ffd391 }
+    blockquote {
+      background: #f1f8f6; border: 1px solid #deede8; border-radius: 14px;
+      padding: 26px; min-height: 145px; display: grid; align-content: center;
+      position: relative; overflow: hidden; margin: 12px 0 22px;
+    }
+    blockquote::before { content: "“"; color: #74b7a9; font: bold 3.6rem/.68 Georgia, serif; height: 28px }
+    .text { position: relative; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.58rem; font-weight: 550; letter-spacing: -.025em; line-height: 1.5 }
+    .long .text { font-size: 1.05rem; line-height: 1.7; font-weight: 480; letter-spacing: 0 }
+    .literal .text { font: 1.07rem/1.6 monospace; color: #355e64 }
+    .answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px }
+    .answer { padding: 17px 12px; font-size: .98rem; gap: 9px; border-radius: 12px; border-color: var(--edge, var(--line)); background: var(--wash, white); color: var(--tone, var(--ink)) }
+    .answer svg { width: 26px; height: 26px; stroke-width: 1.7 }
+    .negative { --tone: #ad3b4a; --wash: #fff6f6; --edge: #f3d5d9 }
+    .neutral { --tone: #4b6085; --wash: #f5f8fe; --edge: #d8e1f2 }
+    .positive { --tone: var(--teal); --wash: #eefaf5; --edge: #c9e9dc }
+    .answer:hover:not(:disabled), .answer[aria-pressed=true] { border-color: currentColor; background: var(--wash, var(--surface)); box-shadow: inset 0 0 0 1px currentColor }
+    button.answer[aria-pressed=true], .relation [aria-pressed=true], .unclear[aria-pressed=true] { background: var(--tone, var(--teal)); color: white; border-color: transparent; box-shadow: none }
+    kbd { display: inline-grid; place-items: center; min-width: 21px; padding: 1px 4px; border: 1px solid #899b9f66; background: #ffffff73; border-radius: 5px; font: 550 .76rem/1.45 system-ui, sans-serif }
+    .answer kbd { background: transparent; margin-left: auto; border-color: currentColor; opacity: .75 }
+    .feedback { font-size: .86rem; color: var(--secondary); margin: 12px 0; min-height: 38px; gap: 6px; flex-wrap: wrap }
+    .feedback strong { font-weight: 640 }
+    .match { color: var(--teal) }
+    .change { color: var(--rose) }
+    .unclear { font-size: .83rem; white-space: nowrap }
+    .notes { display: block; font-size: .87rem; font-weight: 620 }
+    .notes span { color: var(--secondary); font-weight: 400 }
+    textarea { width: 100%; border: 1px solid #d3dfe0; border-radius: 10px; resize: vertical; padding: 11px 13px; display: block; margin-top: 7px; font-size: .94rem; font-weight: 400; min-height: 68px }
+    textarea::placeholder { color: #70818a }
+    .navigation { margin: 24px -24px -24px; padding: 18px 24px; border-top: 1px solid var(--line) }
+    .navigation button { padding: 12px 17px }
+    .shortcuts { display: flex; margin: 15px 0; justify-content: center; gap: 16px; font-size: .8rem; color: var(--secondary); flex-wrap: wrap }
+    .shortcuts span { display: flex; align-items: center; gap: 5px }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
+    .pair blockquote { padding: 18px; min-height: 130px }
+    .pair .text { font-size: 1.22rem }
+    .pair .answer { flex-direction: column; font-size: .83rem; padding: 11px 2px; gap: 4px }
+    .pair .answer kbd, .pair .flag span { display: none }
+    .pair .answers { gap: 6px }
+    .pair .feedback { min-height: 36px }
+    .pair .unclear { padding: 5px }
+    .relation { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px }
+    .relation .row { flex-wrap: wrap; margin: 10px 0 }
+    .relation p { font-size: .88rem }
+    aside.panel { padding: 22px }
+    .count { font-variant-numeric: tabular-nums; color: var(--teal); font-weight: 700 }
+    progress { width: 100%; border: none; border-radius: 20px; overflow: hidden; display: block; height: 8px; accent-color: var(--teal); background: #e8efef; margin: 15px 0 9px }
+    progress::-webkit-progress-bar { background: #e8efef }
+    progress::-webkit-progress-value { background: var(--teal); border-radius: 20px }
+    progress::-moz-progress-bar { background: var(--teal); border-radius: 20px }
+    #remaining, .small { font-size: .85rem }
+    .map-title { border-top: 1px solid var(--line); margin: 20px 0 12px; padding-top: 18px }
+    select { border: 1px solid var(--line); border-radius: 7px; background: white; font-size: .83rem; padding: 6px 8px }
+    #map { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px }
+    .tile { font-size: .74rem; font-variant-numeric: tabular-nums; padding: 0; aspect-ratio: 1; border: 0; border-radius: 6px; font-weight: 550; position: relative }
+    .pending { background: #edf2f4; color: #536973 }
+    .done { background: var(--mint); color: #10604f }
+    .issue { background: #fce3e6; color: #9a3441 }
+    .flagged { background: #ffedcc; color: #8d4b00 }
+    .tile:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--teal) }
+    .tile[aria-current=true], .tile[aria-current=true]:hover { background: var(--ink); color: white }
+    #legend { display: grid; grid-template-columns: 1fr 1fr; font-size: .81rem; margin: 17px 0; gap: 9px 14px; color: var(--secondary) }
+    #legend span { display: flex; gap: 6px; align-items: center }
+    #legend i { width: 11px; height: 11px; border-radius: 3px }
+    #jump { width: 100%; color: var(--teal) }
+    footer { flex-wrap: wrap; margin: 24px 0 40px; font-size: .82rem; color: var(--secondary) }
+    footer button { font-size: .82rem }
+    dialog { color: var(--ink); max-width: min(93vw, 530px); padding: 24px; max-height: 92dvh }
+    dialog::backdrop { background: #0a263767; backdrop-filter: blur(3px) }
+    dialog h2 { font-size: 1.35rem }
+    dialog p, dialog ul { margin: 12px 0 }
+    dialog li { margin-bottom: 9px }
+    dialog ul { padding-left: 20px }
+    dialog .primary { padding: 12px 16px }
+    dialog .row { flex-wrap: wrap }
+    .summary { padding: 15px; background: var(--surface); border-radius: 10px; white-space: pre-wrap; font-size: .94rem; overflow-wrap: anywhere; margin: 14px 0 }
+    #warning { color: var(--amber); background: #fff3dd; padding: 12px; margin-top: 16px; border-radius: 10px }
+    #empty { margin: 15px 0; font-size: .88rem }
+    @media(min-width: 841px) and (max-height: 860px) {
+      header .wrap { min-height: 61px }
+      .intro { margin: 17px 0 }
+      h1 { font-size: 1.7rem }
+      .panel { padding: 16px 22px }
+      .topline { margin-bottom: 5px }
+      blockquote, .pair blockquote { min-height: 110px; padding: 17px 21px; margin: 7px 0 15px }
+      .feedback, .pair .feedback { margin: 6px 0 }
+      .navigation { margin: 16px -22px -16px; padding: 12px 22px }
+      .relation { margin-top: 13px; padding-top: 12px }
+      .relation .row { margin: 6px 0 }
+      .shortcuts { margin: 10px 0 }
+      aside.panel { padding: 16px 22px }
+      #map { gap: 4px 5px }
+      #legend { margin: 12px 0 }
+      .map-title { margin-top: 14px; padding-top: 12px }
+    }
+    @media(max-width: 1050px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 305px; gap: 16px }
+      aside.panel { padding: 16px }
+      .answer kbd { display: none }
+      #map { gap: 3px }
+      .pair { grid-template-columns: 1fr }
+      .pair .feedback { min-height: 36px }
+      .pair blockquote { min-height: 114px }
+    }
+    @media(max-width: 840px) {
+      .layout { grid-template-columns: minmax(0, 1fr) }
+      .wrap { max-width: 660px }
+      .saved { margin-right: 0 }
+      aside.panel { padding: 20px }
+      #map { gap: 5px }
+      .tile { aspect-ratio: auto; height: 32px }
+      .shortcuts { display: none }
+      .intro { margin: 20px 0 }
+      .navigation { margin-top: 16px }
+    }
+    @media(max-width: 560px) {
+      header .wrap { min-height: 62px }
+      header .chip, .saved, .intro p { display: none }
+      .brand { font-size: 1.12rem }
+      .logo { width: 32px; height: 32px }
+      .intro { margin: 16px 0 }
+      h1 { font-size: 1.38rem }
+      .panel, aside.panel { padding: 15px }
+      .navigation { margin: 16px -15px -15px; padding: 14px 15px }
+      .navigation button, button { font-size: .84rem; padding: 10px }
+      .answer { flex-direction: column; gap: 5px; font-size: .87rem; padding: 12px 3px }
+      .answers { gap: 6px }
+      .flag span { display: none }
+      .feedback { font-size: .81rem; margin: 9px 0 }
+      .unclear { padding: 6px 4px }
+      .upper { font-size: .7rem }
+      .topline { margin-bottom: 10px }
+      blockquote { padding: 18px; min-height: 120px; margin: 7px 0 14px }
+      .text { font-size: 1.28rem }
+      textarea { font-size: 16px }
+      #map { gap: 4px }
+      .tile { font-size: .7rem }
+      .meta { font-size: .8rem }
+      footer { margin: 12px 0 20px }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 12v-2m4 4V8m4 5V9"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.5 9h.1m6.8 0h.1" stroke-width="2.5"/></symbol>
+    <symbol id="negative" viewBox="0 0 24 24"><use href="#face"/><path d="M8 16q4-5 8 0"/></symbol>
+    <symbol id="neutral" viewBox="0 0 24 24"><use href="#face"/><path d="M8.5 15h7"/></symbol>
+    <symbol id="positive" viewBox="0 0 24 24"><use href="#face"/><path d="M8 13.5q4 5 8 0"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap between">
+      <div class="row">
+        <span class="logo"><svg aria-hidden="true"><use href="#logo"/></svg></span>
+        <span class="brand">SentBench</span><span class="chip">Release 0</span>
+      </div>
+      <div class="row">
+        <span class="saved row" id="saveState"><svg aria-hidden="true"><use href="#check"/></svg>Saved locally</span>
+        <button class="primary" id="export"><svg aria-hidden="true"><use href="#download"/></svg>Export review</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript in your browser to review the examples.</noscript>
+    <p hidden id="warning" role="alert"></p>
+    <div class="intro between">
+      <div>
+        <h1>Sentiment review</h1>
+        <p>Label each Indonesian example, then compare it with the proposed annotation.</p>
+      </div>
+      <button id="guide"><svg aria-hidden="true"><use href="#book"/></svg>Review guide</button>
+    </div>
+    <div class="layout">
+      <section id="workspace" aria-label="Annotation workspace">
+        <div class="panel">
+          <div class="between topline">
+            <span id="position" class="upper" aria-live="polite"></span>
+            <button id="clear" class="quiet">Clear answer</button>
+          </div>
+          <div id="cards"></div>
+          <section id="relation" class="relation" hidden>
+            <h3>How does the sentiment change from A to B?</h3>
+            <div class="row"></div>
+            <p role="status"></p>
+          </section>
+          <nav class="navigation between" aria-label="Example navigation">
+            <button id="prev"><svg aria-hidden="true"><use href="#left"/></svg>Previous</button>
+            <button class="primary" id="next"><span>Next example</span><svg aria-hidden="true"><use href="#right"/></svg></button>
+          </nav>
+        </div>
+        <div class="shortcuts">
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Label</span>
+          <span><kbd>F</kbd> Flag</span>
+          <span><kbd>←</kbd><kbd>→</kbd> Navigate</span>
+        </div>
+      </section>
+      <aside class="panel" aria-label="Review progress">
+        <div class="between"><h2>Review progress</h2><span class="count" id="count"></span></div>
+        <progress id="progress" aria-label="Examples reviewed"></progress>
+        <p id="remaining"></p>
+        <div class="between map-title">
+          <h3>Examples</h3>
+          <select aria-label="Filter example map" id="filter">
+            <option value="all">All examples</option>
+            <option value="pending">Pending</option>
+            <option value="flagged">Flagged</option>
+            <option value="issue">Differences</option>
+            <option value="pairs">Pairs</option>
+          </select>
+        </div>
+        <div id="map"></div>
+        <p id="empty" hidden>No examples match this filter.</p>
+        <div id="legend">
+          <span><i class="pending"></i>Pending</span><span><i class="done"></i>Reviewed</span>
+          <span><i class="flagged"></i>Flagged</span><span><i class="issue"></i>Difference</span>
+        </div>
+        <button id="jump">Next pending <svg aria-hidden="true"><use href="#right"/></svg></button>
+      </aside>
+    </div>
+    <footer class="between">
+      <span id="version"></span>
+      <button id="restore" class="quiet"><svg aria-hidden="true"><use href="#upload"/></svg>Import review</button>
+      <input hidden type="file" id="uploadFile" accept=".json,application/json">
+    </footer>
+  </main>
+  <template id="card">
+    <article class="case">
+      <div class="between">
+        <div class="meta row"><code></code><span class="tag"></span><span class="language"></span></div>
+        <button class="quiet flag"><svg aria-hidden="true"><use href="#flag"/></svg><span>Flag for review</span></button>
+      </div>
+      <blockquote><div class="text" lang="id"></div></blockquote>
+      <h3 class="question">What sentiment does the author express?</h3>
+      <div class="answers"></div>
+      <div class="feedback between">
+        <strong role="status"></strong>
+        <button class="unclear quiet">Needs context</button>
+      </div>
+      <label class="notes">Review note <span>· optional</span>
+        <textarea rows="2" maxlength="2000" placeholder="Explain a correction or suggest clearer wording…"></textarea>
+      </label>
+    </article>
+  </template>
+  <dialog id="instructions" aria-labelledby="guideTitle">
+    <div class="between"><h2 id="guideTitle">Review guide</h2><button class="close quiet" aria-label="Close">✕</button></div>
+    <p>Judge the author’s attitude from the text alone. Choose your answer first. The proposal appears afterwards and you can revise your choice.</p>
+    <ul>
+      <li><b>Negative</b> — dissatisfaction, complaints or criticism, including implied criticism and sarcasm.</li>
+      <li><b>Neutral</b> — information or a genuine request without an evaluative stance.</li>
+      <li><b>Positive</b> — praise, satisfaction or appreciation.</li>
+      <li><b>Needs context</b> — the text alone is insufficient. Add a note about what is missing.</li>
+    </ul>
+    <p>For a pair, label both texts and decide whether sentiment stays the same or changes. The two input checks use visible escaped strings instead of sentiment labels.</p>
+    <p>Flag uncertain cases to revisit. Colored numbers show your progress. Export a JSON backup before switching browsers or devices. Notes stay in this browser unless you export them.</p>
+    <button class="close primary">Back to review</button>
+  </dialog>
+  <dialog id="summaryDialog" aria-labelledby="exportTitle">
+    <div class="between"><h2 id="exportTitle">Export review</h2><button class="close quiet" aria-label="Close">✕</button></div>
+    <p id="disposition"></p>
+    <div class="summary" id="summary"></div>
+    <p class="small">The JSON contains your decisions, flags and notes. Import it on another device to resume. The source fixture stays unchanged.</p>
+    <div class="row">
+      <button id="downloadReview" class="primary"><svg aria-hidden="true"><use href="#download"/></svg>Download JSON</button>
+      <button id="copy">Copy summary</button>
+    </div>
+  </dialog>
+  <script id="fixture" type="application/json">
+{"name":"release0","version":"1","sha256":"c04fb8c6ee096a7c8b87460f9223d07fdc66b5f2fc2b6b837779cd3c7cb61668","cases":[{"id":"r001","text":"Jahitannya rapi dan kuat.","domain":"product","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r002","text":"Resletingnya macet sejak pertama dipakai.","domain":"product","language":"id","tags":[],"pair":null,"expected":"negative"},{"id":"r003","text":"Bahan utamanya katun.","domain":"product","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r004","text":"Sepatunya nyaman dipakai seharian.","domain":"product","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r005","text":"Warna bajunya luntur saat dicuci.","domain":"product","language":"id","tags":[],"pair":null,"expected":"negative"},{"id":"r006","text":"Saya membeli dua botol ukuran sedang.","domain":"product","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r007","text":"Terima kasih, paket tiba lebih cepat dari perkiraan.","domain":"delivery","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r008","text":"Barang pecah karena pengemasan asal-asalan.","domain":"delivery","language":"id","tags":[],"pair":null,"expected":"negative"},{"id":"r009","text":"Paket diambil di loket sebelah kiri.","domain":"delivery","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r010","text":"Petugasnya sabar sekali menjelaskan prosedurnya.","domain":"service","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r011","text":"Saya kecewa dengan cara petugas menangani keluhan.","domain":"service","language":"id","tags":[],"pair":null,"expected":"negative"},{"id":"r012","text":"Loket dibuka pukul delapan.","domain":"service","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r013","text":"Sambalnya enak sekali.","domain":"food","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r014","text":"Nasinya sudah basi.","domain":"food","language":"id","tags":[],"pair":null,"expected":"negative"},{"id":"r015","text":"Isi satu kotak ada enam potong.","domain":"food","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r016","text":"Aplikasi ini sangat membantu pekerjaan saya.","domain":"service","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r017","text":"Aplikasinya sering menutup sendiri ketika dibuka.","domain":"service","language":"id","tags":[],"pair":null,"expected":"negative"},{"id":"r018","text":"Menu pengaturan ada di bagian bawah.","domain":"service","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r019","text":"Gokil sih, sebagus ini!","domain":"product","language":"id","tags":["slang"],"pair":null,"expected":"positive"},{"id":"r020","text":"Lemot bgt ngirimnya.","domain":"delivery","language":"id","tags":["slang"],"pair":null,"expected":"negative"},{"id":"r021","text":"Enak pol, pengen nambah.","domain":"food","language":"id","tags":["slang"],"pair":null,"expected":"positive"},{"id":"r022","text":"Ribet bgt, kapok deh.","domain":"service","language":"id","tags":["slang"],"pair":null,"expected":"negative"},{"id":"r023","text":"Gue ambil yg biru ya.","domain":"product","language":"id","tags":["slang"],"pair":null,"expected":"neutral"},{"id":"r024","text":"Udah nyampe nih, makasih banyak!","domain":"delivery","language":"id","tags":["slang"],"pair":null,"expected":"positive"},{"id":"r025","text":"Kak, masih ada ukuran 38?","domain":"product","language":"id","tags":["question"],"pair":null,"expected":"neutral"},{"id":"r026","text":"Bisa minta sambalnya dipisah?","domain":"food","language":"id","tags":["question"],"pair":null,"expected":"neutral"},{"id":"r027","text":"Ongkirnya berapa ya?","domain":"delivery","language":"id","tags":["question"],"pair":null,"expected":"neutral"},{"id":"r028","text":"Kenapa harus mengisi ulang formulir yang sama sampai lima kali?!","domain":"service","language":"id","tags":["question","punctuation"],"pair":null,"expected":"negative"},{"id":"r029","text":"Kok bisa sebagus ini sih?","domain":"product","language":"id","tags":["question"],"pair":null,"expected":"positive"},{"id":"r030","text":"Sudah dua minggu, kok belum dikirim juga?","domain":"delivery","language":"id","tags":["question","implicit"],"pair":null,"expected":"negative"},{"id":"r031","text":"MANTAP!!!","domain":"food","language":"id","tags":["punctuation"],"pair":null,"expected":"positive"},{"id":"r032","text":"KECEWA BERAT!!!","domain":"service","language":"id","tags":["punctuation"],"pair":null,"expected":"negative"},{"id":"r033","text":"Warna: merah; jumlah: 3.","domain":"product","language":"id","tags":["punctuation"],"pair":null,"expected":"neutral"},{"id":"r034","text":"Enaaakkk... banget!!","domain":"food","language":"id","tags":["punctuation","slang"],"pair":null,"expected":"positive"},{"id":"r035","text":"Paket... hilang... lagi...","domain":"delivery","language":"id","tags":["punctuation"],"pair":null,"expected":"negative"},{"id":"r036","text":"Senin–Jumat (08.00–16.00).","domain":"service","language":"id","tags":["punctuation"],"pair":null,"expected":"neutral"},{"id":"r037","text":"Suka warnanya😍🥰","domain":"product","language":"id","tags":["emoji"],"pair":null,"expected":"positive"},{"id":"r038","text":"Lezat 😋","domain":"food","language":"id","tags":["emoji"],"pair":null,"expected":"positive"},{"id":"r039","text":"Pecah semua 😡🤬","domain":"delivery","language":"id","tags":["emoji"],"pair":null,"expected":"negative"},{"id":"r040","text":"Dibatalkan sepihak 😭","domain":"service","language":"id","tags":["emoji"],"pair":null,"expected":"negative"},{"id":"r041","text":"❤️ ❤️","domain":"product","language":"id","tags":["emoji"],"pair":null,"expected":"positive"},{"id":"r042","text":"👎","domain":"service","language":"id","tags":["emoji"],"pair":null,"expected":"negative"},{"id":"r043","text":"Keren, sebulan belum sampai 🙃","domain":"delivery","language":"id","tags":["emoji","sarcasm"],"pair":null,"expected":"negative"},{"id":"r044","text":"Jam berapa mulai ya 🙏","domain":"service","language":"id","tags":["emoji","question"],"pair":null,"expected":"neutral"},{"id":"r045","text":"Suka sekali[loveface]","domain":"product","language":"id","tags":["platform_tag"],"pair":null,"expected":"positive"},{"id":"r046","text":"Paketku hilang [Menangis]","domain":"delivery","language":"id","tags":["platform_tag"],"pair":null,"expected":"negative"},{"id":"r047","text":"Sedap [YUMMY]","domain":"food","language":"id","tags":["platform_tag"],"pair":null,"expected":"positive"},{"id":"r048","text":"Lagi-lagi gagal masuk[angry]","domain":"service","language":"id","tags":["platform_tag"],"pair":null,"expected":"negative"},{"id":"r049","text":"Lucu banget [laughwithtears]😂","domain":"product","language":"id","tags":["platform_tag","emoji"],"pair":null,"expected":"positive"},{"id":"r050","text":"Statusnya [pending] sejak tadi pagi.","domain":"service","language":"id","tags":["platform_tag"],"pair":null,"expected":"neutral"},{"id":"r051","text":"@toko_contoh bahannya bagus!","domain":"product","language":"id","tags":["mention"],"pair":null,"expected":"positive"},{"id":"r052","text":"@admin_contoh balasannya kasar sekali.","domain":"service","language":"id","tags":["mention"],"pair":null,"expected":"negative"},{"id":"r053","text":"Jadwal ada di https://example.org/jadwal","domain":"service","language":"id","tags":["link"],"pair":null,"expected":"neutral"},{"id":"r054","text":"@toko_contoh ini masih dijual? http://example.org/tas","domain":"product","language":"id","tags":["mention","link","question"],"pair":null,"expected":"neutral"},{"id":"r055","text":"Pelacakan di https://example.org/cek selalu gagal.","domain":"delivery","language":"id","tags":["link"],"pair":null,"expected":"negative"},{"id":"r056","text":"Terima kasih  @admin_contoh  solusinya berhasil!","domain":"service","language":"id","tags":["mention","whitespace"],"pair":null,"expected":"positive"},{"id":"r057","text":"Petugasnya tidak ramah.","domain":"service","language":"id","tags":["negation"],"pair":null,"expected":"negative"},{"id":"r058","text":"Tidak mengecewakan sama sekali.","domain":"product","language":"id","tags":["negation"],"pair":null,"expected":"positive"},{"id":"r059","text":"Aku nggak suka kuahnya.","domain":"food","language":"id","tags":["negation","slang"],"pair":null,"expected":"negative"},{"id":"r060","text":"Saya tidak memilih pengiriman instan.","domain":"delivery","language":"id","tags":["negation"],"pair":null,"expected":"neutral"},{"id":"r061","text":"Urusannya sama sekali nggak ribet.","domain":"service","language":"id","tags":["negation"],"pair":null,"expected":"positive"},{"id":"r062","text":"Ini bukan produk yang saya pesan!","domain":"product","language":"id","tags":["negation"],"pair":null,"expected":"negative"},{"id":"r063","text":"Finishing-nya smooth banget, suka!","domain":"product","language":"id-en","tags":["code_mixing"],"pair":null,"expected":"positive"},{"id":"r064","text":"Build quality jelek, baru dipakai sudah retak.","domain":"product","language":"id-en","tags":["code_mixing"],"pair":null,"expected":"negative"},{"id":"r065","text":"Ada size chart untuk model ini?","domain":"product","language":"id-en","tags":["code_mixing","question"],"pair":null,"expected":"neutral"},{"id":"r066","text":"Worth it banget buat harga segini.","domain":"product","language":"id-en","tags":["code_mixing"],"pair":null,"expected":"positive"},{"id":"r067","text":"Overpriced sih, bahannya tipis banget.","domain":"product","language":"id-en","tags":["code_mixing"],"pair":null,"expected":"negative"},{"id":"r068","text":"Saya pilih warna midnight blue.","domain":"product","language":"id-en","tags":["code_mixing"],"pair":null,"expected":"neutral"},{"id":"r069","text":"Tempatnya sederhana, tapi masakannya luar biasa enak.","domain":"food","language":"id","tags":["contrast"],"pair":null,"expected":"positive"},{"id":"r070","text":"Kelihatannya bagus, ternyata gampang rusak.","domain":"product","language":"id","tags":["contrast"],"pair":null,"expected":"negative"},{"id":"r071","text":"Hebat, untuk masuk saja harus coba dua puluh kali.","domain":"service","language":"id","tags":["sarcasm"],"pair":null,"expected":"negative"},{"id":"r072","text":"Baru dipakai sekali, besok sudah harus dibawa ke tukang jahit.","domain":"product","language":"id","tags":["implicit"],"pair":null,"expected":"negative"},{"id":"r073","text":"Barangnya bagus sekali.","domain":"product","language":"id","tags":[],"pair":"p1","expected":"positive"},{"id":"r074","text":"Brgnya bgs bgt.","domain":"product","language":"id","tags":["slang"],"pair":"p1","expected":"positive"},{"id":"r075","text":"Layanannya buruk.","domain":"service","language":"id","tags":[],"pair":"p2","expected":"negative"},{"id":"r076","text":"LAYANANNYA BURUK!!!","domain":"service","language":"id","tags":["punctuation"],"pair":"p2","expected":"negative"},{"id":"r077","text":"Bisa dikirim besok?","domain":"delivery","language":"id","tags":["question"],"pair":"p3","expected":"neutral"},{"id":"r078","text":"Bisa dikirim besok? 🙏","domain":"delivery","language":"id","tags":["question","emoji"],"pair":"p3","expected":"neutral"},{"id":"r079","text":"Rasanya enak.","domain":"food","language":"id","tags":[],"pair":"p4","expected":"positive"},{"id":"r080","text":"Rasanya tidak enak.","domain":"food","language":"id","tags":["negation"],"pair":"p4","expected":"negative"},{"id":"r081","text":"Pengirimannya cepat.","domain":"delivery","language":"id","tags":[],"pair":"p5","expected":"positive"},{"id":"r082","text":"Pengirimannya lambat.","domain":"delivery","language":"id","tags":[],"pair":"p5","expected":"negative"},{"id":"r083","text":"Apakah petugasnya ramah?","domain":"service","language":"id","tags":["question"],"pair":"p6","expected":"neutral"},{"id":"r084","text":"Petugasnya ramah!","domain":"service","language":"id","tags":[],"pair":"p6","expected":"positive"},{"id":"r085","text":"Luar biasa, baterainya tahan tiga hari.","domain":"product","language":"id","tags":[],"pair":"p7","expected":"positive"},{"id":"r086","text":"Luar biasa, baterainya tahan tiga menit.","domain":"product","language":"id","tags":["sarcasm"],"pair":"p7","expected":"negative"},{"id":"r087","text":"Makanannya mengecewakan.","domain":"food","language":"id","tags":[],"pair":"p8","expected":"negative"},{"id":"r088","text":"Makanannya mengecewakan [cry]","domain":"food","language":"id","tags":["platform_tag"],"pair":"p8","expected":"negative"},{"id":"r089","text":"Kualitasnya bagus.","domain":"product","language":"id","tags":["duplicate"],"pair":null,"expected":"positive"},{"id":"r090","text":"  Antreannya\tpanjang sekali!  ","domain":"service","language":"id","tags":["whitespace"],"pair":null,"expected":"negative"},{"id":"r091","text":"Jadwal baru:\nSenin dan Rabu.","domain":"service","language":"id","tags":["whitespace"],"pair":null,"expected":"neutral"},{"id":"r092","text":"👍👍👍","domain":"food","language":"id","tags":["emoji"],"pair":null,"expected":"positive"},{"id":"r093","text":"Bisa ambil sendiri di gudang?","domain":"delivery","language":"id","tags":["question"],"pair":null,"expected":"neutral"},{"id":"r094","text":"Senang sekali bisa langsung ambil di gudang.","domain":"delivery","language":"id","tags":[],"pair":null,"expected":"positive"},{"id":"r095","text":"Saya kecewa. Saat membuka kotak saya menemukan satu buku panduan, satu kabel pengisi daya, dua lembar kartu garansi, dan sebuah kantong kain. Saya sudah membaca petunjuk dari halaman pertama sampai terakhir, mencoba kabel bawaan serta kabel lain, memeriksa sambungan, lalu menunggu selama satu malam sesuai saran petugas. Setelah semua langkah itu saya ulangi pagi ini, alat ini tetap tidak bisa menyala sama sekali.","domain":"product","language":"id","tags":["long"],"pair":null,"expected":"negative"},{"id":"r096","text":"Bagus! Saya datang ke loket pada hari Senin untuk mengurus perubahan jadwal perjalanan dari hari Rabu ke hari Kamis. Saya membawa surat yang saya terima dari kantor, salinan formulir yang saya isi di rumah, dan bukti pembayaran yang saya cetak kemarin. Petugas membaca surat itu dan memberi tahu saya bahwa saya bisa memilih jam yang sama pada hari yang baru atau pindah ke jam lain yang masih ada di daftar. Saya memilih jam yang sama dan duduk di kursi dekat pintu sambil menunggu giliran untuk mengambil surat yang baru. Ketika giliran saya tiba petugas memanggil saya dan memberi saya waktu untuk memeriksa nama, tanggal, jam, dan tempat yang ada di surat itu sebelum saya pulang. Semua selesai dalam satu kali kunjungan dan saya sangat puas dengan bantuan yang saya terima hari itu.","domain":"service","language":"id","tags":["long"],"pair":null,"expected":"positive"},{"id":"r097","text":"Kualitasnya bagus.","domain":"product","language":"id","tags":["duplicate"],"pair":null,"expected":"positive"},{"id":"r098","text":"Jam layanan hari ini sama dengan kemarin.","domain":"service","language":"id","tags":[],"pair":null,"expected":"neutral"},{"id":"r099","text":"","domain":"service","language":"id","tags":["empty"],"pair":null,"expected":"empty_input"},{"id":"r100","text":"uji\u0000teks","domain":"service","language":"id","tags":["invalid"],"pair":null,"expected":"invalid_input"}]}
+</script>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const fixture = JSON.parse($("fixture").textContent);
+    const cases = fixture.cases;
+    const storageKey = "sentbench.review.1." + fixture.sha256;
+    const sentiments = ["negative", "neutral", "positive"];
+    const inputChecks = ["empty_input", "invalid_input", "scoreable"];
+    const relations = ["preserving", "changing", "unclear"];
+    const labels = {
+      negative: "Negative", neutral: "Neutral", positive: "Positive", context: "Needs context",
+      empty_input: "Empty", invalid_input: "Invalid", scoreable: "Scoreable",
+      preserving: "Stays the same", changing: "Changes", unclear: "Unclear"
+    };
+    const groups = [];
+    const pairs = new Map();
+    const groupOf = new Map();
+    for (const c of cases) {
+      if (!c.pair || !pairs.has(c.pair)) {
+        groups.push([]);
+        if (c.pair) pairs.set(c.pair, groups.length - 1);
+      }
+      const index = c.pair ? pairs.get(c.pair) : groups.length - 1;
+      groups[index].push(c);
+      groupOf.set(c.id, index);
+    }
+
+    function blankReview() {
+      return {
+        schema: 1, fixture: fixture.name, version: fixture.version, sha256: fixture.sha256,
+        current: cases[0].id, updated: null,
+        answers: Object.fromEntries(cases.map(c => [c.id, {choice: null, flagged: false, note: ""}])),
+        relations: Object.fromEntries([...pairs.keys()].map(id => [id, null]))
+      };
+    }
+
+    function parseReview(raw) {
+      const data = JSON.parse(raw);
+      if (data?.schema !== 1 || data.sha256 !== fixture.sha256 || data.fixture !== fixture.name ||
+          data.version !== fixture.version) throw Error("This review belongs to a different fixture or version.");
+      const invalid = () => { throw Error("Incomplete or invalid review file."); };
+      if (!groupOf.has(data.current) || !data.answers || !data.relations ||
+          Object.keys(data.answers).length !== cases.length ||
+          Object.keys(data.relations).length !== pairs.size ||
+          (data.updated !== null && !Number.isFinite(Date.parse(data.updated)))) invalid();
+      const clean = blankReview();
+      clean.current = data.current;
+      clean.updated = data.updated;
+      for (const c of cases) {
+        const a = data.answers[c.id];
+        const valid = sentiments.includes(c.expected) ? [...sentiments, "context"] : inputChecks;
+        if (!a || (a.choice !== null && !valid.includes(a.choice)) || typeof a.note !== "string" ||
+            a.note.length > 2000 || typeof a.flagged !== "boolean") invalid();
+        clean.answers[c.id] = {choice: a.choice, flagged: a.flagged, note: a.note};
+      }
+      for (const key of pairs.keys()) {
+        const value = data.relations[key];
+        if (value !== null && !relations.includes(value)) invalid();
+        clean.relations[key] = value;
+      }
+      return clean;
+    }
+
+    let state = blankReview();
+    let canSave = true;
+    function storageWarning() {
+      canSave = false;
+      $("saveState").hidden = true;
+      $("warning").textContent = "Local storage is unavailable or unreadable. Download your JSON before leaving this page.";
+      $("warning").hidden = false;
+    }
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) state = parseReview(saved);
+    } catch { storageWarning(); }
+
+    function save(changed = true) {
+      if (changed) state.updated = new Date().toISOString();
+      if (!canSave) return;
+      try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+      catch { storageWarning(); }
+    }
+
+    const currentGroup = () => groups[groupOf.get(state.current)];
+    const answer = c => state.answers[c.id];
+    function expectedRelation(pair) {
+      const [a, b] = groups[pairs.get(pair)];
+      return a.expected === b.expected ? "preserving" : "changing";
+    }
+    function complete(c) {
+      return !!answer(c).choice && (!c.pair || (state.relations[c.pair] &&
+        groups[pairs.get(c.pair)].every(item => answer(item).choice)));
+    }
+    function different(c) {
+      return complete(c) && (answer(c).choice !== c.expected ||
+        (c.pair && state.relations[c.pair] !== expectedRelation(c.pair)));
+    }
+    function status(c) {
+      if (answer(c).flagged) return "flagged";
+      if (!complete(c)) return "pending";
+      return different(c) ? "issue" : "done";
+    }
+    function summary() {
+      const pending = cases.filter(c => !complete(c)).map(c => c.id);
+      const flagged = cases.filter(c => answer(c).flagged).map(c => c.id);
+      const differences = cases.filter(different).map(c => c.id);
+      const disposition = pending.length ? "In progress" :
+        flagged.length || differences.length ? "Needs review" : "All proposals confirmed";
+      return {disposition, reviewed: cases.length - pending.length, total: cases.length, pending, flagged, differences};
+    }
+
+    const tiles = cases.map((c, i) => {
+      const tile = document.createElement("button");
+      tile.textContent = i + 1;
+      tile.onclick = () => go(c.id);
+      $("map").append(tile);
+      return tile;
+    });
+    function updateProgress() {
+      const s = summary();
+      $("count").textContent = `${s.reviewed} / ${s.total}`;
+      $("progress").max = s.total;
+      $("progress").value = s.reviewed;
+      $("remaining").textContent = `${s.pending.length} pending · ${s.flagged.length} flagged · ${s.differences.length} differences`;
+      $("jump").firstChild.textContent = s.pending.length ? "Next pending " : "View summary ";
+      const filter = $("filter").value;
+      cases.forEach((c, i) => {
+        const tile = tiles[i];
+        const kind = status(c);
+        tile.className = `tile ${kind}`;
+        tile.setAttribute("aria-current", String(currentGroup().includes(c)));
+        tile.title = `${c.id}${c.pair ? " · " + c.pair : ""} · ${kind === "issue" ? "difference" : kind}`;
+        tile.setAttribute("aria-label", tile.title);
+        tile.hidden = filter !== "all" && !(filter === "pairs" ? c.pair :
+          filter === "pending" ? !complete(c) : filter === "issue" ? different(c) : answer(c).flagged);
+      });
+      $("empty").hidden = tiles.some(tile => !tile.hidden);
+    }
+
+    function choiceButton(value, shortcut, select) {
+      const button = document.createElement("button");
+      button.dataset.value = value;
+      button.onclick = () => select(value);
+      if (sentiments.includes(value)) {
+        button.innerHTML = `<svg aria-hidden="true"><use href="#${value}"/></svg>`;
+      }
+      button.append(labels[value]);
+      if (shortcut) {
+        const key = document.createElement("kbd");
+        key.textContent = shortcut;
+        key.setAttribute("aria-hidden", "true");
+        button.append(key);
+      }
+      return button;
+    }
+    function selectChoice(c, value) {
+      answer(c).choice = value;
+      save();
+      refresh();
+    }
+    function toggleFlag(c) {
+      answer(c).flagged = !answer(c).flagged;
+      save();
+      refresh();
+    }
+    function cardFor(c, i) {
+      const card = $("card").content.firstElementChild.cloneNode(true);
+      const isPair = !!c.pair;
+      const check = inputChecks.includes(c.expected);
+      card.setAttribute("aria-label", `Example ${c.id}`);
+      card.querySelector("code").textContent = (isPair ? (i ? "B · " : "A · ") : "") + c.id;
+      card.querySelector(".tag").textContent = c.domain[0].toUpperCase() + c.domain.slice(1);
+      card.querySelector(".language").textContent = c.language === "id" ? "Indonesian" : "ID + EN";
+      const flag = card.querySelector(".flag");
+      flag.setAttribute("aria-label", `Flag ${c.id} for review`);
+      flag.onclick = () => toggleFlag(c);
+      card.classList.toggle("long", c.text.length > 145);
+      const literal = check || c.tags.includes("whitespace");
+      card.classList.toggle("literal", literal);
+      card.querySelector(".text").textContent = literal ? JSON.stringify(c.text) : c.text;
+      if (literal) {
+        const caption = document.createElement("span");
+        caption.className = "small";
+        caption.textContent = "Escaped text · quotes show the string boundaries";
+        card.querySelector("blockquote").append(caption);
+      }
+      const options = check ? inputChecks : sentiments;
+      if (check) card.querySelector(".question").textContent = "How should the pipeline handle this input?";
+      options.forEach((value, n) => {
+        const button = choiceButton(value, isPair ? null : n + 1, value => selectChoice(c, value));
+        button.className = `answer ${value}`;
+        card.querySelector(".answers").append(button);
+      });
+      const unclear = card.querySelector(".unclear");
+      unclear.hidden = check;
+      unclear.dataset.value = "context";
+      unclear.onclick = () => selectChoice(c, "context");
+      const note = card.querySelector("textarea");
+      note.value = answer(c).note;
+      note.oninput = () => {
+        answer(c).note = note.value;
+        save();
+      };
+      return card;
+    }
+    function showProposal(element, proposed, choice) {
+      const match = proposed === choice;
+      element.className = match ? "match" : "change";
+      element.textContent = `${match ? "✓ Matches" : "Differs from"} proposal: ${labels[proposed]}`;
+    }
+    function refresh() {
+      const group = currentGroup();
+      const pair = group[0].pair;
+      const ready = group.every(c => answer(c).choice);
+      $("clear").disabled = !group.some(c => answer(c).choice);
+      group.forEach((c, i) => {
+        const card = $("cards").children[i];
+        card.querySelector(".flag").setAttribute("aria-pressed", String(answer(c).flagged));
+        card.querySelectorAll("[data-value]").forEach(button =>
+          button.setAttribute("aria-pressed", String(answer(c).choice === button.dataset.value)));
+        const feedback = card.querySelector("strong");
+        if (complete(c)) showProposal(feedback, c.expected, answer(c).choice);
+        else {
+          feedback.className = "";
+          feedback.textContent = pair ? "Finish the pair to compare." : "Choose an answer to reveal the proposal.";
+        }
+      });
+      if (pair) {
+        const selection = state.relations[pair];
+        $("relation").querySelectorAll("button").forEach(button => {
+          button.disabled = !ready;
+          button.setAttribute("aria-pressed", String(button.dataset.value === selection));
+        });
+        const result = $("relation").querySelector("p");
+        if (selection && ready) showProposal(result, expectedRelation(pair), selection);
+        else {
+          result.className = "";
+          result.textContent = ready ? "Choose a relation to compare both labels." : "Label both examples first.";
+        }
+      }
+      updateProgress();
+    }
+    function render() {
+      const group = currentGroup();
+      const first = group[0];
+      const start = cases.indexOf(first) + 1;
+      const isPair = !!first.pair;
+      $("position").textContent = (isPair ? `Pair ${first.pair} · Examples ${start}–${start + 1}` :
+        `Example ${String(start).padStart(2, "0")}`) + ` of ${cases.length}`;
+      $("cards").classList.toggle("pair", isPair);
+      $("cards").replaceChildren(...group.map(cardFor));
+      $("relation").hidden = !isPair;
+      $("clear").textContent = isPair ? "Clear pair" : "Clear answer";
+      document.querySelector(".shortcuts").hidden = isPair;
+      $("prev").disabled = start === 1;
+      $("next").querySelector("span").textContent = group === groups.at(-1) ? "View summary" : "Next example";
+      refresh();
+    }
+    function go(id) {
+      state.current = id;
+      save(false);
+      render();
+      const workspace = $("workspace");
+      if (workspace.getBoundingClientRect().top < 0 || innerWidth <= 840) workspace.scrollIntoView();
+    }
+    function move(direction) {
+      const target = groupOf.get(state.current) + direction;
+      if (target === groups.length) openSummary();
+      else if (target >= 0) go(groups[target][0].id);
+    }
+    for (const key of relations) {
+      $("relation").querySelector(".row").append(choiceButton(key, null, value => {
+        state.relations[currentGroup()[0].pair] = value;
+        save();
+        refresh();
+      }));
+    }
+    $("prev").onclick = () => move(-1);
+    $("next").onclick = () => move(1);
+    $("clear").onclick = () => {
+      const group = currentGroup();
+      for (const c of group) answer(c).choice = null;
+      if (group[0].pair) state.relations[group[0].pair] = null;
+      save();
+      refresh();
+    };
+    $("filter").onchange = updateProgress;
+    $("jump").onclick = () => {
+      const start = groupOf.get(state.current) + 1;
+      const target = [...groups.slice(start), ...groups.slice(0, start)].find(g => !complete(g[0]));
+      if (!target) return openSummary();
+      $("filter").value = "all";
+      go(target[0].id);
+    };
+    document.addEventListener("keydown", e => {
+      if (e.target.matches("textarea, input, select") || document.querySelector("dialog[open]") ||
+          e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+      const group = currentGroup();
+      if (e.key === "ArrowRight") move(1);
+      else if (e.key === "ArrowLeft") move(-1);
+      else if (group.length === 1 && e.key.toLowerCase() === "f") toggleFlag(group[0]);
+      else if (group.length === 1 && ["1", "2", "3"].includes(e.key)) {
+        const options = inputChecks.includes(group[0].expected) ? inputChecks : sentiments;
+        selectChoice(group[0], options[Number(e.key) - 1]);
+      } else return;
+      e.preventDefault();
+    });
+
+    function openSummary() {
+      const s = summary();
+      $("disposition").textContent = s.disposition;
+      const lines = [
+        `SentBench · ${fixture.name} v${fixture.version} · ${fixture.sha256.slice(0, 12)}`,
+        `Last edit: ${state.updated || "No edits"}`,
+        `Reviewed: ${s.reviewed}/${s.total} · Pending: ${s.pending.length}`,
+        `Flagged: ${s.flagged.join(", ") || "None"}`,
+        `Differences: ${s.differences.join(", ") || "None"}`,
+        `Status: ${s.disposition}`
+      ];
+      $("summary").textContent = lines.join("\n");
+      $("copy").textContent = "Copy summary";
+      $("summaryDialog").showModal();
+    }
+    $("export").onclick = openSummary;
+    $("guide").onclick = () => $("instructions").showModal();
+    document.querySelectorAll(".close").forEach(button => button.onclick = () => button.closest("dialog").close());
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("summary").textContent);
+        $("copy").textContent = "Copied";
+      } catch {
+        getSelection().selectAllChildren($("summary"));
+        $("copy").textContent = "Select and copy the text";
+      }
+    };
+    $("downloadReview").onclick = () => {
+      const output = {...state, exported: new Date().toISOString(), summary: summary()};
+      const blob = new Blob([JSON.stringify(output, null, 2)], {type: "application/json"});
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `sentbench-${fixture.name}-v${fixture.version}-${output.exported.slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    };
+    $("restore").onclick = () => $("uploadFile").click();
+    $("uploadFile").onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      try {
+        const incoming = parseReview(await file.text());
+        if (state.updated && !confirm("Replace the review in this browser with the imported file? Export your current work first if you want to keep both.")) return;
+        state = incoming;
+        $("filter").value = "all";
+        go(state.current);
+      } catch (error) {
+        alert(error instanceof SyntaxError ? "Select a valid SentBench JSON backup." : error.message);
+      }
+    };
+    $("version").textContent = `Synthetic fixture · ${fixture.name} v${fixture.version} · ${fixture.sha256.slice(0, 12)}`;
+    render();
+    save(false);
+  </script>
+</body>
+</html>

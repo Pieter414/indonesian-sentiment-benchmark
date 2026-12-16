@@ -2,6 +2,21 @@
 
 Use this directory for thin entry points that reproduce audits, experiment grids, and report figures. Keep shared logic in [sentbench](../src/sentbench/).
 
+## Deploy the reviewer manually
+
+For offline review, open [03-review.html](../docs/stages/03-review.html) directly in a browser. The single HTML file is also the complete application. To prepare a static site, run from the repository root:
+
+```bash
+uv run --locked scripts/build_review.py
+uv run --no-sync python -m http.server 8765 --bind 127.0.0.1 --directory dist/release0-review
+```
+
+Preview at <http://127.0.0.1:8765/>. Stop the preview with `Ctrl+C`. For manual deployment, upload only `dist/release0-review/index.html` as the site root on a static host. No build command, backend, API key or GPU is needed on the host. The HTML includes the synthetic proposals, hidden in the interface until answered.
+
+Progress stays in each browser, not on the host. Ask reviewers to [export a backup](../docs/stages/03-correctness.md#review-the-smoke-suite) before switching devices or URLs, and to share their **summary** separately. Keep downloaded reviews outside the repository.
+
+After editing the synthetic fixture, rerun the builder to refresh the tracked HTML and deployment copy. `uv run --locked scripts/build_review.py --check` checks the embedded fixture against the YAML without writing files. Backups are bound to the source file's SHA-256.
+
 ## Remote handoff
 
 The researcher runs commands from `~/nlp/` on the GPU server and pastes aggregate output in chat. See the [project instructions](../CLAUDE.md#remote).

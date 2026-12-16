@@ -50,7 +50,15 @@ Source: researcher-pasted `release0_shuffled` prediction output and `uv run --no
 
 Nuansa-Base, mdhugol and CardiffNLP each returned 98 successes and the two expected errors across 100 IDs, with no missing rows or cache hits. The [verifier](../src/sentbench/release0.py) reported `replay: passed` and `shuffled: passed`. Decisions, error categories, token counts and truncation flags agreed by ID. Every absolute probability difference was within `1e-5`; the verifier does not report the observed maximum.
 
-The result met the pre-run reproducibility criteria. Retain `results/release0/` and `results/release0_shuffled/` on the server. The automated checks are complete; record the human review date and disposition for [fixture v1](../configs/datasets/release0.yaml) before closing Release 0.
+The result met the pre-run reproducibility criteria. Retain `results/release0/` and `results/release0_shuffled/` on the server.
+
+## Release 0 closeout
+
+**2026-12-16.** The researcher completed the [visual review](../docs/stages/03-review.html) after the two smoke runs. The private export's last edit was `2026-12-16T03:22:47.833Z`. Its full SHA-256 for [fixture v1](../configs/datasets/release0.yaml) matched the file used at inference revision `d0ee57b`: `c04fb8c6ee096a7c8b87460f9223d07fdc66b5f2fc2b6b837779cd3c7cb61668`.
+
+Checked the exported choices by ID against the fixture. The reviewer confirmed all 98 sentiment labels and both expected input errors. All eight pair judgments matched: four preserving and four changing. No cases were pending, flagged or different. No corrections were needed.
+
+**Decision:** accept fixture v1 unchanged and close Stage 3. The completed review and reproducibility checks establish harness correctness on these synthetic cases. Proceed to [Stage 4](../docs/stages/04-public-datasets.md) for public dataset integration and overlap auditing.
 
 ## Before the run
 

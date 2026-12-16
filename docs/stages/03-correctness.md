@@ -2,11 +2,18 @@
 
 [Previous: harness](02-harness.md) · [Roadmap](../roadmap.md) · [Next: public datasets](04-public-datasets.md)
 
-**Automated checks passed.** The [baseline, shuffled pass and offline replay](../../research/experiment_log.md) passed at revision `d0ee57b`. The human review record is the remaining Release 0 requirement. Smoke accuracy cannot establish a model ranking.
+**Stage 3 complete · 2026-12-16.** The baseline, shuffled pass and offline replay passed at revision `d0ee57b`. The [human review](../../research/experiment_log.md#release-0-closeout) confirmed fixture v1 without corrections. Smoke accuracy cannot establish a model ranking.
 
 ## Review the smoke suite
 
-The [Release 0 fixture](../../configs/datasets/release0.yaml) has its own `smoke` split. Keep every case out of research splits. Before running the models, have an Indonesian speaker check the intended sentiment, whether the text stands alone, and the relation in each pair. Correct ambiguous cases and record the review date, fixture version, and approved revision in the [experiment log](../../research/experiment_log.md).
+Open [03-review.html](03-review.html) in a browser, or [deploy the standalone page manually](../../scripts/README.md#deploy-the-reviewer-manually). The page embeds the synthetic cases and requires no server or model. Have an Indonesian speaker review the fixture as follows:
+
+1. Judge the author's sentiment from the text alone. Select **Negative**, **Neutral** or **Positive** (`1`, `2`, `3`). Use **Needs context** when the text is insufficient. After answering, compare with the proposal. Record corrections in the note box.
+2. Use the arrow keys to navigate or click a number in the map. Flag uncertain examples (`F`). For pairs, label both sides and judge whether sentiment changes before seeing the proposals. For the two input checks, inspect the escaped strings and classify the input.
+3. Use **Next pending** to find unanswered cases. Use the map filters to revisit flags and differences. The page saves progress in the current browser. **Export review → Download JSON** saves a portable backup; **Import review** restores it against the same fixture.
+4. When all 100 are reviewed, use **Copy summary** to share the disposition. Keep the full backup and notes private. The reviewer does not rewrite the [source fixture](../../configs/datasets/release0.yaml) or approve a release. Resolve outstanding differences, then record the actual review date, fixture version, approved revision, and whether any corrections were needed in the [experiment log](../../research/experiment_log.md).
+
+Keep every case in the `smoke` split and out of research splits. If the fixture changes, refresh the page and verify the new revision before release.
 
 | IDs | What to check |
 | --- | --- |
@@ -68,7 +75,7 @@ The [verifier](../../src/sentbench/release0.py) checks the frozen configuration,
 
 - [x] Synthetic fixtures exercise all three classes, invalid inputs, and paired cases.
 - [x] Local acceptance tests exercise all three mappings with simulated outputs.
-- [ ] Human review recorded for the frozen fixture.
+- [x] Human review recorded for the frozen fixture.
 - [x] Remote environment and compute allowance confirmed.
 - [x] All three adapters complete remote smoke inference with coverage accounting.
 - [x] Acceptance cases pass and artifacts identify the exact revisions.

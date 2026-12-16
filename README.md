@@ -2,7 +2,7 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**[Stage 3 automated checks passed](docs/stages/03-correctness.md).** The three-classifier baseline, shuffled pass and offline replay passed. Release 0 awaits the [human review record](docs/stages/03-correctness.md#review-the-smoke-suite).
+**[Release 0 complete](docs/stages/03-correctness.md).** All three classifiers passed the reproducibility checks. Human review confirmed all 100 synthetic cases. Next: [Stage 4 — integrate public datasets and audit overlap](docs/stages/04-public-datasets.md).
 
 ## Try the harness
 
@@ -18,6 +18,8 @@ uv run sentbench report --run smoke
 Open `results/smoke/report.md`. The two toy classifiers and their probability average exercise the pipeline without model downloads. Rebuild the report with `--slice phenomena --draws 100` to try different analysis settings without repeating inference.
 
 ## Project guide
+
+Open the [100-example reviewer](docs/stages/03-review.html) in a browser for offline annotation, or follow the [manual deployment guide](scripts/README.md#deploy-the-reviewer-manually).
 
 Start with the [documentation index](docs/README.md), the [nine-stage roadmap](docs/roadmap.md), or the [Stage 1 visualizer](docs/stages/01-progress.html).
 

@@ -26,7 +26,7 @@ Start annotator recruitment and permission requests in Stage 1. Run Stages 4 and
 
 ### Release 0: harness correctness
 
-Use synthetic smoke cases to prove that label conversion, batching, caching, failure reporting, and score replay work. Publish no rankings from this release.
+**[Completed 2026-12-16](../research/experiment_log.md#release-0-closeout).** Synthetic smoke cases verified label conversion, batching, caching, failure reporting and score replay. Publish no rankings from this release.
 
 ### Release 1: comparative benchmark
 
