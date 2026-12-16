@@ -24,6 +24,12 @@ See the [operational hypotheses](../docs/research/hypotheses.md) for proposed te
 - **Budget:** one baseline and one shuffled pass per model, sequentially on the same GPU. The researcher will run the [server commands](../scripts/README.md#stage-3-release-0) and paste the verifier's aggregate JSON.
 - **Before execution:** fixture and configuration revision `2e96232`. Record reviewer sign-off, actual run SHA and server checks. Record returned aggregates and deviations in a later revision.
 
+## R0 · Remote loading failure · 2026-12-16
+
+Source: researcher-pasted terminal output. Both `release0` and `release0_shuffled` validated the three adapters and 100 requested IDs (98 eligible, two excluded). Both stopped while resolving `0xrsydn/nuansa-base`. The baseline manifest was absent, so reporting and verification could not run. No model coverage or scores are available. The remote Git SHA and HTTP status were not in the output.
+
+The pinned Nuansa revision was publicly accessible from a separate client. Check [Hub access on the server](../scripts/README.md#stage-3-release-0) before retrying the baseline. The server-side cause remains unresolved.
+
 ## Before the run
 
 ```text

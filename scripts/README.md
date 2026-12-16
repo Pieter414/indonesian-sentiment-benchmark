@@ -27,12 +27,27 @@ df -h .
 
 Check that the working tree is clean, the commit matches the approved revision, and the selected GPU is free. Confirm available RAM and storage. The examples use GPU 0. If you choose GPU 1, change both `CUDA_VISIBLE_DEVICES` assignments. The three models run sequentially. Runtime has not been measured; allow for first-time checkpoint downloads.
 
+Check Hub access before starting inference. The [probe](check_hub.py) checks the revision headers of the three public `config.json` files using the default client and anonymous access. It prints no credentials and downloads no weights.
+
 ```bash
+bash -e <<'SH'
 uv sync --locked --extra hf
+uv run --no-sync python scripts/check_hub.py
+SH
+```
+
+If only the default request fails, implicit authentication may be interfering. Both passes below disable implicit credentials for these public checkpoints. If anonymous access fails too, stop and share the status lines. This check tests config access, not large-file downloads.
+
+Run the baseline after the probe passes. The `bash -e` blocks stop at the first failure so a failed prediction cannot trigger report generation or verification.
+
+```bash
+bash -e <<'SH'
+export HF_HUB_DISABLE_IMPLICIT_TOKEN=1
 uv run --no-sync sentbench validate --experiment release0
 CUDA_VISIBLE_DEVICES=0 uv run --no-sync sentbench predict --experiment release0
 uv run --no-sync --offline sentbench report --run release0
 uv run --no-sync --offline python -m sentbench.release0
+SH
 ```
 
 Stop on any error. Keep `results/release0/` and `results/.cache/` private. The last command checks the baseline and prints aggregate JSON. `shuffled: not checked` means the second GPU pass is outstanding. Do not overwrite the baseline or change revisions between passes.
@@ -40,9 +55,13 @@ Stop on any error. Keep `results/release0/` and `results/.cache/` private. The l
 After the baseline verifier passes, run the approved second pass on the same GPU to vary order and batch size:
 
 ```bash
+bash -e <<'SH'
+export HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+uv run --no-sync --offline python -m sentbench.release0
 uv run --no-sync sentbench validate --experiment release0_shuffled
 CUDA_VISIBLE_DEVICES=0 uv run --no-sync sentbench predict --experiment release0_shuffled
 uv run --no-sync --offline python -m sentbench.release0 --shuffled
+SH
 ```
 
 The second run writes `results/release0_shuffled/`. Paste the final verifier's aggregate JSON and any runtime notes in chat. On failure, include the failing command and sanitized traceback without texts, row-level predictions, credentials or host identifiers. Record results in a separate revision of the experiment log.
