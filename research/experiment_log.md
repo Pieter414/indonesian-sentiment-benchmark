@@ -161,9 +161,29 @@ The offline dashboard displayed both policies. Replaying a synthetic `public-v1`
 
 ## P04f · Three-source preparation · planned 2026-12-16
 
-**Awaiting server run.** Under [D16](decisions.md#2026-12-16--d16--three-source-preparation), run [prep01](../scripts/README.md#three-source-preparation) on CPU at a clean recorded revision. The audit is deterministic with no sampling. Expect unchanged official and retained counts relative to [public01](#p04--public01-retry-completed-freeze-blocked--2026-12-16): the same cached sources, matching rules, pending decisions and exclusion priority apply. A changed input, grouping rule or imported decision could invalidate this comparison.
+**Pre-run expectation.** Under [D16](decisions.md#2026-12-16--d16--three-source-preparation), run [prep01](../scripts/README.md#three-source-preparation) on CPU at a clean recorded revision. The audit is deterministic with no sampling. Expect unchanged official and retained counts relative to [public01](#p04--public01-retry-completed-freeze-blocked--2026-12-16): the same cached sources, matching rules, pending decisions and exclusion priority apply. A changed input, grouping rule or imported decision could invalidate this comparison.
 
 Require both manifests to replay, zero controlled crossings and full quarantine of pending and unresolved groups. Review per-split class and group coverage against the reference. Report the commit and aggregate results separately. This check cannot establish final four-source coverage or authorize Track B.
+
+### P04f · prep01 verified · 2026-12-16
+
+**Pass for three-source preparation.** The researcher supplied the server verification message and aggregates from `private/stage4/runs/prep01/summary.json`. Command: `uv run --offline --no-sync sentbench prepare-public --run prep01` at `a0f56a4cb2c5c1f088d5bd6f677e3542cd203936`, `public-v2`, Unicode 15.1.0, deterministic CPU, no seed. The command verified the `public01` inputs and both manifests. The earlier `public-v1` summary at `5046c9d` is the reference only.
+
+All seven official and controlled row counts matched [public01](#p04--public01-retry-completed-freeze-blocked--2026-12-16). Groups and class counts below describe the controlled splits.
+
+| Source | Split | Official | Controlled | Groups | Negative | Neutral | Positive |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SmSA | Train | 11,000 | 10,521 | 10,460 | 3,252 | 1,009 | 6,260 |
+| SmSA | Validation | 1,260 | 1,252 | 1,252 | 392 | 127 | 733 |
+| SmSA | Test | 500 | 492 | 492 | 204 | 80 | 208 |
+| NusaX | Train | 6,000 | 396 | 33 | 168 | 192 | 36 |
+| NusaX | Validation | 1,200 | 60 | 5 | 12 | 48 | 0 |
+| NusaX | Test | 4,800 | 396 | 33 | 120 | 240 | 36 |
+| PRDECT-ID | Full corpus | 5,400 | 5,333 | 5,224 | 2,814 | — | 2,519 |
+
+Identified cross-split groups fell from 57 to zero. All 476 near candidates remained pending and 926 of 1,000 NusaX families remained unresolved. The 900 pending groups and 923 unresolved groups overlap: their union quarantined 1,419 groups (11,641 rows). This left 17,465 of 18,884 distinct groups across sources. Split priority removed another 69 rows, leaving 18,450 of 30,160.
+
+**Decision:** keep controlled NusaX descriptive. Its test split represents only 33 groups and validation lacks positive examples. `Partial source coverage` was the sole blocker. Track B remains unfrozen pending a fresh four-source audit and freeze verification.
 
 ## P05a · Annotation guide trial · planned 2026-12-16
 

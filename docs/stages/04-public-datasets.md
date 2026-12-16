@@ -4,7 +4,7 @@
 
 **In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
-**Three-source preparation ready.** [Run `prepare-public` on the server](../../scripts/README.md#three-source-preparation) to check SmSA, NusaX and PRDECT-ID under `public-v2` against the `public01` inputs. Adding IndoLEM can connect groups across sources and change which examples survive. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
+**[Three-source preparation passed](../../research/experiment_log.md#p04f--prep01-verified--2026-12-16).** The [server replay](../../scripts/README.md#three-source-preparation) verified the `public01` inputs and both `public-v2` manifests for SmSA, NusaX and PRDECT-ID. Adding IndoLEM can connect groups across sources and change which examples survive. The [blinded check and follow-up](../../research/experiment_log.md#p04d-follow-up--2026-12-16) did not authorize automatic NusaX assignments.
 
 **Freeze blocked.** The full run still needs the [private SmSA supervision record and both IndoLEM permissions](#research-use-evidence). Build and verify a fresh four-source audit before freezing any training IDs.
 

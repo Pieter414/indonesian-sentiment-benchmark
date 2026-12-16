@@ -4,7 +4,7 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
-**[Stage 4 in progress](stages/04-public-datasets.md).** [Prepare SmSA, NusaX and PRDECT-ID](../scripts/README.md#three-source-preparation) offline from the `public01` cache. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. IndoLEM is awaiting a response. Review outstanding permissions on 2026-12-23. The four-source server audit and freeze verification remain open. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
+**[Stage 4 in progress](stages/04-public-datasets.md).** [Three-source preparation passed](../research/experiment_log.md#p04f--prep01-verified--2026-12-16) for SmSA, NusaX and PRDECT-ID. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. We are awaiting IndoLEM's reply. Review outstanding permissions on 2026-12-23. The four-source server audit and freeze verification remain open. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
 **[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The coordinator protocols cover [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md). The final guide and allocation await trial review and feasibility evidence.
 
