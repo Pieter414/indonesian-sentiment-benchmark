@@ -2,6 +2,17 @@
 
 Start with [docs/README.md](docs/README.md) and the [roadmap](docs/roadmap.md). Check the current protocol status before interpreting any result.
 
+## Working agreement
+
+- Prioritize a defensible, publishable result and a sustainable workload. Preserve the hypotheses and settled methods unless new evidence reveals a material scientific problem.
+- Handle routine technical choices independently. Escalate only decisions affecting scientific validity, ethics, authorization or scope. Avoid adding research exercises to routine work.
+- Give at most three prioritized next actions. Separate essentials from desirable improvements and optional extensions. Defer extended experiments, regional expansion, more linkage work and unnecessary tooling.
+- Keep benchmark sizes provisional until annotation capacity and statistical requirements are known. The existing 60-comment guide trial is separate from the benchmark.
+
+Current priorities: resolve Stage 4 permissions and verify the eligible freeze; prepare the existing guide trial; identify institutional support, reviewers and authorized natural sources. Review unresolved permissions on 2026-12-23. A deadline grants no permission. Escalate any proposed change to the four-source requirement before changing the protocol or freeze checks.
+
+## Research safeguards
+
 - Use `uv` for Python and dependency changes. Generate `uv.lock` with `uv`.
 - Keep adapters independent of gold labels. Preserve prediction replay without model access.
 - Record hypotheses, seeds, and configuration revisions before experiments. Keep the protocol and results in separate revisions.

@@ -42,6 +42,24 @@ The researcher selected conservative exclusion over dataset-level isolation. Iso
 
 Include [IndoLEM fold 0](../docs/stages/04-public-datasets.md#indolem-fold-0) as a supplementary mixed-domain binary reference for Release 1. Keep the original five-fold benchmark distinct. Require upstream permission for both components. If unavailable, report the blocker. Neither decision changes C1–C3 or the model roster.
 
+## 2026-12-16 · D12 · Evidence-constrained pragmatic interpretation
+
+The researcher provisionally adopted [Annotation Protocol v0.1](../docs/stages/05-independent-benchmark.md#annotation-protocol-v01). A polarity judgment may rely on pragmatic meaning when identifiable language in the supplied comment clearly favors it. An unfavorable event alone does not imply dissatisfaction. Require a quote and explanation for implicit polarity. Use `neutral` for non-evaluative communication and `indeterminate` for unresolved readings. The latter is a review outcome, not a fourth prediction class.
+
+Restricting sentiment to explicit language risks excluding the complaints studied in C3. Unconstrained inference risks importing an imagined situation. The [guide trial](experiment_log.md#p05a--annotation-guide-trial--planned-2026-12-16) will examine reproducibility before the guide is frozen. No discussion label is gold. The primary task and C1–C3 remain unchanged.
+
+## 2026-12-16 · D13 · Public sources before new curation
+
+The researcher prioritized available public datasets before curating new natural comments. Reuse the pinned [SmSA source](../docs/stages/04-public-datasets.md#integration-order) already audited in `public01`. The Hugging Face configuration references the same upstream file paths on a moving branch. A second extraction would not provide independent evidence. Preserve the four-source freeze requirements and review outstanding permissions on 2026-12-23.
+
+Continue the existing guide trial. Defer new natural collection. Public results and synthetic trial responses cannot replace the independent sample for C1. No benchmark size or hypothesis changes.
+
+## 2026-12-16 · D14 · Evidence for public dataset use
+
+The [source review](../docs/stages/04-public-datasets.md#research-use-evidence) identifies CC BY-SA 4.0 for NusaX-Senti and CC BY 4.0 for PRDECT-ID v1. NusaCrowd names CC BY-SA 4.0 for SmSA, but the scope for controlled supervision still needs confirmation. IndoLEM requires evidence for Twitter and hotel reviews separately. Public hosting and academic purpose alone do not settle either question.
+
+Bind the existing SmSA supervision requirement to the full `public-v2` audit alongside the IndoLEM record. Replacing either decision or its evidence requires a fresh review. Limit active permission research to the agreed window, 2026-12-17 through 2026-12-23. If IndoLEM remains unresolved, request an explicit decision on deferral before amending the four-source requirement. Keep `public01` and the overlap policy intact.
+
 ## Entry template
 
 ```text
