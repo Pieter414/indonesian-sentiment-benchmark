@@ -93,16 +93,17 @@
   <main class="wrap">
     <h1>NusaX source review</h1>
     <p>Which SmSA text, if any, is the source of the Indonesian sentence?</p>
+    <p id="blind" hidden><b>Blinded validation.</b> The order is shuffled. Choose a source only when specific details support it. Use Unsure for ambiguous cases. Finish every family before exporting <code>top1-review.json</code>.</p>
     <p id="alert" role="alert"></p>
     <section class="panel" id="intro">
       <h2>Review unmatched families</h2>
-      <p>Open the private <code>queue.json</code> from <code>sentbench map-nusax</code>. This page works offline. Keep the queue and exported decisions private.</p>
+      <p>Open <code>sample.json</code> for blinded validation or <code>queue.json</code> for exploratory review. This page works offline. Keep the files and exported decisions private.</p>
       <ol>
         <li>Compare specific details, wording and event order. Matching sentiment or topic alone is weak evidence.</li>
         <li>Select one likely source, <b>None shown</b> if all candidates differ, or <b>Unsure</b> if the evidence is ambiguous. You can consult the parallel translations.</li>
-        <li>Export a backup as <code>review.json</code>. The choices are proposals for adjudication.</li>
+        <li>Export a backup to resume later. Validation and exploratory reviews use separate files.</li>
       </ol>
-      <button class="primary" id="start">Choose queue.json</button>
+      <button class="primary" id="start">Choose review file</button>
     </section>
     <section id="workspace" hidden>
       <div class="panel progress">
@@ -137,13 +138,13 @@
               <button id="none">None shown</button>
               <button id="unsure">Unsure</button>
             </div>
-            <small>Choose a candidate to propose a source. Check the details even when the similarity is high.</small>
+            <small>Look for distinctive wording and events. Choose None shown if no candidate fits, or Unsure if more than one is plausible.</small>
             <label><textarea rows="2" id="note" maxlength="2000" aria-label="Private note" placeholder="Optional note: what evidence supports the choice?"></textarea></label>
           </div>
           <div class="section row"><small id="saved"></small><button id="copy">Copy counts</button></div>
         </section>
         <section class="list">
-          <div class="row"><h2>SmSA candidates</h2><label class="muted"><input type="checkbox" id="scores"> Show similarity</label></div>
+          <div class="row"><h2>SmSA candidates</h2><label id="scoreToggle" class="muted"><input type="checkbox" id="scores"> Show similarity</label></div>
           <div id="cards"></div>
         </section>
       </div>
@@ -162,14 +163,16 @@
     const answer = () => answers[item().key];
     const storage = () => "sentbench.linkage." + queue.queue;
     const backup = () => ({queue:queue.queue, answers});
+    const blinded = q => q.schema==="nusax-top1-v1";
 
     function validateQueue(q) {
-      if (q.schema!=="nusax-map-v1" || !hash(q.queue) || !Array.isArray(q.items) || !q.items.length ||
+      if ((!blinded(q) && q.schema!=="nusax-map-v1") || !hash(q.queue) || !Array.isArray(q.items) || !q.items.length ||
           new Set(q.items.map(i=>i.key)).size!==q.items.length ||
           !q.items.every(i=>hash(i.key) && typeof i.texts.ind==="string" &&
             Object.entries(i.texts).every(([k,v])=>(k==="ind" || Object.hasOwn(languages,k)) && typeof v==="string") &&
-            Array.isArray(i.candidates) && i.candidates.every(c=>hash(c.key) && typeof c.text==="string" &&
-              Array.isArray(c.ids) && c.ids.length && c.ids.every(hash) && Number.isFinite(c.score) && c.score>=0 && c.score<=1))) {
+            Array.isArray(i.candidates) && (!blinded(q) || i.candidates.length) &&
+            i.candidates.every(c=>hash(c.key) && typeof c.text==="string" &&
+              (blinded(q) || (Array.isArray(c.ids) && c.ids.length && c.ids.every(hash) && Number.isFinite(c.score) && c.score>=0 && c.score<=1))))) {
         throw Error();
       }
     }
@@ -198,6 +201,9 @@
       validateQueue(q);
       if (queue && !canSave && !confirm("Replace this review? Export a backup first to keep it.")) return;
       queue=q;
+      $("blind").hidden=!blinded(q);
+      $("scoreToggle").hidden=blinded(q);
+      $("scores").checked=false;
       index=0;
       answers=Object.fromEntries(q.items.map(i=>[i.key,{choice:"pending",note:""}]));
       canSave=true;
@@ -258,8 +264,8 @@
         text.textContent=c.text;
         b.append(heading,text);
         const extra=[];
-        if (c.ids.length>1) extra.push(`${c.ids.length} normalized duplicates · group only`);
-        if ($("scores").checked) {
+        if (!blinded(queue) && c.ids.length>1) extra.push(`${c.ids.length} normalized duplicates · group only`);
+        if (!blinded(queue) && $("scores").checked) {
           extra.push(`Jaccard ${(100*c.score).toFixed(2)}%`);
           extra.push(c.short ? "Below length minimum" :
             `${Math.abs(queue.threshold-100*c.score).toFixed(2)} points ${100*c.score<queue.threshold?"below":"at or above"} cutoff`);
@@ -306,7 +312,7 @@
           render();
         }
       } catch {
-        $("alert").textContent=input===$("queueFile") ? "Choose a valid queue.json." : "Invalid review or different queue. Current decisions kept.";
+        $("alert").textContent=input===$("queueFile") ? "Choose a valid sample.json or queue.json." : "Invalid review or different queue. Current decisions kept.";
       }
     };
     $("language").onchange=showTranslation;
@@ -333,7 +339,7 @@
     $("export").onclick=()=>{
       const link=document.createElement("a");
       link.href=URL.createObjectURL(new Blob([JSON.stringify(backup(),null,2)],{type:"application/json"}));
-      link.download="review.json";
+      link.download=blinded(queue) ? "top1-review.json" : "review.json";
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),10000);
     };

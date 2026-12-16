@@ -4,7 +4,7 @@
 
 **In progress · 2026-12-16.** Open the [offline dashboard](04-audit.html) in a browser. It starts with synthetic examples. Choose **Open summary** to inspect a [remote audit](../../scripts/README.md#stage-4-public-audit), then expand a split to see its class counts, groups and removals. Only the split list changes when you filter by dataset.
 
-For the unmatched NusaX families, [build a private candidate queue](../../scripts/README.md#map-unmatched-nusax-families) and open the [source reviewer](04-linkage.html) offline.
+The first NusaX pilot is complete. Next: [prepare the blinded validation sample](../../scripts/README.md#validate-automatic-nusax-links) and open the [source reviewer](04-linkage.html) offline.
 
 Preserve each source's task definition. Maintain an official protocol for published conditions and an overlap-controlled protocol for transfer claims.
 
@@ -60,6 +60,24 @@ The [first replay](../../research/experiment_log.md#p04--public01-linkage-replay
 4. Choose a plausible source group, **None shown** if none fits, or **Unsure** when ambiguous. An absent shortlist match does not prove a sentence is new. Duplicate source rows and sources selected by multiple families need adjudication.
 
 The review is a private proposal map. It cannot change `public-v1` decisions, remove quarantines or freeze training IDs. Record a separate linkage policy and validation evidence before incorporating any proposed links. Semantic similarity could help retrieve paraphrases but cannot by itself distinguish a common topic from shared origin.
+
+### Supporting method: automatic linkage validation
+
+**Question.** How often does the automatic first choice disagree with a blinded Indonesian reviewer? The [pilot](../../research/experiment_log.md#p04bc--retrieval-and-exploratory-pilot--2026-12-16) allowed a choice anywhere in the shortlist. Its 39 proposals do not count as validation successes.
+
+**Population and rule.** Replay `public01` and its original pilot. Exclude all 40 reviewed families and the remaining 43 below 0.50. The population is 438 unreviewed families: 151 in [0.50, 0.70), 160 in [0.70, 0.80) and 127 in [0.80, 0.85). For each, freeze the highest-scoring length-eligible SmSA group from `nusax-map-v1` with Jaccard at least 0.50. Break ties by normalized text. The unit is a family, even if a source group contains multiple identical normalized rows. Sentiment labels do not enter the ranking.
+
+**Sampling and blinding.** The [implementation](../../src/sentbench/datasets/top1.py) draws 55 distinct family keys from the sorted population by simple random sampling without replacement (`random.Random(20261216).sample`). No band quotas, replacements or redraws. Within each sampled family, order candidates by a separate hash of the protocol, seed, family and candidate key. The review file contains Indonesian texts and opaque keys, omitting scores, original rank, splits and labels. Use the [reviewer](04-linkage.html) without consulting the ranked queue or assignments. Choose a unique plausible source using distinctive details; mark ambiguous cases **Unsure**.
+
+**Exact test.** For this fixed population, a disagreement rate of at least 5% means at least `ceil(0.05 × 438) = 22` disagreements. The largest probability of zero observed disagreements under that null occurs at exactly 22. With `n` sampled families it is `C(416, n) / C(438, n)`, where `C` counts combinations. This probability is 0.051224 at 54 and 0.048289 at 55. Thus 55 is the smallest sample meeting the one-sided 0.05 threshold.
+
+| Completed review | Interpretation and action |
+| --- | --- |
+| 55 agreements | Pass the supporting check for this population. Reject the null of at least 22 reviewer disagreements. |
+| Any different source, **None shown** or **Unsure** | Fail the acceptance rule. Investigate discrepancies; do not assume the true rate exceeds 5% or resample until the rule passes. |
+| Any pending or missing response | Incomplete. No decision. |
+
+This test assumes consistent reviewer judgments. It measures agreement on the displayed choices, not historical proof of derivation, shortlist recall, or accuracy within individual bands. A pass does not resolve the lower-scoring families, the pending near-match queue or the label conflict. [Run and verify](../../scripts/README.md#validate-automatic-nusax-links) before considering a separate amendment to the controlled audit.
 
 ## Released-system exposure
 

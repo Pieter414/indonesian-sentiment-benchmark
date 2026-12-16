@@ -109,6 +109,30 @@ Check `families: 521` and the split counts (254 train, 52 validation, 215 test).
 
 The verifier rebuilds the queue, checks its identity, family coverage and candidate membership, and prints aggregate counts. `by_best_eligible_band` groups decisions by the best eligible candidate. `proposed_in_80_to_85` counts selected candidates in that interval. Keep the review file private.
 
+### Validate automatic NusaX links
+
+This is a one-time [supporting check](../docs/stages/04-public-datasets.md#supporting-method-automatic-linkage-validation) of the remaining 438 eligible `public01` assignments. Preserve `private/stage4/maps/public01/review.json` as the original 40-family pilot. Keep the input cache, original audit and pilot on the server. Before the draw, record the code revision and explain why zero observed disagreements could still be consistent with some incorrect assignments.
+
+```bash
+cd ~/nlp
+git pull --ff-only
+git rev-parse HEAD
+uv sync --locked --extra hf
+uv run --no-sync sentbench validate-nusax --run public01
+```
+
+The CPU-only command replays the audit offline. Runtime on the server is unmeasured. It writes `assignments.json` and `sample.json` below `private/stage4/maps/public01/top1/`. Repeating the command reproduces the same draw. Unexpected pilot counts or conflicting frozen artifacts stop the command; check the original files rather than editing the cohort.
+
+1. Give the reviewer **only `sample.json`** and the updated [offline source reviewer](../docs/stages/04-linkage.html). Keep the sample private. Open it with **Open queue**. Check that the page says **Blinded validation** and shows 55 families. Candidate 1 is a display position, not a prediction.
+2. Review all 55 once, independently of the earlier ranked queue. Use **Export review** for a backup. The verifier uses the completed `top1-review.json`, stored beside `sample.json` on the server.
+3. Score the complete review:
+
+   ```bash
+   uv run --no-sync sentbench validate-nusax --run public01 --verify
+   ```
+
+The first complete score fixes `result.json`. Replays must match the frozen assignments, sample and choices. Share only aggregate terminal output and the revision; keep all four files private. Record the outcome separately in the experiment log. A pass supports this automatic rule for the 438 families only. Neither outcome modifies the original audit or freezes training IDs.
+
 ### Review and freeze
 
 Keep `private/stage4/runs/public02/` on the server. `official.json` and `controlled.json` contain split fingerprints. `inputs.json` records file hashes. `original_groups.json`, the split files and `excluded.json` preserve the linkage and removal trail. `applied.json` records decisions actually used.

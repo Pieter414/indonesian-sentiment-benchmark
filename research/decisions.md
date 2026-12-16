@@ -28,6 +28,12 @@ Previous design: v0.1, commit `16325ea`. Evidence: the researcher's staffing and
 
 After observing the [public01 linkage breakdown](experiment_log.md#p04--public01-linkage-replay--2026-12-16), the researcher proposed that edits pushed some original texts just under the matching threshold. Compare an unrestricted lexical shortlist against the unchanged 0.85 audit rule before considering semantic retrieval or a model judge. [NusaX map v1](../docs/stages/04-public-datasets.md#unmatched-family-review--nusax-map-v1) records human proposals separately. Retrieval similarity alone cannot establish derivation. No change to controlled membership or confirmatory comparisons.
 
+## 2026-12-16 · D10 · Stage 4 supporting linkage validation
+
+The [40-family pilot](experiment_log.md#p04bc--retrieval-and-exploratory-pilot--2026-12-16) tested whether reviewers could find a plausible source anywhere in the shortlist. To limit further manual work, test the automatic first choice on a fresh simple random sample. Use [nusax-top1-v1](../docs/stages/04-public-datasets.md#supporting-method-automatic-linkage-validation) with seed `20261216`, one draw, one completed assessment and no fitted judge. No validation answers were available when choosing the protocol.
+
+Working hypothesis: on the fixed 438-family population, the highest eligible lexical match disagrees with a blinded human choice in fewer than 5% of families. The competing explanation is that similar templates or entity substitutions make the first candidate misleading even when a better source is in the shortlist. Test at one-sided 5% significance using the predeclared zero-disagreement rule. This is supporting quality control, outside C1–C3. Retain `public-v1` as the reference. Incorporation of proposed links, unresolved transfers and any change to the freeze criteria require a separate recorded decision.
+
 ## Entry template
 
 ```text

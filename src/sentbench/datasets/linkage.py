@@ -111,11 +111,21 @@ class LinkReview(Contract):
     answers: dict[str, Answer]
 
 
-def review_counts(queue: dict, review: LinkReview) -> dict:
+def validate_review(queue: dict, review: LinkReview) -> None:
     if review.queue != queue["queue"] or review.answers.keys() != {
         i["key"] for i in queue["items"]
     }:
         raise ValueError("Review belongs to a different queue or is missing families")
+    for item in queue["items"]:
+        choice = review.answers[item["key"]].choice
+        if choice not in ("pending", "none", "unsure") and not any(
+            c["key"] == choice for c in item["candidates"]
+        ):
+            raise ValueError("Selection outside this family's candidate list")
+
+
+def review_counts(queue: dict, review: LinkReview) -> dict:
+    validate_review(queue, review)
     counts = Counter()
     by_band = defaultdict(Counter)
     selected = []
@@ -124,10 +134,7 @@ def review_counts(queue: dict, review: LinkReview) -> dict:
         if choice in ("pending", "none", "unsure"):
             outcome = choice
         else:
-            candidate = next((c for c in item["candidates"] if c["key"] == choice), None)
-            if not candidate:
-                raise ValueError("Selection outside this family's candidate list")
-            selected.append(candidate)
+            selected.append(next(c for c in item["candidates"] if c["key"] == choice))
             outcome = "proposed"
         counts[outcome] += 1
         by_band[item["band"]][outcome] += 1

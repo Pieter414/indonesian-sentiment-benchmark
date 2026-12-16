@@ -15,3 +15,5 @@ uv run --locked ruff format --check src/sentbench tests
 Run the [Release 0 checkpoint checks](../docs/stages/03-correctness.md) separately on the remote server. Never include private test items in fixtures.
 
 [Stage 4 tests](test_stage4.py) use invented records to check source mappings, transitive exclusions, parallel families, the near-match threshold, private review replay, the offline demo, split fingerprint checks and Track B freeze eligibility.
+
+[Top-1 validation tests](test_top1.py) reconstruct the pilot counts with synthetic texts. They check the minimum sample size, pilot exclusion, blinding, replay, incomplete reviews, disagreement rules and protection against regrading.

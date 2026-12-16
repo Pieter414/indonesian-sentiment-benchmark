@@ -73,6 +73,21 @@ def map_nusax(
 
 
 @app.command()
+def validate_nusax(
+    run: Annotated[str, typer.Option(help="Stage 4 run with the original 40-family pilot.")],
+    verify: Annotated[
+        bool, typer.Option(help="Score the complete blinded top1-review.json.")
+    ] = False,
+):
+    """Prepare or verify the one-time NusaX top-1 validation sample."""
+    from .datasets.top1 import validate_top1
+
+    path, summary = validate_top1(run, verify)
+    typer.echo(json.dumps(summary, indent=2, sort_keys=True))
+    typer.echo(path)
+
+
+@app.command()
 def validate(
     dataset: Annotated[str | None, typer.Option()] = None,
     experiment: Annotated[str | None, typer.Option()] = None,
