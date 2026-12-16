@@ -57,7 +57,16 @@ uv run --no-sync sentbench audit-public --run public01 --fetch \
   --source smsa --source nusax --source prdect_id
 ```
 
-`--fetch` downloads missing pinned files to `private/stage4/inputs/`. Without it, the command is offline. A partial audit can diagnose problems but cannot freeze Track B. Send only aggregate stdout, or the redacted error and last relevant log lines on failure. For the dashboard, transfer only the run's `summary.json` to your laptop. Each invocation needs a new run name.
+`--fetch` downloads missing pinned files to `private/stage4/inputs/`. Without it, the command is offline. A partial audit can diagnose problems but cannot freeze Track B. Send only aggregate stdout, or the redacted error and last relevant log lines on failure. For the dashboard, transfer only the run's `summary.json` to your laptop. Use a new run name after a successful build.
+
+**PRDECT-ID download returns HTTP 403 or HTML:** open [Mendeley v1](https://data.mendeley.com/datasets/574v66hf2v/1) in a browser and download the individual `PRDECT-ID Dataset.csv`. Transfer the original CSV to the server without re-saving it in a spreadsheet. If it is in `~/Downloads/` on the server, run from `~/nlp/`:
+
+```bash
+mkdir -p private/stage4/inputs
+install -m 600 "$HOME/Downloads/PRDECT-ID Dataset.csv" private/stage4/inputs/prdect_id-ind-test.csv
+```
+
+Repeat the same `public01` command with `--fetch`. A download failure leaves the run name available. The loader reuses cached inputs, verifies the CSV against the publisher's v1 SHA-256 and fetches missing files. A checksum mismatch means the staged bytes differ from v1; check that you downloaded the original CSV rather than a ZIP or a browser challenge page.
 
 IndoLEM requires an authorized UTF-8 fold 0 CSV export with `sentence,sentiment` headers in `private/stage4/inputs/`: `indolem-ind-train.csv`, `indolem-ind-validation.csv` (development), `indolem-ind-test.csv`. Confirm the source revision, fold and checksums privately. Once all four sources are present:
 
@@ -66,6 +75,18 @@ sources=(--source smsa --source nusax --source prdect_id --source indolem)
 uv run --no-sync sentbench audit-public --run public02 "${sources[@]}"
 uv run --no-sync sentbench validate --dataset stage4-public02-official-smsa-test
 ```
+
+### Explain a saved audit
+
+```bash
+uv run --no-sync sentbench explain-public --run public01
+```
+
+This CPU-only replay reads cached inputs and the original `applied.json`. It checks the snapshot, audit counts and exact exclusions before printing aggregate JSON. It does not download files, use draft edits in `decisions.json` or write to the run directory.
+
+Each NusaX family counts once in its split, under the first applicable condition: missing or duplicate Indonesian member, incomplete language coverage, inconsistent family labels, no established Indonesian text link to SmSA, conflicting SmSA labels, or resolved. Missing links with a direct pending candidate to SmSA appear as `pending_smsa_candidate`; the rest appear as `no_smsa_match`. Absent categories have count zero.
+
+`smsa_train_or_validation_to_nusax_test_groups` counts distinct official connected groups where a resolved NusaX test family's Indonesian member links to SmSA train or validation by normalized text or accepted text links. This is the P04 check. It excludes pending-only evidence. Resolution alone does not guarantee retention: a separate pending edge can quarantine the whole group.
 
 ### Review and freeze
 

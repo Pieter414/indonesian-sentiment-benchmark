@@ -145,11 +145,21 @@ def read_input(spec: InputFile, fetch: bool) -> bytes:
     elif fetch and spec.url:
         try:
             with urlopen(spec.url, timeout=60) as response:
+                if response.headers.get_content_type() == "text/html":
+                    raise ValueError("received HTML instead of a source file")
                 raw = response.read()
-                if not raw or "text/html" in response.headers.get_content_type():
-                    raise ValueError(f"{spec.name}: expected a source file")
-        except OSError as error:
-            raise ValueError(f"{spec.name}: download failed ({error})") from None
+                if not raw:
+                    raise ValueError("empty response")
+        except (OSError, ValueError) as error:
+            message = f"{spec.name}: download failed ({error})"
+            if spec.source == "prdect_id":
+                message += (
+                    "\nDownload 'PRDECT-ID Dataset.csv' in a browser from "
+                    "https://data.mendeley.com/datasets/574v66hf2v/1 "
+                    f"and save the original bytes as {path} on the server. "
+                    "Retry the same command; the v1 checksum is verified automatically."
+                )
+            raise ValueError(message) from None
     else:
         raise ValueError(f"Missing authorized input: {path}")
     if spec.source == "prdect_id" and hashlib.sha256(raw).hexdigest() != (

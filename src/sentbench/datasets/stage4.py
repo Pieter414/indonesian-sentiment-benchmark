@@ -171,6 +171,33 @@ def load_split(name: str) -> Dataset:
     return dataset
 
 
+def read_corpus(sources: list[str], demo: bool, fetch: bool) -> Corpus:
+    if demo:
+        return demo_corpus()
+    corpus = Corpus()
+    for source in sorted(set(sources)):
+        for spec in files_for(source):
+            corpus.add(spec, read_input(spec, fetch))
+    return corpus
+
+
+def explain_public(run: str) -> dict:
+    """Reproduce a saved audit offline using the decisions applied at build time."""
+    directory = folder(run)
+    report = json.loads((directory / "summary.json").read_bytes())
+    sources = report["sources"].keys()
+    if not {"smsa", "nusax"} <= sources <= SOURCES.keys():
+        raise ValueError("Expected an audit including both SmSA and NusaX")
+    decisions = Decisions.model_validate_json((directory / "applied.json").read_bytes())
+    corpus = read_corpus(list(sources), demo=report["demo"], fetch=False)
+    result = audit(corpus, decisions)
+    if result.counts != report["audit"] or result.excluded != json.loads(
+        (directory / "excluded.json").read_bytes()
+    ):
+        raise ValueError("Replay differs from the saved audit; check the run and code revision")
+    return result.linkage
+
+
 def build(
     run: str,
     sources: list[str],
@@ -192,10 +219,7 @@ def build(
     decisions = None
     if review:
         decisions = Decisions.model_validate_json((folder(review) / "decisions.json").read_bytes())
-    corpus = demo_corpus() if demo else Corpus()
-    for source in sorted(set(sources)):
-        for spec in files_for(source):
-            corpus.add(spec, read_input(spec, fetch))
+    corpus = read_corpus(sources, demo, fetch)
     result = audit(corpus, decisions)
     report = overview(corpus, result, demo)
     try:

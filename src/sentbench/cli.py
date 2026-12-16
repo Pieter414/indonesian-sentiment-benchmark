@@ -1,5 +1,6 @@
 """Command interface for benchmark runs and offline reports."""
 
+import json
 from typing import Annotated
 
 import typer
@@ -46,6 +47,14 @@ def audit_public(
     if report["blockers"]:
         typer.echo("Blocked: " + "; ".join(report["blockers"]))
     typer.echo(folder(run) / "summary.json")
+
+
+@app.command()
+def explain_public(run: Annotated[str, typer.Option(help="Existing Stage 4 run.")]):
+    """Explain NusaX linkage and SmSA transfer counts offline without modifying a run."""
+    from .datasets.stage4 import explain_public as explain
+
+    typer.echo(json.dumps(explain(run), indent=2, sort_keys=True))
 
 
 @app.command()

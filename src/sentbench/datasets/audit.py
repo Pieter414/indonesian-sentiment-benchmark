@@ -79,6 +79,7 @@ class Audit:
     counts: dict[str, int]
     candidates: list[dict]
     review: Decisions
+    linkage: dict
 
 
 def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
@@ -135,21 +136,49 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
         raise ValueError("Unexpected candidate in review")
 
     # A matching foreign translation or shared thread alone is not an Indonesian source link.
-    smsa = defaultdict(set)
+    smsa = defaultdict(list)
     for row in rows:
         if row.source == "smsa":
-            smsa[text_links.root(row.example_id)].add(row.label)
+            smsa[text_links.root(row.example_id)].append(row)
+    pending_to_smsa = set()
+    for pair in candidates:
+        if selected[pair["key"]] == "pending":
+            left, right = text_links.root(pair["left"]), text_links.root(pair["right"])
+            if left in smsa:
+                pending_to_smsa.add(right)
+            if right in smsa:
+                pending_to_smsa.add(left)
+
     unresolved = set()
+    outcomes = defaultdict(Counter)
+    transfer_groups = set()
     for family in parallel.values():
+        first = family[0]
         ind = [r for r in family if r.language == "ind"]
-        if (
-            len(ind) != 1
-            or smsa[text_links.root(ind[0].example_id)] != {ind[0].label}
-            or {r.language for r in family} != corpus.languages
-            or len(family) != len(corpus.languages)
-            or len({r.label for r in family}) != 1
+        if len(ind) != 1:
+            reason = "missing_or_duplicate_indonesian"
+        elif (
+            len(family) != len(corpus.languages) or {r.language for r in family} != corpus.languages
         ):
-            unresolved.add(family[0].example_id)
+            reason = "incomplete_languages"
+        elif len({r.label for r in family}) != 1:
+            reason = "family_label_conflict"
+        else:
+            root = text_links.root(ind[0].example_id)
+            matches = smsa.get(root, [])
+            if not matches:
+                reason = "pending_smsa_candidate" if root in pending_to_smsa else "no_smsa_match"
+            elif {r.label for r in matches} != {ind[0].label}:
+                reason = "smsa_label_conflict"
+            else:
+                reason = "resolved"
+                if first.split == "test" and any(
+                    r.split in ("train", "validation") for r in matches
+                ):
+                    transfer_groups.add(groups.root(first.example_id))
+        outcomes[first.split][reason] += 1
+        if reason != "resolved":
+            unresolved.add(first.example_id)
 
     official = [r.model_copy(update={"source_group": groups.root(r.example_id)}) for r in rows]
     boundaries = defaultdict(set)
@@ -190,4 +219,8 @@ def audit(corpus: Corpus, review: Decisions | None = None) -> Audit:
         counts,
         candidates,
         Decisions(snapshot=snapshot, decisions=selected),
+        {
+            "nusax_families_by_split": dict(outcomes),
+            "smsa_train_or_validation_to_nusax_test_groups": len(transfer_groups),
+        },
     )

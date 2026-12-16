@@ -1,17 +1,36 @@
 import json
 from itertools import combinations
 from pathlib import Path
+from urllib.error import HTTPError
 
 import pytest
 from typer.testing import CliRunner
 
 from sentbench.cli import app
-from sentbench.datasets import stage4
+from sentbench.datasets import public, stage4
 from sentbench.datasets.audit import Decisions, audit, near_matches
 from sentbench.datasets.loaders import prepare
 from sentbench.datasets.public import SOURCES, Corpus, InputFile, demo_corpus
 from sentbench.registry import load_config
 from sentbench.schemas import Dataset
+
+
+def test_mendeley_denial_reports_manual_recovery_and_verifies_staged_file(monkeypatch):
+    def denied(url, timeout):
+        raise HTTPError(url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(public, "urlopen", denied)
+    path = Path("private/stage4/inputs/prdect_id-ind-test.csv")
+    with pytest.raises(ValueError, match="403") as error:
+        stage4.build("public01", ["prdect_id"], fetch=True)
+    assert "https://data.mendeley.com/datasets/574v66hf2v/1" in str(error.value)
+    assert str(path) in str(error.value)
+    assert not path.exists() and not stage4.folder("public01").exists()
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"Customer Review,Sentiment\nBagus,Positive\n")
+    with pytest.raises(ValueError, match="checksum"):
+        stage4.build("public01", ["prdect_id"], fetch=True)
 
 
 def test_source_specific_labels_and_original_text():
@@ -57,6 +76,51 @@ def test_family_link_must_be_via_indonesian_and_propagates_to_other_languages():
     result = audit(c)
     assert result.counts["unresolved_parallel"] == 1
     assert not any(r.text in ("abc", "Barang bagus") for r in result.controlled)
+
+
+def test_linkage_explanation_counts_families_and_distinct_transfer_groups():
+    corpus = Corpus()
+    corpus.add(InputFile("smsa", "train"), b"bagus\tpositive\npesanan belum tiba\tnegative")
+    corpus.add(InputFile("smsa", "test"), b"buruk\tnegative")
+    corpus.add(
+        InputFile("nusax", "test"),
+        b"id,text,label\n1,bagus,2\n2,BAGUS,2\n3,buruk,0\n4,pesanan belum tiba!,0\n"
+        b"5,asing,1\n6,bagus,0\n7,halo,2\n8,dunia,0",
+    )
+    corpus.add(
+        InputFile("nusax", "test", "jav"),
+        b"id,text,label\n1,a,2\n2,b,2\n3,c,0\n4,d,0\n5,e,1\n6,f,0\n7,g,0\n9,i,0",
+    )
+    result = audit(corpus)
+    assert result.linkage["smsa_train_or_validation_to_nusax_test_groups"] == 1
+    assert result.linkage["nusax_families_by_split"]["test"] == {
+        "resolved": 3,
+        "pending_smsa_candidate": 1,
+        "no_smsa_match": 1,
+        "smsa_label_conflict": 1,
+        "family_label_conflict": 1,
+        "incomplete_languages": 1,
+        "missing_or_duplicate_indonesian": 1,
+    }
+    assert result.counts["unresolved_parallel"] == 6
+    assert result.counts["parallel_families"] == 9
+
+
+def test_explain_replays_applied_decisions_without_overwriting_run():
+    stage4.build("demo", [], demo=True)
+    root = stage4.folder("demo")
+    (root / "decisions.json").write_text("in progress")
+    saved = {p.name: p.read_bytes() for p in root.iterdir()}
+    output = CliRunner().invoke(app, ["explain-public", "--run", "demo"], catch_exceptions=False)
+    assert output.exit_code == 0
+    assert json.loads(output.output) == {
+        "nusax_families_by_split": {"test": {"resolved": 1}},
+        "smsa_train_or_validation_to_nusax_test_groups": 1,
+    }
+    assert saved == {p.name: p.read_bytes() for p in root.iterdir()}
+    (root / "excluded.json").write_text("{}")
+    with pytest.raises(ValueError, match="Replay differs"):
+        stage4.explain_public("demo")
 
 
 def test_transitive_source_thread_and_pair_links_preserve_boundaries():

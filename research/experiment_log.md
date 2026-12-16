@@ -66,6 +66,26 @@ Question: do source links change the SmSA supervision available for transfer? Pr
 
 Use protocol v0.2, [public-v1](../docs/stages/04-public-datasets.md#audit-policy-public-v1), the [pinned source contracts](../src/sentbench/datasets/public.py) and the [Stage 4 commands](../scripts/README.md#stage-4-public-audit). Deterministic CPU processing, no random sampling or seed. Record the committed revision, authorized sources and run name before execution. Require zero controlled boundary violations. Public results and the freeze decision are pending a separate revision.
 
+## P04 · public01 acquisition blocked · 2026-12-16
+
+Researcher-pasted server output: revision `5046c9dfd2d464ab87f7c2bb07e656bc33a69308`, locked sync succeeded. The [three-source command](../scripts/README.md#server-handoff) stopped on HTTP 403 while fetching PRDECT-ID. A separate headers-only check of the published URL returned a Cloudflare challenge. No overlap counts or split manifests were produced. The prediction remains untested.
+
+Retry `public01` with the original Mendeley v1 CSV staged privately and the existing checksum check enabled. Keep all three sources and the same linkage policy.
+
+## P04 · public01 retry completed, freeze blocked · 2026-12-16
+
+Source: researcher-pasted aggregate output from the [three-source command](../scripts/README.md#server-handoff), `public-v1`, CPU, deterministic. Last reported checkout: `5046c9dfd2d464ab87f7c2bb07e656bc33a69308`. The private run summary is `private/stage4/runs/public01/summary.json`. Each cell shows valid source rows → provisional controlled rows. All seven splits reported zero invalid records.
+
+| Source | Train | Validation | Test or full corpus | Total |
+| --- | ---: | ---: | ---: | ---: |
+| NusaX | 6,000 → 396 | 1,200 → 60 | 4,800 → 396 | 12,000 → 852 |
+| PRDECT-ID | — | — | 5,400 → 5,333 | 5,400 → 5,333 |
+| SmSA | 11,000 → 10,521 | 1,260 → 1,252 | 500 → 492 | 12,760 → 12,265 |
+
+The audit counted 183 exact repeats, 94 additional normalized matches and 476 pending candidates (none accepted or rejected). Of 1,000 NusaX families, 926 were unresolved. The 57 identified cross-split groups fell to zero in the controlled subset. This satisfies the boundary check on retained groups. The pooled count does not identify which groups connect SmSA training or validation to NusaX test, so the specific P04 prediction remains open.
+
+**Decision:** keep the freeze blocked for missing IndoLEM coverage, pending decisions and unresolved families. [Replay the linkage breakdown](../scripts/README.md#explain-a-saved-audit) before changing the linkage policy. The excluded rows include quarantined cases; they are not a count of proven duplicates.
+
 ## Before the run
 
 ```text
