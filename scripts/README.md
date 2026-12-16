@@ -72,7 +72,7 @@ Repeat the same `partial_v2` command with `--fetch`. A download failure leaves t
 
 The [license review](../docs/stages/04-public-datasets.md#research-use-evidence) identifies a dataset-specific statement from NusaCrowd. Verify that the terms cover the original SmSA release and the proposed use. If the scope is unclear, ask the [IndoNLU maintainers](https://github.com/IndoNLP/indonlu/issues):
 
-> Does CC BY-SA 4.0 as listed by NusaCrowd apply to the SmSA corpus in IndoNLU revision `ce728f6926a36174b9923dfe49d6a6839b6e9bb7`? May our university lab use the training and validation splits for supervised fine-tuning and model selection, and the test split for evaluation? We will keep the text private and publish code and aggregate results. Please point us to the applicable terms and attribution requirements.
+> IndoNLU §3.1.1 cites Purwarianti and Crisdayanti (2019), whose experiment used binary labels. Does the CC BY-SA 4.0 license listed by NusaCrowd cover the full three-class SmSA release, including neutral examples, at IndoNLU revision `ce728f6926a36174b9923dfe49d6a6839b6e9bb7`? May our university lab use the training and validation splits for supervised fine-tuning and model selection, and the test split for evaluation? We will keep the text private and publish code and aggregate results. Please point us to the applicable terms and attribution requirements.
 
 Once confirmed, save the applicable terms or written permission, source, scope and restrictions in `private/stage4/smsa-evidence` on the server. Run `sha256sum private/stage4/smsa-evidence`. The maintainer records the decision in `private/stage4/smsa.json` using this template:
 

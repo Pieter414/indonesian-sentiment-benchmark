@@ -33,6 +33,12 @@ The [Hugging Face `smsa` loader](https://huggingface.co/datasets/indonlp/indonlu
 
 The `official` manifest preserves valid rows in the supplied partitions and records their origins. Invalid rows count separately. Binary evaluation uses [unrestricted output first, polarity-only second](../research/protocol.md#binary-protocols). Original Nuansa sets remain **unreplicated**.
 
+### SmSA provenance
+
+[Wilie et al. (2020), §3.1.1 and Table 1, p. 845](https://aclanthology.org/2020.aacl-main.85.pdf#page=3) explicitly attribute SmSA to [Purwarianti and Crisdayanti (2019), §IV.A and Table I](https://arxiv.org/pdf/2009.05720). Cite both: the earlier paper for the source corpus and IndoNLU for the benchmark release used here.
+
+The earlier paper reports a **binary** experiment with 10,981 training and 412 test documents. IndoNLU reports **positive, neutral and negative** labels with 11,000 training, 1,260 validation and 500 test examples. The papers do not establish which rows coincide or how the neutral examples entered the benchmark. Preserve the pinned IndoNLU splits. Do not infer identical files, directly compare the two experiments' scores or treat the earlier corpus as independent evaluation material. The citation establishes provenance, not a license for supervised reuse.
+
 ### Research use evidence
 
 Scope: university research, private processing, public code and aggregate reports. SmSA alone supplies controlled training and development examples. Keep source text, row-level outputs and permission correspondence private.
@@ -42,7 +48,7 @@ Scope: university research, private processing, public code and aggregate report
 | SmSA | The [IndoNLP NusaCrowd loader](https://github.com/IndoNLP/nusa-crowd/blob/f3768bedf1038067080adf8bbc0a304c2ced2d96/nusacrowd/nusa_datasets/smsa/smsa.py#L45-L50) names CC BY-SA 4.0 for SmSA and references all three original paths. The IndoNLU Hub card lists MIT. [PR 37](https://github.com/IndoNLP/indonlu/pull/37) changed the [repository license](https://github.com/IndoNLP/indonlu/blob/ce728f6926a36174b9923dfe49d6a6839b6e9bb7/LICENSE) to Apache-2.0. | Open. The loader is dataset-specific evidence. Confirm its applicability to the original corpus and [record the basis for supervision](../../scripts/README.md#authorize-smsa-supervision). |
 | NusaX-Senti | The [authors](https://github.com/IndoNLP/nusax/blob/75b0be5d982348332509f296e10d9bf9cb66d60f/README.md#license) distinguish CC BY-SA data from Apache-2.0 code. The [dataset card](https://huggingface.co/datasets/indonlp/NusaX-senti/blob/a450ba4b1b6d2216c3674d3e576b2e85ce729add/README.md) specifies [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). | License identified for parallel evaluation. Attribute the dataset and describe filtering. ShareAlike applies if sharing adapted material. |
 | PRDECT-ID | The [v1 DOI record](https://api.datacite.org/dois/10.17632/574v66hf2v.1) specifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). | License identified for binary evaluation. Credit the creators, cite the versioned DOI, link the license and describe changes. |
-| IndoLEM sentiment | The [task authors](https://github.com/indolem/indolem/issues/2#issuecomment-743939411) refer to original publications. The SEACrowd card reports CC BY-SA 4.0. | Open for Twitter and hotel reviews. [Verify both components](../../scripts/README.md#authorize-indolem-fold-0). Other datasets published by the same organization do not establish these terms. |
+| IndoLEM sentiment | The [task authors](https://github.com/indolem/indolem/issues/2#issuecomment-743939411) refer to original publications. The SEACrowd card reports CC BY-SA 4.0. | The researcher reports contacting IndoLEM. Awaiting clarification for Twitter and hotel reviews. [Verify both components](../../scripts/README.md#authorize-indolem-fold-0) before the audit. |
 
 Review unresolved cases on **2026-12-23**. If IndoLEM remains unresolved, bring the proposed three-source roster back to the researcher for an explicit, versioned decision before changing the protocol or freeze checks. The date grants no permission. Unresolved SmSA supervision still blocks Track B.
 
