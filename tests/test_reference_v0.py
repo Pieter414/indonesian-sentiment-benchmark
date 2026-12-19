@@ -1,12 +1,15 @@
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
-from sentbench import inference
+from sentbench import inference, layer_review, public_layers
 from sentbench import reference_v0 as ref
 from sentbench.artifacts import digest, fingerprint, run_dir, save_run
 from sentbench.benchmark import Sizes, experiments, suite
+from sentbench.cli import app
 from sentbench.datasets.loaders import prepare
 from sentbench.datasets.public import LANGUAGES, SOURCES
 from sentbench.registry import load_config
@@ -231,3 +234,182 @@ def test_reversal_is_separate_from_exact_tie():
     _, primary, secondary = ref.protocol_gaps(results)
     assert primary.endswith("0.1000 / -0.1000 reversal")
     assert secondary.endswith("0.0000 / -0.1000 tie")
+
+
+@pytest.fixture
+def saved_layers(reference, monkeypatch):
+    spec, models, save, datasets = reference
+    monkeypatch.setattr(ref, "locked_suite", lambda: (spec, models))
+    monkeypatch.setattr(inference, "predict", lambda *args: pytest.fail("Unexpected inference"))
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    for name in ref.REMAINING:
+        rows = datasets[name].examples
+        rows[0] = rows[0].model_copy(update={"text": "Ini nggak good? ❤️"})
+        if name == "reference-v0-official-prdect_id":
+            for i in range(3):
+                rows.extend(
+                    r.model_copy(
+                        update={
+                            "example_id": f"extra-{i}-{r.label}",
+                            "source_group": f"extra-{i}-{r.label}",
+                            "text": "kata " * (4 if i == 0 else 12),
+                        }
+                    )
+                    for r in rows[:2]
+                )
+            spec.sources["prdect_id"] = Sizes(official=len(rows), controlled=2)
+        save(name, name)
+    return datasets
+
+
+def test_combined_replay_matches_reference_without_writing_to_it(saved_layers):
+    spec, models = ref.locked_suite()
+    ref.replay(spec, models)
+    folder = Path("private/layers/synthetic/auto")
+    command = ["public-layers", "--run", "synthetic"]
+    cli = CliRunner()
+    output = cli.invoke(app, command, catch_exceptions=False)
+    assert output.exit_code == 0 and json.loads(output.stdout)["runs"] == 8
+    report = (folder / "report.md").read_text()
+    scores = (folder / "scores.json").read_text()
+    assert "Layer A" in report and "Layer B" in report
+    assert (
+        "| reference-v0-official-prdect_id | unrestricted | ind | length:short_vs_long |" in report
+    )
+    for private in ["Ini nggak", "synthetic fixture", "private-ind-", "source-negative"]:
+        assert private not in scores + report + output.stdout
+    runs = json.loads(scores)["runs"]
+    product = runs["reference-v0-official-prdect_id"]["rules"]["unrestricted"]["layer_b"]["ind"]
+    length = product["contrasts"]["length:short_vs_long"]
+    assert length["selected"]["rows"] == length["reference"]["rows"] == 4
+    assert length["comparisons"]["pairs"][0]["ci95"] == [0, 0]
+    for name, run in runs.items():
+        for rule, layers in run["rules"].items():
+            original = run_dir(name) / f"reference-{rule}.json"
+            assert layers["layer_a"] == json.loads(original.read_text())
+            for lang, section in layers["layer_b"].items():
+                counts = layers["layer_a"]["scores"][lang if name.endswith("nusax") else "pooled"]
+                for feature, c in section["contrasts"].items():
+                    if feature.startswith("marker:"):
+                        assert (
+                            c["selected"]["rows"] + c["reference"]["rows"]
+                            == counts["cardiff"]["scored"]
+                        )
+                    else:
+                        assert feature == "length:short_vs_long"
+                assert ("marker:negation_marker" in section["contrasts"]) == (lang == "ind")
+    binary = runs["reference-v0-official-indolem"]["rules"]
+    for rule, fpr in [("unrestricted", 0), ("polarity_only", 1)]:
+        contrast = binary[rule]["layer_b"]["ind"]["contrasts"]["marker:mixed_lexicon"]
+        row = contrast["selected"]["models"]["cardiff"]
+        assert row["negative_recall"] == fpr and row["negative_fpr"] is None
+        assert row["macro_f1"] is None
+        assert contrast["reference"]["models"]["cardiff"]["negative_fpr"] == fpr
+    sentinel = run_dir(ref.BASELINE) / "reference-argmax.json"
+    sentinel.write_text("preserve")
+    assert cli.invoke(app, command, catch_exceptions=False).stdout == output.stdout
+    assert sentinel.read_text() == "preserve"
+    (folder / "report.md").write_text("modified")
+    with pytest.raises(ValueError, match="Changed layer report"):
+        public_layers.run("synthetic", "auto")
+    assert (folder / "report.md").read_text() == "modified"
+
+
+def test_layer_replay_stops_on_changed_frozen_text_or_missing_predictions(saved_layers):
+    rows = saved_layers[ref.BASELINE].examples
+    original = rows[0]
+    rows[0] = original.model_copy(update={"text": "changed"})
+    with pytest.raises(ValueError, match="differ from frozen01"):
+        public_layers.run("drift", "auto")
+    rows[0] = original
+    (run_dir(ref.REMAINING[-1]) / "predictions.parquet").unlink()
+    with pytest.raises(FileNotFoundError):
+        public_layers.run("drift", "auto")
+    assert not Path("private/layers/drift").exists()
+
+
+def test_blinded_review_and_overlay(saved_layers):
+    base = Path("private/layers/review")
+    base.mkdir(parents=True)
+    guide = layer_review.GUIDE
+    guide.parent.mkdir(parents=True)
+    guide.write_bytes((Path(__file__).resolve().parents[1] / guide).read_bytes())
+    plan = {
+        "assignment": {
+            "guide_sha256": sha256(guide.read_bytes()).hexdigest(),
+            "revision": "test",
+            "seed": 42,
+            "reviewers": ["first", "second"],
+            "adjudicator": "third",
+            "languages": {key: ["ind", "eng"] for key in ("first", "second", "third")},
+        },
+        "sources": {"smsa": {"authorization": "synthetic", "expires": "2000-01-01", "groups": 3}},
+    }
+
+    def save(key, value):
+        (base / f"{key}.json").write_text(json.dumps(value))
+
+    def read(key):
+        return json.loads((base / f"{key}.json").read_text())
+
+    def run(step):
+        return public_layers.run("review", step)
+
+    save("plan", plan)
+    with pytest.raises(ValueError, match="expired"):
+        run("sample")
+    plan["sources"]["smsa"]["expires"] = "2099-01-01"
+    save("plan", plan)
+    assert run("sample") == {"sampled": 3}
+    with pytest.raises(ValueError, match="clearance"):
+        run("packets")
+    clearance = read("sample/worksheet")
+    clearance["coordinator"] = "coordinator"
+    clearance["decisions"] = {
+        r["id"]: "exclude" if "nggak" in r["text"] else "safe" for r in read("sample/items")
+    }
+    save("clearance", clearance)
+    assert run("packets")["reviewable"] == 2
+    blind_ids = set()
+    for slot in "AB":
+        packet = read(f"packets/packet-{slot}")
+        for item in packet["items"]:
+            assert set(item) == {"id", "text"} and item["text"] == "synthetic fixture"
+            assert item["id"] not in blind_ids
+            blind_ids.add(item["id"])
+        votes = read(f"packets/worksheet-{slot}")
+        for tags in votes["answers"].values():
+            tags.update(register="informal", reason="private evidence")
+            tags["features"] = dict.fromkeys(tags["features"], "no")
+            tags["features"]["sarcasm"] = "yes" if slot == "A" else "no"
+            tags["features"]["question"] = "uncertain"
+        save(f"answers-{slot}", votes)
+    summary = run("compare")
+    assert summary["adjudication_required"] == 2
+    assert summary["agreement_counts"]["sarcasm"] == 0
+    resolution = read("compare/worksheet")
+    for i, key in enumerate(resolution["decisions"]):
+        resolution["decisions"][key] = read("compare/disputed")[key]["votes"][i]
+    first = next(iter(resolution["decisions"].values()))
+    first["register"] = "formal"
+    save("resolution", resolution)
+    with pytest.raises(ValueError, match="agreed definite"):
+        run("reviewed")
+    first["register"] = "informal"
+    save("resolution", resolution)
+    result = run("reviewed")
+    output = read("reviewed/scores")
+    assert "private evidence" not in json.dumps(output)
+    for protocol in ("controlled", "official"):
+        smsa = output["runs"][f"reference-v0-{protocol}-smsa"]["rules"]["argmax"]
+        contrasts = smsa["layer_b"]["ind"]["contrasts"]
+        assert smsa["layer_a"]["scores"]["pooled"]["cardiff"]["scored"] == 3
+        for side in ("selected", "reference"):
+            assert contrasts["review:sarcasm"][side]["rows"] == 1
+            assert contrasts["review:question"][side]["rows"] == 0
+    assert run("reviewed") == result
+    votes = read("answers-A")
+    next(iter(votes["answers"].values()))["reason"] = "edited"
+    save("answers-A", votes)
+    with pytest.raises(ValueError, match="Changed compare"):
+        run("reviewed")

@@ -271,17 +271,21 @@ def replay(spec, models):
     print(text)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "run", "replay"))
-    action = parser.parse_args().action
+def locked_suite():
     path = Path("configs/benchmarks/reference-v0.yaml")
     if sha256(path.read_bytes()).hexdigest() != (
         "94deac3d7186edc580411718d62a7a4e49c96dc697b4f3500a97368f0815215c"
     ):
         raise ValueError("Reference v0 configuration differs from the approved budget")
     spec = suite()
-    models = tuple(load_config("models", key, Model) for key in spec.models)
+    return spec, tuple(load_config("models", key, Model) for key in spec.models)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("check", "run", "replay"))
+    action = parser.parse_args().action
+    spec, models = locked_suite()
     if action != "replay":
         frozen = preflight(spec, models)
         if action == "check":

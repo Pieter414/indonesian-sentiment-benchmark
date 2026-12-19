@@ -358,6 +358,24 @@ Keep `results/<run>/` private. The `reference-argmax.json` or separate
 metrics, class tables, confusion matrices, group intervals and error counts.
 The original SmSA report remains intact. No trial item enters the suite.
 
+## Public Layers A and B
+
+The [combined replay and review instructions](../docs/stages/04-public-layers.md)
+cover `sentbench public-layers`. Unlike reference-only replay, this command also
+needs the private frozen test texts to compute markers. It verifies them against
+the saved runs. Follow the [remote handoff](#remote-handoff) before an authorized
+run in a checkout with this implementation and the pinned environment:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh start layers-v1-auto env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --offline --no-sync sentbench public-layers --run layers-v1 --step auto
+bash scripts/remote.sh job layers-v1-auto
+```
+
+The command writes `private/layers/layers-v1/auto/{report.md,scores.json}`.
+Keep the folder private. Inspect support and disclosure risk before retrieving
+approved aggregates. Never rerun inference to repair a missing input.
+
 ## Stage 5 coordinator workflow
 
 Use the [offline fieldwork instructions](../docs/stages/05-fieldwork.md) for `sentbench stage5-schemas`, `sentbench stage5`, and the separate reviewer form. These commands do not analyze P05a, freeze gold, or run models.

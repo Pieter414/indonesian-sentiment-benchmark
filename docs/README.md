@@ -14,6 +14,8 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 **[Reference benchmark v0 complete](../research/experiment_log.md#reference-v0--public-results--2026-12-19).** [Aggregate tables](../research/reference_v0_tables.md) cover the three classifiers, four public sources and both protocols. Pooled rankings were stable across protocols, but the highest macro-F1 changed hands in six NusaX languages. See the [analysis plan](../research/reference_v0.md) and [offline replay](../scripts/README.md#complete-reference-v0).
 
+[Layers A and B](stages/04-public-layers.md) replay reference v0 alongside exploratory text subsets. The automatic analysis needs no new predictions. Optional [Indonesian review](stages/04-layer-review-id.md) requires separate permission and independent judgments.
+
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 
 **Developer workflows:** [Stage 4 synthetic adapters](stages/04-extensions.md) · [Stage 5 coordinator instructions](stages/05-fieldwork.md) · [Offline Indonesian sentiment form](stages/05-review-id.html). Use invented inputs until the relevant permissions and freezes are in place.

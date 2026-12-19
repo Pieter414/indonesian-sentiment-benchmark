@@ -11,6 +11,7 @@ from . import evaluation, reporting
 from .artifacts import run_dir
 from .datasets.loaders import prepare
 from .fieldwork import Collection, Step
+from .public_layers import Step as LayerStep
 from .registry import load_config, resolve
 from .schemas import Dataset, ReleasedModel
 
@@ -255,6 +256,19 @@ def benchmark_v0(
             }
         )
     typer.echo(json.dumps({"verified": verify, "models": spec.models, "splits": rows}, indent=2))
+
+
+@app.command()
+def public_layers(
+    run: Annotated[str, typer.Option(help="Private run name under private/layers.")],
+    step: Annotated[
+        LayerStep, typer.Option(help="Replay or prepare optional blinded review.")
+    ] = "auto",
+):
+    """Replay Layer A and exploratory Layer B from frozen01 and saved predictions only."""
+    from .public_layers import run as replay_layers
+
+    typer.echo(json.dumps(replay_layers(run, step), indent=2))
 
 
 @app.command()

@@ -1,0 +1,11 @@
+name: public-layers
+version: 1
+short_max: 4
+long_min: 12
+indonesian:
+  negation_marker: [tidak, tak, bukan, belum, jangan, tanpa, nggak, ngga, gak, ga, enggak, gk, kagak, tdk, blm, jgn]
+  contrast_marker: [tapi, tetapi, namun, meski, meskipun, walau, walaupun, padahal, sedangkan, sayangnya, cuma, tp]
+  slang_marker: [gue, gua, lu, lo, gw, loe, bgt, banget, udah, udh, bangettt, makasih, makasi, dong, deh, sih, nih, kok, wkwk, nggak, ngga, gak, gk, kagak, mantul]
+  indonesian_anchor: [aku, saya, kami, ini, itu, dan, juga, tapi, tidak, yang, suka, produk, barang, kirim, sampai, bagus, banget, sudah, bisa, sangat, harga, beli, kurang, layanan]
+  english_anchor: [the, is, this, very, really, good, bad, great, love, like, hate, best, nice, thanks, thank, you, fast, slow, delivery, quality, service, worth, it, amazing, disappointed]
+  question_marker: [apa, apakah, siapa, kapan, kenapa, mengapa, bagaimana, gimana, berapa, mana, adakah, bisakah]
