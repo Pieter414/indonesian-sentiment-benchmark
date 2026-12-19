@@ -19,9 +19,42 @@ After editing the synthetic fixture, rerun the builder to refresh the tracked HT
 
 ## Remote handoff
 
-The researcher runs commands from `~/nlp/` on the GPU server and pastes aggregate output in chat. See the [project instructions](../CLAUDE.md#remote).
+Run [remote.sh](remote.sh) from the local checkout. It connects by SSH to `~/nlp/`
+with host verification enabled and agent forwarding disabled. Each clone needs a
+verified SSH alias or hostname in its local Git configuration. For a new clone,
+replace `ALIAS` in `git config --local sentbench.sshHost ALIAS`. Set up public-key
+login in a trusted terminal first. The helper never prompts for a password.
 
-1. Record the protocol and code revision. Sync that revision on the server and run `uv sync --locked --extra hf` for Hugging Face inference.
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run git ls-remote --exit-code origin refs/heads/main
+bash scripts/remote.sh run uv run --offline --no-sync python -V
+```
+
+`status` checks tracked changes only. Compare the remote commit with the planned
+revision and check for local patches or untracked source files before syncing.
+For a clean checkout that should follow its upstream, use
+`bash scripts/remote.sh run git pull --ff-only`. Preserve the patched checkout
+and environment for [reference v0](#complete-reference-v0).
+
+`run` returns the command's output and exit code. Pass individual arguments,
+using `env CUDA_VISIBLE_DEVICES=0 ...` for environment assignments. For long
+jobs, `start` launches a detached tmux session. For example, to test the setup
+once with a fresh job name:
+
+```bash
+bash scripts/remote.sh start smoke-01 uv run --offline --no-sync python -V
+bash scripts/remote.sh job smoke-01
+```
+
+`job` reports running, interrupted, or the final exit code. An interrupted job
+requires investigation before retrying. Each name reserves a new directory in
+`private/remote/` on the server. Keep `output.log` private. Use `run` only for
+commands whose stdout and stderr are safe to share. Retrieve approved aggregate
+reports separately. The helper executes trusted commands; the
+[research safeguards](../CLAUDE.md#research-safeguards) apply on both machines.
+
+1. Record the protocol and code revision. For new Hugging Face environments, sync that revision on the server and run `uv sync --locked --extra hf`.
 2. Check GPU availability with `nvidia-smi`. Record hardware and software versions.
 3. Run the experiment with explicit configuration, seeds, and a private output path. Use a persistent terminal for long jobs.
 4. Record coverage, warnings, the artifact version, and approved aggregate metrics in the [experiment log](../research/experiment_log.md).
@@ -263,6 +296,148 @@ Return the commit and aggregate terminal output for both command blocks. On fail
 
 The private `frozen01/track_b.json` contains only the controlled version and eligible SmSA training and development IDs. Use `stage4-<run>-<official|controlled>-<source>-<split>` in the harness for nonempty splits. Preserve the run directory; keep row files and split fingerprints out of Git and chat.
 
+## Reference benchmark v0
+
+Use the [existing public test splits](../research/experiment_log.md#p04e--public02-verified--2026-12-16)
+without a new draw or annotation campaign. `reference-v0` is a descriptive Track A
+starter suite. It uses the pinned Nuansa Base, mdhugol and Cardiff configurations
+from the earlier smoke runs. The roster omits the other proposed Stage 6 systems.
+
+`uv run --offline --no-sync sentbench benchmark-v0` lists the plan without
+opening test files. Verification needs the existing Stage 4 environment and
+private files. It requires no Hugging Face install. First sign in to the GPU
+server and sync the benchmark code. Changing directories does not switch machines.
+
+```bash
+cd "$HOME/nlp" &&
+test -f private/stage4/runs/frozen01/controlled.json &&
+test -f private/stage4/runs/frozen01/official.json &&
+test -f configs/benchmarks/reference-v0.yaml &&
+git rev-parse HEAD &&
+uv run --offline --no-sync sentbench benchmark-v0 --verify
+```
+
+This checks the Stage 4 audit revision, source metadata, policy, split fingerprints,
+task, counts and adapter compatibility. Use the original `frozen01` directory
+and matching Unicode runtime. Stop on a mismatch. Keep the existing private
+files unchanged. No model weights are loaded during this check.
+
+| Public reference | Controlled | Official | Use |
+| --- | ---: | ---: | --- |
+| SmSA | 492 | 500 | Three classes, first run |
+| NusaX | 396 | 4,800 | Three classes, descriptive by language and connected group |
+| IndoLEM | 963 | 1,011 | Supplementary binary, fold 0 test only |
+| PRDECT-ID | 5,333 | 5,400 | Supplementary binary, full corpus, internal split key `test` |
+
+### Complete reference v0
+
+**All eight splits are complete and the inference budget is spent.** The
+[results](../research/experiment_log.md#reference-v0--public-results--2026-12-19)
+follow the [approved plan](../research/reference_v0.md). Keep the patched
+server checkout and environment unchanged. Never rerun `predict` or `run`
+under this budget. To rebuild scores from saved predictions only, use a fresh
+job name from the local checkout:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh start ref-v0-replay-02 env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --offline --no-sync python -m sentbench.reference_v0 replay
+bash scripts/remote.sh job ref-v0-replay-02
+```
+
+After exit 0, verify the summary and regenerate the [aggregate tables](../research/reference_v0_tables.md)
+without transferring any run directories. The renderer reads only aggregate
+JSON files on the server.
+
+```bash
+bash scripts/remote.sh run sha256sum results/reference-v0-summary.txt
+bash scripts/remote.sh run uv run --offline --no-sync python -c "$(cat scripts/reference_tables.py)" | diff -u research/reference_v0_tables.md -
+```
+
+Keep `results/<run>/` private. The `reference-argmax.json` or separate
+`reference-unrestricted.json` and `reference-polarity_only.json` preserve
+metrics, class tables, confusion matrices, group intervals and error counts.
+The original SmSA report remains intact. No trial item enters the suite.
+
+## Stage 5 coordinator workflow
+
+Use the [offline fieldwork instructions](../docs/stages/05-fieldwork.md) for `sentbench stage5-schemas`, `sentbench stage5`, and the separate reviewer form. These commands do not analyze P05a, freeze gold, or run models.
+
+## Stage 5E precision study
+
+The planner uses synthetic NumPy arrays and no test files. Reproduce the
+[available-size report](../docs/stages/05-precision.html) from the repository root:
+
+```bash
+mkdir -p private/stage5
+export OPENBLAS_NUM_THREADS=1
+uv run --offline --no-sync sentbench simulate-stage5 --config stage5-smoke > private/stage5/smoke.json
+uv run --offline --no-sync sentbench simulate-stage5 --config stage5-v0 > private/stage5/replay.json
+uv run --offline --no-sync python scripts/check_stage5_null.py
+uv run --offline --no-sync python scripts/stage5_report.py < private/stage5/replay.json > private/stage5/replay.html
+```
+
+Use fresh output names when preserving a run. The smoke configuration exercises
+joint Holm adjustment. The v0 run asks separate questions about four hypothetical
+families and a hypothetical five-domain sample of 60. It uses neither the rehearsal
+as a test set nor the guide trial as a natural sample.
+
+For a larger sensitivity analysis, record the config, code revision, CPU budget
+and expectations first. On the server check `free -h` and `uptime`. No GPU is
+needed. Run one plan at a time in a persistent session:
+
+```bash
+mkdir -p private/stage5
+export OPENBLAS_NUM_THREADS=1
+uv run --offline --no-sync sentbench simulate-stage5 --config stage5-diagnostics > private/stage5/diagnostics.json
+uv run --offline --no-sync python scripts/stage5_report.py < private/stage5/diagnostics.json > private/stage5/diagnostics.html
+uv run --offline --no-sync sentbench simulate-stage5 --config stage5-natural > private/stage5/natural.json
+uv run --offline --no-sync python scripts/stage5_report.py < private/stage5/natural.json > private/stage5/natural.html
+```
+
+### Interpreting the simulation
+
+The [plans](../configs/simulations) specify assumptions, not estimated Indonesian
+class frequencies or model performance. Each design and scenario has an independent
+generator stream indexed by their positions. Bootstrap draws use `20261215`.
+
+- **C1:** Each domain rotates the assumed class mix. Class-specific loss varies by
+  domain. Members of a simulated thread share gold and predictions. Losses occur
+  per item. Wrong predictions split equally in expectation between the other classes.
+  The generator calibrates the accuracy shift to the requested population macro-F1
+  difference after losses. Each bootstrap draw resamples connected groups within
+  strata and normalizes domain confusion matrices before pooling. The generator
+  uses single-domain threads by default. An optional `cross_domain_fraction`
+  links corresponding thread positions across all five domains with that probability.
+  Linked members share a gold quantile and error draws. A group contributes to
+  each represented domain and class but is resampled once, in its first retained
+  domain's stratum. This is a sensitivity scenario.
+- **C2 and C3:** The generator applies a family rejection probability, then draws
+  all six binary recall outcomes jointly for B02–B08 and seeds 13, 37 and 71.
+  A shared uniform difficulty draw replaces individual draws with probability
+  `shared`. This is a mixing probability, not a correlation coefficient. Both
+  contrasts use the same explicit baselines and resampled families. Praise
+  controls cost time and contribute no complaint outcomes.
+- **Uncertainty:** `effects` and `half_width` use C1, C2, C3 order. The report
+  counts unsupported studies in the power and precision denominators. Confidence
+  interval coverage is conditional on support. `mean_seed_sd` summarizes seed
+  differences separately. Synthetic seeds and fixed offsets do not estimate actual
+  training noise. Unavailable tests count as p=1 for Holm adjustment only.
+- **Selection:** `smallest_passing_design` is null for short checks. For plans
+  with at least 2,000 replicates and 10,000 draws it screens the configured grid
+  by submitted text count, support, precision, conditional coverage, power and
+  false positives. Review Wilson intervals and participant hours independently.
+  The screen cannot authorize a draw or determine a universal minimum.
+
+### Assess staffing and precision together
+
+```bash
+uv run --locked --offline sentbench simulate-stage5 --config stage5-linked-smoke | uv run --locked --offline sentbench assess-capacity
+```
+
+`assess-capacity` consumes one aggregate on stdin. The [capacity config](../configs/simulations/capacity.yaml) contains invented budgets and speeds. For each submitted design, it charges both readers, writing, construction validation, evidence, adjudication, coordination and breaks. Evidence and adjudication counts use separate binomial draws. If one person covers several roles, check their combined load separately. Budget scenarios and time assumptions require confirmation.
+
+The smoke test checks wiring only. Selection requires a joint report covering the requested contrasts with null and effect scenarios, at least 2,000 replicates and 10,000 draws. For each budget, the planner reports zero-based design indices and the feasible option with the lowest worst-case mean hours across effort scenarios. `null` means no selection. Separate natural and diagnostic runs cannot establish joint feasibility. Inspect Monte Carlo uncertainty before making any decision.
+
 ## Stage 5 guide trial analysis
 
 Wait for both final exports. Run this offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:
@@ -308,6 +483,103 @@ uv run --offline --no-sync sentbench analyze-trial --verify
 ```
 
 The first successful check records `adjudicated.json` separately. It rejects later changes to the worksheet. The unresolved count includes both agreed indeterminate responses and indeterminate adjudications. Report only the aggregate output and code revision. Keep the entire trial out of the benchmark.
+
+### Optional P05a comparison with GPT-6.3 Astra and GPT-6.2 Sol
+
+Prepare and collect both AI exports while human review is in progress. Keep
+AI files and chat transcripts hidden from reviewers and the adjudicator until
+`analyze-trial --verify` succeeds. If you adjudicate, have a separate operator
+run the chats or postpone them. Neither model votes
+on adjudication. Both belong to the same provider; shared errors are possible.
+Keep these cases and their families out of the benchmark.
+
+On the authorized coordinator device, confirm permission for OpenCode and its
+model provider to process and retain synthetic trial text. The Python commands
+run offline without API credentials. The chats use your OpenCode account and may
+incur usage charges. Record the code revision before preparing packets:
+
+```bash
+git rev-parse HEAD
+git hash-object src/sentbench/trial_ai.py
+uv run --offline --no-sync sentbench prepare-trial-ai
+```
+
+The command prints two packet directories under `private/prep-p05a/ai/`. It reverses
+the two seeded reviewer orders to preserve scenario spacing. Keep `run.json` private.
+
+1. Copy only `instructions.md` and `packet.json` from each directory into its own
+   empty workspace outside the repository. Restrict file access to that workspace.
+   Start a fresh OpenCode chat there with no project history or connected tools
+   beyond local file reading and writing. Never open the coordinator folder in either chat.
+2. Select `openai/gpt-6.3-astra` for `astra/` and `openai/gpt-6.2-sol` for `sol/`,
+   both at medium reasoning effort. Use this same prompt in each chat:
+   **Baca instructions.md dan packet.json saja. Ikuti panduan dan simpan berkas JSON sesuai instruksi.**
+   Record the actual model, settings, date and any retries privately. The importer
+   checks the declared model and packet; it cannot authenticate the chat or settings.
+3. Preserve each original export. Copy `jawaban-P05a-Astra.json` and
+   `jawaban-P05a-Sol.json` into `private/prep-p05a/ai/submissions/`. Validate
+   and freeze both exports without printing predictions or agreement:
+
+```bash
+uv run --offline --no-sync sentbench freeze-trial-ai
+```
+
+After human adjudication has been verified, compare the frozen records:
+
+```bash
+uv run --offline --no-sync sentbench annotate-trial-ai
+```
+
+The first successful import freezes the validated responses by hash. Repeating the
+command checks the same records. Share only aggregates. Each model sees its batch
+in one conversation, so earlier items may influence later responses.
+Model–reviewer and model–model comparisons include all 60
+responses, including `indeterminate`. Compare explicitness only when both chose polarity.
+For `final`, exclude unresolved human decisions and retain model abstentions. A null
+kappa means expected agreement was one. These descriptive comparisons cannot establish
+model rankings or estimate disagreement rates on natural comments.
+
+### Provisional P05a freeze while A is pending
+
+On the coordinator device, after B's final submission and `freeze-trial-ai`, run:
+
+```bash
+uv run --offline --no-sync sentbench freeze-trial-provisional
+uv run --offline --no-sync sentbench freeze-trial-provisional --verify
+```
+
+The first command creates `private/prep-p05a/provisional-v1/` once. Repeating
+it checks the existing snapshot. `--verify` requires an existing snapshot.
+Both commands validate the inputs and report the inventory size without
+revealing agreement. No answers from A are needed or read.
+
+Under [D18](../research/decisions.md#2026-12-19--d18--provisional-p05a-labels-with-one-human-reviewer),
+`labels.json` retains the three votes by opaque ID. `provisional_label` is B's
+positive, neutral or negative label when at least one model agrees, otherwise
+`null`. `freeze.json` binds the source records and labels and counts unresolved
+items. Keep both files hidden from reviewers and the adjudicator. This exploratory
+snapshot cannot supply F5 gold or replace the separate two-human review.
+
+### Check the P05d writing rehearsal
+
+On the coordinator device, use the private `private/prep-p05d/scenarios.json`
+and `drafts.json` files for `P05d-rehearsal-v1`:
+
+```bash
+uv run --offline --no-sync python scripts/check_diagnostics.py
+```
+
+The check requires one draft family per scenario, all six complaint cells and
+the two separate praise controls used in this rehearsal. It rejects duplicate
+keys, item IDs and texts that match after case folding and whitespace cleanup.
+The word counts use whitespace. A histogram entry `"-2": 3` means three
+informal texts each have two fewer words than their formal counterparts.
+Group counts reflect the author's declarations. No automatic check establishes
+semantic equivalence, independence or eligibility.
+
+For fresh speaker writing, use the [blank worksheet](../docs/stages/05-diagnostic-author-id.md).
+Choose control counts at F3. Follow the [two-pass review](../docs/stages/05-diagnostic-construction.md#validate-in-two-passes)
+before accepting any family. Keep rehearsal materials out of reviewer packets.
 
 ## Stage 3 Release 0
 

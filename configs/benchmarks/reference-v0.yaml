@@ -1,0 +1,16 @@
+name: reference-v0
+audit: frozen01
+revision: fe41a7c8a54092efda223d98a43b59d5914449bc
+models: [nuansa_base, mdhugol, cardiff]
+inference:
+  device: cuda
+  precision: float32
+  batch_size: 8
+  retry_individually: false
+  max_length: 128
+  seed: 42
+sources:
+  smsa: {official: 500, controlled: 492}
+  nusax: {official: 4800, controlled: 396}
+  indolem: {official: 1011, controlled: 963}
+  prdect_id: {official: 5400, controlled: 5333}

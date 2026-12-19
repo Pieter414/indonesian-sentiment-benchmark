@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Penilaian sentimen penulis</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f5f4;color:#143633;font:17px/1.5 system-ui,sans-serif}
+  main{max-width:48rem;margin:3rem auto;padding:0 1rem}
+  header,.bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  h1{font-size:1.6rem;margin:.5rem 0} small{color:#41645f}
+  section,form{background:white;border:1px solid #cddbd8;border-radius:14px;padding:1.35rem;margin:1rem 0}
+  fieldset{border:0;padding:0;margin:1.2rem 0;display:flex;flex-wrap:wrap;gap:.6rem}
+  legend{padding:0;margin-bottom:.5rem;font-weight:650}
+  fieldset label,button{font:inherit;padding:.45rem .75rem;border-radius:9px;background:#f2f8f6;border:1px solid #a9bfb8;cursor:pointer;color:inherit}
+  fieldset label:has(:checked),button.primary{background:#12665c;color:white;border-color:#12665c}
+  button:disabled{opacity:.45;cursor:default}
+  input,textarea,progress{accent-color:#12665c;max-width:100%}
+  textarea{width:100%;font:inherit;border:1px solid #a9bfb8;border-radius:6px;padding:.6rem;margin:.35rem 0 .8rem}
+  blockquote{font-size:1.25rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:1rem 0;padding:1rem;background:#faf6ea;border-left:4px solid #dfad44}
+  progress{width:100%;height:.65rem}
+  [role=alert]{color:#a3361f;font-weight:600}
+  [hidden]{display:none}
+</style>
+<main>
+  <small>Penilaian mandiri · Luring</small>
+  <h1>Sentimen penulis</h1>
+  <section id="start">
+    <p>Gunakan perangkat yang disetujui. Matikan terjemahan, pemeriksa ejaan daring, dan sinkronisasi berkas. Buka paket dari koordinator dan ikuti panduan yang menyertainya.</p>
+    <label>Paket penilaian (.json) <input type="file" id="packet" accept=".json"></label>
+    <p><label>Draf sebelumnya, jika ada <input type="file" id="draft" accept=".json"></label></p>
+    <button class="primary" id="open">Buka paket</button>
+  </section>
+  <form hidden id="review" autocomplete="off" spellcheck="false">
+    <header><strong id="position"></strong><small id="count"></small></header>
+    <progress id="progress"></progress>
+    <blockquote id="comment" tabindex="-1"></blockquote>
+    <fieldset>
+      <legend>Bagaimana penulis menilai hal yang dibicarakan?</legend>
+      <label><input type="radio" name="label" value="positive"> Positif</label>
+      <label><input type="radio" name="label" value="negative"> Negatif</label>
+      <label><input type="radio" name="label" value="neutral"> Netral</label>
+      <label><input type="radio" name="label" value="indeterminate"> Tidak dapat ditentukan</label>
+    </fieldset>
+    <fieldset id="expression" hidden>
+      <legend>Bagaimana penilaian itu disampaikan?</legend>
+      <label><input type="radio" name="explicitness" value="explicit"> Tersurat</label>
+      <label><input type="radio" name="explicitness" value="implicit"> Tersirat</label>
+    </fieldset>
+    <fieldset>
+      <legend>Tandai semua alasan yang berlaku</legend>
+      <label><input type="checkbox" name="flags" value="mixed"> Campuran</label>
+      <label><input type="checkbox" name="flags" value="ambiguous"> Ambigu</label>
+      <label><input type="checkbox" name="flags" value="context_required"> Perlu konteks</label>
+      <label><input type="checkbox" name="flags" value="target_required"> Perlu sasaran</label>
+    </fieldset>
+    <label>Kutipan persis dari komentar, satu per baris
+      <textarea name="quotes" rows="2"></textarea></label>
+    <label>Alasan singkat
+      <textarea name="rationale" rows="2"></textarea></label>
+    <div class="bar">
+      <button type="button" id="prev">Kembali</button>
+      <button type="button" id="save">Simpan draf</button>
+      <button type="submit" class="primary" id="next">Berikutnya</button>
+    </div>
+    <p><small>Jawaban hanya tersimpan di memori halaman. Simpan draf sebelum menutup halaman. Kirim hanya berkas jawaban akhir melalui saluran yang disetujui.</small></p>
+  </form>
+  <p id="error" role="alert"></p>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const form = el("review");
+let packet, rows, index = 0, elapsed = 0, since = null, dirty = false;
+const polar = label => label === "negative" || label === "positive";
+
+function timer() {
+  const now = performance.now();
+  if (since !== null) elapsed += now - since;
+  since = document.hidden || form.hidden ? null : now;
+}
+document.addEventListener("visibilitychange", timer);
+window.addEventListener("beforeunload", event => {
+  if (dirty) { event.preventDefault(); event.returnValue = true; }
+});
+
+function issue(row, i) {
+  if (!["positive","negative","neutral","indeterminate"].includes(row.label)) return "Pilih satu jawaban.";
+  if (polar(row.label) && !["implicit","explicit"].includes(row.explicitness)) return "Pilih tersurat atau tersirat.";
+  if (row.quotes.some(q => !q.trim() || !packet.items[i].text.includes(q))) return "Periksa kembali kutipan. Salin persis dari komentar.";
+  if (row.explicitness === "implicit" && (!row.quotes.length || !row.rationale.trim())) return "Berikan kutipan dan alasan untuk penilaian tersirat.";
+  if (row.label === "indeterminate" && (!row.flags.length || !row.rationale.trim())) return "Tandai alasan yang berlaku dan tulis penjelasan.";
+  return "";
+}
+function render() {
+  const row = rows[index];
+  form.reset();
+  el("error").textContent = "";
+  el("position").textContent = `Komentar ${index + 1} dari ${rows.length}`;
+  el("comment").textContent = packet.items[index].text;
+  form.elements.label.value = row.label || "";
+  form.elements.explicitness.value = row.explicitness || "";
+  for (const box of form.elements.flags) box.checked = row.flags.includes(box.value);
+  form.elements.quotes.value = row.quotes.join("\n");
+  form.elements.rationale.value = row.rationale;
+  el("prev").disabled = index === 0;
+  el("next").textContent = index === rows.length - 1 ? "Unduh jawaban" : "Berikutnya";
+  progress();
+  el("comment").focus();
+}
+function progress() {
+  el("expression").hidden = !polar(rows[index].label);
+  const done = rows.filter((r,i) => !issue(r,i)).length;
+  el("progress").value = done / rows.length;
+  el("count").textContent = `${done} lengkap`;
+}
+el("open").onclick = async () => {
+  try {
+    packet = JSON.parse(await el("packet").files[0].text());
+    if (!packet.reviewer || !packet.guide_sha256 || !packet.packet_id ||
+        !Array.isArray(packet.items) || !packet.items.length ||
+        !packet.items.every(i => typeof i.text === "string" && typeof i.id === "string")) throw Error();
+    rows = packet.items.map(i => ({id:i.id,label:null,explicitness:null,flags:[],quotes:[],rationale:""}));
+    const file = el("draft").files[0];
+    if (file) {
+      const draft = JSON.parse(await file.text());
+      if (draft.packet_id !== packet.packet_id || draft.reviewer !== packet.reviewer ||
+          draft.draft !== true || draft.responses.length !== rows.length ||
+          !rows.every((r,i) => r.id === draft.responses[i].id) ||
+          !Number.isInteger(draft.index) || draft.index < 0 || draft.index >= rows.length ||
+          !Number.isSafeInteger(draft.active_ms) || draft.active_ms < 0) throw Error();
+      rows = draft.responses;
+      index = draft.index;
+      elapsed = draft.active_ms;
+    }
+    el("start").hidden = true;
+    form.hidden = false;
+    render();
+    timer();
+  } catch {
+    index = elapsed = 0;
+    form.hidden = true;
+    el("start").hidden = false;
+    el("error").textContent = "Periksa paket dan kecocokan draf dengan paket ini.";
+  }
+};
+form.oninput = () => {
+  const values = new FormData(form);
+  const label = values.get("label");
+  if (!polar(label)) for (const choice of form.elements.explicitness) choice.checked = false;
+  rows[index] = {id:packet.items[index].id, label,
+    explicitness:polar(label) ? values.get("explicitness") : null,
+    flags:values.getAll("flags"), quotes:values.get("quotes").split("\n").filter(q => q.trim()),
+    rationale:values.get("rationale")};
+  dirty = true;
+  el("error").textContent = "";
+  progress();
+};
+function download(draft) {
+  timer();
+  const payload = {reviewer:packet.reviewer, packet_id:packet.packet_id,
+    active_ms:Math.round(elapsed), responses:rows};
+  if (draft) Object.assign(payload, {draft:true, index});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], {type:"application/json"}));
+  link.download = `${draft ? "draf" : "jawaban"}-${packet.packet_id.slice(0,12)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  dirty = false;
+}
+el("save").onclick = () => download(true);
+el("prev").onclick = () => { index--; render(); };
+form.onsubmit = event => {
+  event.preventDefault();
+  const problem = issue(rows[index],index);
+  if (problem) { el("error").textContent = problem; return; }
+  if (index < rows.length - 1) { index++; render(); return; }
+  const missing = rows.findIndex((r,i) => issue(r,i));
+  if (missing >= 0) { index = missing; render(); return; }
+  download(false);
+};
+</script>
+</html>

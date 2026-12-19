@@ -1,0 +1,40 @@
+name: capacity
+status: synthetic_unapproved
+assumptions: >-
+  Invented sensitivity inputs, not participant availability, observed rates or approved
+  thresholds. Each reviewer also validates every submitted family and praise control.
+  Each family duration covers its six texts and the comparison. Separate roles handle
+  writing, evidence, adjudication and administration. Independent binomial loads for
+  evidence per individual judgment and adjudication per paired text. Breaks add a
+  fraction of active hours to each role. Precision criteria come from the input plan.
+workload_seed: 20261223
+workload_replicates: 2000
+min_joint_budget_probability: 0.90
+required_contrasts: [C1, C2, C3]
+efforts:
+  - name: lighter
+    reviewer_a: {seconds_per_text: 30, validation_minutes_per_family: 4, validation_minutes_per_control: 0.5}
+    reviewer_b: {seconds_per_text: 40, validation_minutes_per_family: 5, validation_minutes_per_control: 0.75}
+    author_minutes_per_family: 15
+    author_minutes_per_control: 2
+    evidence_fraction_of_judgments: 0.15
+    evidence_minutes_per_judgment: 1
+    adjudication_fraction_of_texts: 0.10
+    adjudication_minutes_per_text: 2
+    administration_hours: 1
+    break_fraction_of_active_time: 0.10
+  - name: heavier
+    reviewer_a: {seconds_per_text: 45, validation_minutes_per_family: 6, validation_minutes_per_control: 1}
+    reviewer_b: {seconds_per_text: 60, validation_minutes_per_family: 8, validation_minutes_per_control: 1.5}
+    author_minutes_per_family: 25
+    author_minutes_per_control: 4
+    evidence_fraction_of_judgments: 0.35
+    evidence_minutes_per_judgment: 2
+    adjudication_fraction_of_texts: 0.25
+    adjudication_minutes_per_text: 4
+    administration_hours: 2
+    break_fraction_of_active_time: 0.20
+budgets:
+  - {name: minimum, reviewer_a: 2, reviewer_b: 2, author: 3, evidence: 1, adjudicator: 1, administration: 3, total: 10}
+  - {name: preferred, reviewer_a: 6, reviewer_b: 6, author: 8, evidence: 5, adjudicator: 4, administration: 3, total: 30}
+  - {name: expanded, reviewer_a: 20, reviewer_b: 20, author: 30, evidence: 20, adjudicator: 16, administration: 4, total: 100}

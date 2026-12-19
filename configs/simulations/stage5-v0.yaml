@@ -1,0 +1,17 @@
+name: stage5-v0
+generator_seed: 20261222
+replicates: 100
+draws: 10000
+seconds_per_review: [27.93, 27.93]
+half_width: [0.02, 0.05, 0.05]
+precision_probability: 0.90
+power: 0.80
+max_unsupported: 0.05
+max_invalid_draws: 0.05
+designs:
+  - {families: 4, controls: 8}
+  - {per_domain: 12, min_class_rows: 3, min_class_groups: 2}
+scenarios:
+  - {name: null_case, effects: [0, 0, 0], rejection: 0, shared: 0.65, seed_spread: 0.03}
+  - {name: candidate, effects: [0.02, 0.05, 0.05], rejection: 0, shared: 0.65, seed_spread: 0.03}
+  - {name: stress, effects: [0.02, 0.05, 0.05], rejection: 0.3, shared: 0.85, seed_spread: 0.05, cluster_size: 4, class_mix: [0.7, 0.05, 0.25], losses: [0.1, 0.4, 0.2], recall: [0.8, 0.58, 0.65]}

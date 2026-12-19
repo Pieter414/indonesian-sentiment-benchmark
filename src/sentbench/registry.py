@@ -33,8 +33,13 @@ def load_config(directory: str, name: str, schema):
 
 
 def resolve(name: str) -> tuple[ExperimentConfig, Dataset, tuple[Model, ...]]:
-    experiment = load_config("experiments", name, ExperimentConfig)
-    dataset = load_config("datasets", experiment.dataset, Dataset)
+    if name.startswith("reference-v0-"):
+        from .benchmark import resolve_reference
+
+        experiment, dataset = resolve_reference(name)
+    else:
+        experiment = load_config("experiments", name, ExperimentConfig)
+        dataset = load_config("datasets", experiment.dataset, Dataset)
     models = tuple(load_config("models", key, Model) for key in experiment.models)
     if len({(m.track, m.task) for m in models}) != 1:
         raise ValueError("Compare only systems with the same track and output task")

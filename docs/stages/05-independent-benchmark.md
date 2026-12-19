@@ -13,6 +13,7 @@
 | [Natural acquisition](05-natural-acquisition.md) | Can we draw an independent sample covering all five C1 domains? |
 | [Diagnostic construction](05-diagnostic-construction.md) | Which complete families support C2 and C3, and which controls test genuine praise? |
 | [Annotation quality and sample size](05-quality-statistics.md) | Is the guide ready, and which comparisons can the available reviewers support at the required precision? |
+| [Offline fieldwork](05-fieldwork.md) | How do we screen, draw, prepare blinded packets and reproduce adjudication and support checks? |
 
 ## Annotation Protocol v0.1
 

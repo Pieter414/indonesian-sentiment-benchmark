@@ -21,6 +21,8 @@ Current priorities: resolve Stage 4 permissions and verify the eligible freeze; 
 
 ## Remote
 
-The researcher runs commands directly on the GPU server from `~/nlp/` and pastes aggregate terminal output in chat. Provide copyable commands; no SSH handoff is needed. The server has two NVIDIA RTX 3060 GPUs with 12 GB of VRAM each. Verify free resources on the server before running.
+For authorized remote work, use `bash scripts/remote.sh` from the local repository. Run `status` first. The helper uses the locally configured SSH host and works in `~/nlp/` on the server. Check the revision, existing patches, free memory, disk and both RTX 3060 GPUs before starting. Preserve in-progress work and pinned environments. Never pull over a patched checkout or repeat a spent run.
 
-Stage 3 allows a baseline and a shuffled pass per classifier. Run both sequentially on the same free GPU with `CUDA_VISIBLE_DEVICES=0 uv run --no-sync` (substitute `1` for both passes if needed). Record run summaries in [research/experiment_log.md](research/experiment_log.md). See [scripts/README.md](scripts/README.md) for the handoff procedure.
+Use `run COMMAND ...` for short commands with safe output, `start NAME COMMAND ...` for persistent jobs, and `job NAME` to check completion. Retrieve only approved aggregates. When authentication or host verification fails, ask the researcher to resolve it locally. Never request passwords in chat or store them in the project. See the [remote workflow](scripts/README.md#remote-handoff).
+
+Stage 3 allows a baseline and a shuffled pass per classifier. Run both sequentially on the same free GPU with `CUDA_VISIBLE_DEVICES=0 uv run --no-sync` (substitute `1` for both passes if needed). Record run summaries in [research/experiment_log.md](research/experiment_log.md).

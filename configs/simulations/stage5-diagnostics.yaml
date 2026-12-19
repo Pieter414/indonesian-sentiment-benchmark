@@ -1,0 +1,20 @@
+name: stage5-diagnostics
+generator_seed: 20261220
+replicates: 2000
+draws: 10000
+seconds_per_review: [27.93, 27.93]
+half_width: [0.02, 0.05, 0.05]
+precision_probability: 0.90
+power: 0.80
+max_unsupported: 0.05
+max_invalid_draws: 0.05
+designs:
+  - {families: 4, controls: 8}
+  - {families: 10, controls: 10, min_families: 5}
+  - {families: 25, controls: 26, min_families: 10}
+  - {families: 50, controls: 50, min_families: 20}
+scenarios:
+  - {name: null_case, effects: [0, 0, 0], rejection: 0.1, shared: 0.65, seed_spread: 0.03}
+  - {name: candidate, effects: [0, 0.05, 0.05], rejection: 0.1, shared: 0.65, seed_spread: 0.03}
+  - {name: stress, effects: [0, 0.05, 0.05], rejection: 0.3, shared: 0.85, seed_spread: 0.05, recall: [0.8, 0.58, 0.65]}
+  - {name: reversal, effects: [0, -0.05, 0], rejection: 0.2, shared: 0.35, seed_spread: 0.02}

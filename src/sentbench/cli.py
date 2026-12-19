@@ -10,6 +10,7 @@ from polars.exceptions import PolarsError
 from . import evaluation, reporting
 from .artifacts import run_dir
 from .datasets.loaders import prepare
+from .fieldwork import Collection, Step
 from .registry import load_config, resolve
 from .schemas import Dataset, ReleasedModel
 
@@ -144,6 +145,116 @@ def analyze_trial(
     from .trial import analyze_trial as analyze
 
     typer.echo(json.dumps(analyze(verify=verify), indent=2, sort_keys=True))
+
+
+@app.command()
+def prepare_trial_ai():
+    """Prepare private packets for two separate OpenCode chats without human answers."""
+    from .trial_ai import prepare
+
+    typer.echo(json.dumps(prepare(), indent=2))
+
+
+@app.command()
+def freeze_trial_ai():
+    """Validate and fingerprint both OpenCode exports without revealing predictions."""
+    from .trial_ai import freeze_exports
+
+    freeze_exports()
+    typer.echo("Both AI exports verified and frozen.")
+
+
+@app.command()
+def freeze_trial_provisional(
+    verify: Annotated[bool, typer.Option(help="Check an existing freeze without writing.")] = False,
+):
+    """Freeze private P05a working labels from B, Astra and Sol without revealing votes."""
+    from .trial_provisional import freeze_provisional
+
+    typer.echo(json.dumps(freeze_provisional(verify=verify), indent=2))
+
+
+@app.command()
+def annotate_trial_ai():
+    """Validate the two OpenCode exports and print aggregate P05a comparisons offline."""
+    from .trial_ai import compare
+
+    typer.echo(json.dumps(compare(), indent=2, sort_keys=True))
+
+
+@app.command()
+def stage5(
+    run: Annotated[str, typer.Option(help="Coordinator folder under private/stage5.")],
+    step: Annotated[Step, typer.Option(help="Prepare or replay this step.")],
+    collection: Annotated[Collection, typer.Option()] = "natural",
+):
+    """Prepare private natural or diagnostic fieldwork without freezing a benchmark."""
+    from .fieldwork import run as prepare_stage5
+
+    typer.echo(json.dumps(prepare_stage5(run, step, collection), indent=2))
+
+
+@app.command()
+def stage5_schemas():
+    """Print JSON schemas for the coordinator's private input files."""
+    from pydantic import TypeAdapter
+
+    from .fieldwork import INPUTS
+
+    typer.echo(json.dumps({k: TypeAdapter(v).json_schema() for k, v in INPUTS.items()}, indent=2))
+
+
+@app.command()
+def simulate_stage5(
+    config: Annotated[str, typer.Option(help="Versioned plan in configs/simulations.")],
+):
+    """Print a reproducible synthetic precision study as aggregate JSON."""
+    from .planning import Plan, run
+
+    plan = load_config("simulations", config, Plan)
+    typer.echo(json.dumps(run(plan), indent=2, allow_nan=False))
+
+
+@app.command()
+def assess_capacity(
+    config: Annotated[
+        str, typer.Option(help="Staffing assumptions in configs/simulations.")
+    ] = "capacity",
+):
+    """Read a simulate-stage5 aggregate on stdin and compare staffing budgets."""
+    import sys
+
+    from .capacity import Capacity, assess
+    from .fieldwork import unique
+
+    assumptions = load_config("simulations", config, Capacity)
+    report = assess(assumptions, json.load(sys.stdin, object_pairs_hook=unique))
+    typer.echo(json.dumps(report, indent=2, allow_nan=False))
+
+
+@app.command()
+def benchmark_v0(
+    verify: Annotated[bool, typer.Option(help="Read and validate all server test splits.")] = False,
+):
+    """List existing public reference experiments. No model inference."""
+    from .benchmark import experiments, suite
+
+    spec = suite()
+    rows = []
+    for name, config in experiments(spec).items():
+        _, _, protocol, source = name.split("-")
+        if verify:
+            _, dataset, _ = resolve(name)
+            prepare(dataset)
+        rows.append(
+            {
+                "experiment": name,
+                "dataset": config.dataset,
+                "expected_rows": getattr(spec.sources[source], protocol),
+                "binary_rule": config.scoring.binary_rule,
+            }
+        )
+    typer.echo(json.dumps({"verified": verify, "models": spec.models, "splits": rows}, indent=2))
 
 
 @app.command()

@@ -90,6 +90,24 @@ The researcher confirmed that the licensing is acceptable for this study and req
 
 Keep the [D14](#2026-12-16--d14--evidence-for-public-dataset-use) evidence requirements. Record the basis for Twitter and hotel reviews privately alongside the original file hashes and mapping. [Compare the four-source audit](../scripts/README.md#audit-all-four-sources) with the verified `prep01` run before reviewing a freeze. Use the same three cached inputs and leave all near matches pending for this comparison. Only SmSA supplies controlled supervision.
 
+## 2026-12-19 · D18 · Provisional P05a labels with one human reviewer
+
+The researcher requested a private working freeze while reviewer A is pending.
+At rule selection, B's export had passed validation and the Astra and Sol exports
+had been frozen. No agreement statistics or individual votes were used to choose
+the rule. This exploratory snapshot is separate from [D15](#2026-12-16--d15--stage-5-methodology).
+
+For each synthetic trial item, accept B's positive, neutral or negative response
+only if at least one model agrees. The two related models may share errors, so
+their votes alone cannot override B. Retain all three votes and every unresolved
+item, including any `indeterminate` response by B. Freeze sentiment only.
+
+Use this snapshot for private workflow development. Keep it hidden from the
+reviewers and adjudicator until human adjudication is verified. Do not score
+contributors against their own votes or use these labels to estimate human
+reliability. F2 and F5 retain their original requirements. The trial and its
+scenario families remain excluded from the benchmark.
+
 ## Entry template
 
 ```text

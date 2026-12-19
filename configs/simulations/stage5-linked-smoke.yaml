@@ -1,0 +1,15 @@
+name: stage5-linked-smoke
+generator_seed: 20261224
+replicates: 12
+draws: 200
+seconds_per_review: [30, 40]
+half_width: [0.02, 0.05, 0.05]
+precision_probability: 0.90
+power: 0.80
+max_unsupported: 0.05
+max_invalid_draws: 0.05
+designs:
+  - {per_domain: 12, families: 4, controls: 8, min_class_groups: 2}
+scenarios:
+  - {name: shared_null, effects: [0, 0, 0], rejection: 0.2, shared: 0.5, seed_spread: 0.02, cross_domain_fraction: 0.5}
+  - {name: shared_effect, effects: [0.02, 0.05, 0.05], rejection: 0.2, shared: 0.65, seed_spread: 0.03, cross_domain_fraction: 1}
