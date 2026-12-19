@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Stage 5E | SentBench</title>
+<style>
+body{font:16px/1.5 system-ui;color:#163139;background:#f2f6f6;max-width:1100px;margin:3rem auto;padding:0 1rem}
+h1,h2{line-height:1.2}h2{margin-top:2rem}p{max-width:82ch}
+section{background:white;padding:1rem;border:1px solid #cddede;border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left}
+td,th{padding:.6rem;border-bottom:1px solid #e3eeee;vertical-align:top}
+small{display:block;color:#456168}code{overflow-wrap:anywhere}
+span{display:block;height:6px;width:6rem;background:#e3eeee;border-radius:4px}
+i{display:block;height:100%;background:#08776b;border-radius:4px}
+strong{color:#934014}
+</style><body><main><small>SENTBENCH &nbsp; / &nbsp; STAGE 5E</small>
+<h1>How much can the design detect?</h1>
+<p><strong>Synthetic planning only.</strong> Each row summarizes repeated hypothetical studies.
+No human labels, model predictions or test scores entered the simulation.</p>
+<p>stage5-v0 · 100 studies per scenario · 10,000 bootstrap draws per supported study</p>
+<p>C1: equal-domain macro-F1 difference. C2: sarcasm interaction. C3: implicit complaint interaction. Both interactions measure how much more negative recall drops in informal language relative to literal complaints. Power and precision include unsupported studies as failures. Interval widths and coverage use supported studies only. Ranges show 95% Wilson intervals for Monte Carlo rates. All bars use a 0–100% scale.</p>
+<p>Proposed targets: 80% power and 90% probability of support with half-width at most 2.0% for C1, 5.0% for C2 and 5.0% for C3. Large null rejection rates make apparent power unreliable.</p>
+<h2>32 submitted texts · 0.50 first-pass person-hours</h2><p>0 natural comments per domain · 4 family attempts · 8 praise controls. Time excludes writing, validation and adjudication.</p><section><table><thead><tr><th>Scenario</th><th>Effect</th><th>Supported</th><th>Power or false positive</th><th>Mean half-width</th><th>Support + precision</th><th>Coverage</th></tr></thead><tbody>
+<tr><th>null_case<small>C2</small></th><td>+0.0%</td><td>100/100</td><td>18.0%<span><i style='width:18.00%'></i></span><small>11.7% to 26.7%</small><small>false positive</small></td><td>12.9%<span><i style='width:12.85%'></i></span></td><td>5.0%<span><i style='width:5.00%'></i></span><small>2.2% to 11.2%</small></td><td>74.0%<span><i style='width:74.00%'></i></span><small>64.6% to 81.6%</small></td></tr>
+<tr><th>null_case<small>C3</small></th><td>+0.0%</td><td>100/100</td><td>14.0%<span><i style='width:14.00%'></i></span><small>8.5% to 22.1%</small><small>false positive</small></td><td>14.3%<span><i style='width:14.26%'></i></span></td><td>8.0%<span><i style='width:8.00%'></i></span><small>4.1% to 15.0%</small></td><td>82.0%<span><i style='width:82.00%'></i></span><small>73.3% to 88.3%</small></td></tr>
+<tr><td colspan='7'><strong>Any false rejection (null_case): 30/100</strong> · family-wise target ≤5%</td></tr>
+<tr><th>candidate<small>C2</small></th><td>+5.0%</td><td>100/100</td><td>8.0%<span><i style='width:8.00%'></i></span><small>4.1% to 15.0%</small><small>power</small></td><td>17.2%<span><i style='width:17.18%'></i></span></td><td>3.0%<span><i style='width:3.00%'></i></span><small>1.0% to 8.5%</small></td><td>85.0%<span><i style='width:85.00%'></i></span><small>76.7% to 90.7%</small></td></tr>
+<tr><th>candidate<small>C3</small></th><td>+5.0%</td><td>100/100</td><td>13.0%<span><i style='width:13.00%'></i></span><small>7.8% to 21.0%</small><small>power</small></td><td>16.8%<span><i style='width:16.79%'></i></span></td><td>5.0%<span><i style='width:5.00%'></i></span><small>2.2% to 11.2%</small></td><td>74.0%<span><i style='width:74.00%'></i></span><small>64.6% to 81.6%</small></td></tr>
+<tr><th>stress<small>C2</small></th><td>+5.0%</td><td>94/100</td><td>15.0%<span><i style='width:15.00%'></i></span><small>9.3% to 23.3%</small><small>power</small></td><td>19.1%<span><i style='width:19.08%'></i></span></td><td>15.0%<span><i style='width:15.00%'></i></span><small>9.3% to 23.3%</small></td><td>62.8%<span><i style='width:62.77%'></i></span><small>52.7% to 71.9%</small></td></tr>
+<tr><th>stress<small>C3</small></th><td>+5.0%</td><td>95/100</td><td>14.0%<span><i style='width:14.00%'></i></span><small>8.5% to 22.1%</small><small>power</small></td><td>16.8%<span><i style='width:16.75%'></i></span></td><td>17.0%<span><i style='width:17.00%'></i></span><small>10.9% to 25.5%</small></td><td>65.3%<span><i style='width:65.26%'></i></span><small>55.3% to 74.1%</small></td></tr>
+</tbody></table></section>
+<h2>60 submitted texts · 0.93 first-pass person-hours</h2><p>12 natural comments per domain · 0 family attempts · 0 praise controls. Time excludes writing, validation and adjudication.</p><section><table><thead><tr><th>Scenario</th><th>Effect</th><th>Supported</th><th>Power or false positive</th><th>Mean half-width</th><th>Support + precision</th><th>Coverage</th></tr></thead><tbody>
+<tr><th>null_case<small>C1</small></th><td>+0.0%</td><td>100/100</td><td>3.0%<span><i style='width:3.00%'></i></span><small>1.0% to 8.5%</small><small>false positive</small></td><td>7.7%<span><i style='width:7.69%'></i></span></td><td>0.0%<span><i style='width:0.00%'></i></span><small>0.0% to 3.7%</small></td><td>92.0%<span><i style='width:92.00%'></i></span><small>85.0% to 95.9%</small></td></tr>
+<tr><td colspan='7'><strong>Any false rejection (null_case): 3/100</strong> · family-wise target ≤5%</td></tr>
+<tr><th>candidate<small>C1</small></th><td>+2.0%</td><td>100/100</td><td>8.0%<span><i style='width:8.00%'></i></span><small>4.1% to 15.0%</small><small>power</small></td><td>7.8%<span><i style='width:7.78%'></i></span></td><td>0.0%<span><i style='width:0.00%'></i></span><small>0.0% to 3.7%</small></td><td>88.0%<span><i style='width:88.00%'></i></span><small>80.2% to 93.0%</small></td></tr>
+<tr><th>stress<small>C1</small></th><td>+2.0%</td><td>84/100</td><td>4.0%<span><i style='width:4.00%'></i></span><small>1.6% to 9.8%</small><small>power</small></td><td>7.7%<span><i style='width:7.68%'></i></span></td><td>0.0%<span><i style='width:0.00%'></i></span><small>0.0% to 3.7%</small></td><td>96.4%<span><i style='width:96.43%'></i></span><small>90.0% to 98.8%</small></td></tr>
+</tbody></table></section>
+<p>Generator seed 20261222 · bootstrap seed 20261215 · NumPy 2.5.5</p><code>abb78d1c0f9270c437e101837b0e3953dad02e71f0b60be80efbfc334cfb8aa7</code></main></body></html>

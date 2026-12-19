@@ -257,6 +257,421 @@ Preserve both original submissions and calculate agreement on all 60 paired resp
 
 **Annotation in progress · 2026-12-16.** The researcher reported that independent annotation is underway. The [analysis workflow](../scripts/README.md#stage-5-guide-trial-analysis) checks both final submissions against the distributed guide and packet identities. Preserve all 60 paired decisions, including `indeterminate`, for the pre-adjudication matrix and unweighted kappa. Keep the separate adjudication worksheet private. No human responses or estimates have been analyzed here.
 
+**Provisional snapshot · 2026-12-19.** The coordinator created and verified
+`private/prep-p05a/provisional-v1/` under [D18](decisions.md#2026-12-19--d18--provisional-p05a-labels-with-one-human-reviewer)
+from the original manifest, B's final submission and both previously frozen
+AI exports. The [offline check](../scripts/README.md#provisional-p05a-freeze-while-a-is-pending)
+verified coverage of all 60 trial IDs. Coverage includes unresolved items.
+No agreement results were displayed. Human adjudication and F2 remain pending;
+the snapshot is ineligible for F5.
+
+Working tree based on `d080d837c810502d50971be52f4fd4cfc3dd265e`. Git blob IDs at freeze:
+
+| File under `src/sentbench/` | `git hash-object` |
+| --- | --- |
+| `trial_provisional.py` | `0dd3d36c489a86777e188732526ed1bb9bee5aea` |
+| `trial_ai.py` | `9337f486d578e0c53a9dee0582aaf4fa2f8606c7` |
+| `trial.py` | `ead15df3ced315e4ec3004b998b901ed8aa2c953` |
+| `cli.py` | `64b76d628802a825cf55e033a0aef0a52980c0df` |
+
+## P05b · Public natural-source screen · 2026-12-16
+
+The [eligibility matrix](../docs/stages/05-source-eligibility.md) records a documentation review under [D15](decisions.md#2026-12-16--d15--stage-5-methodology) after Stage 4 closeout at `d080d83`. No source qualified for the C1 draw. The buyer-interaction deposits need evidence that they preserve individual exchanges. The product portion of the mixed-domain ASTE release explicitly derives from PRDECT-ID.
+
+No comments, submissions or item matches were examined. The [four-source freeze](#p04e--stage-4-closeout--2026-12-16) remains the reference for later authorized checks. F2 awaits both final exports, agreement before adjudication and guide review. F3 awaits authorized frames, precision and capacity. No allocation or protocol change.
+
+**Buyer-interaction follow-up · 2026-12-19.** The [revised screen](../docs/stages/05-source-eligibility.md#buyer-interactions)
+keeps both Zenodo deposits pending. Their metadata leaves the message unit and
+conversation keys unresolved. The Berrybenka study documents a relevant channel
+but does not establish a reusable original export. Exclude the generated MINT-E
+dialogues and the translated Indonesian MICCS test sets from C1. The coordinator
+has a draft request for documentation. No contact, download or sampling occurred.
+
+## P05c · First-pass workload sensitivity · 2026-12-19
+
+Exploratory planning under [D18](decisions.md#2026-12-19--d18--provisional-p05a-labels-with-one-human-reviewer).
+Use only B's recorded active time from the verified submission. No label analysis,
+agreement estimate or model evaluation. The unit is person-hours per 100 submitted
+texts, independent of how many survive review. Assume B's observed mean for one
+reviewer. Before checking the timer, set the other reviewer's time per judgment
+to 0.75, 1 or 1.5 times that mean. These are sensitivity assumptions, not observed
+bounds. The trial mix and timer behavior may differ from future fieldwork.
+
+Run `uv run --offline --no-sync python scripts/trial_workload.py` locally.
+Script blob `9be0e541e53b13a697d65e775c2a71b550602992`. Deterministic arithmetic,
+no sampling. Keep F3 open until reviewer capacity and statistical support are known.
+
+The form recorded 27.93 active minutes for 60 judgments, or 27.93 seconds per
+judgment. The timer stops on pause and when the tab is hidden. It can include
+idle time while visible. It does not measure effort per comment or time spent
+outside the form.
+
+| Assumed time per judgment for reviewer two relative to B | Combined first-pass person-hours per 100 texts |
+| --- | ---: |
+| 0.75 times | 1.36 |
+| Same | 1.55 |
+| 1.5 times | 1.94 |
+
+These scenarios cover two independent human readings per text. They exclude
+authoring, breaks, evidence review, adjudication and construction checks.
+Confirm available hours and task-specific timing before setting an allocation.
+No votes, model agreement or provisional labels entered the calculation.
+
+## P05d · Matched diagnostic rehearsal · 2026-12-19
+
+Exploratory construction check for [C2 and C3](../docs/research/hypotheses.md#matched-register-design-for-c2-and-c3).
+The coordinator recorded the event, target, outcome, facts, context and positive
+alternative for each scenario in `private/prep-p05d/scenarios.json` before drafting
+variants. Exclude all AI-written rehearsal material, including controls and related
+rewrites, from the benchmark. No trial answers or model predictions inform the drafts.
+
+Check that each scenario supplies the same six negative cells for both contrasts.
+Keep praise separate. Informal wording may shorten explicit complaints more than
+it shortens implied ones. A competing possibility is that all conditions shorten
+similarly. Count whitespace-delimited words, compare paired lengths and inspect
+punctuation and changes in meaning. These checks flag writing issues only. No
+sampling, inference, acceptance threshold or model scoring.
+
+**Rehearsal result.** The [offline check](../scripts/README.md#check-the-p05d-writing-rehearsal)
+(`scripts/check_diagnostics.py`, Git blob `5dc03eff7fdd76a08706a3e08ce375ea39799276`)
+found four complete draft families in `P05d-rehearsal-v1`. They contain 24
+complaints and eight separate praise controls. The following counts describe
+the draft wording, before any human review.
+
+| Intended condition | Informal shorter / pairs | Same length / pairs | Question marks, formal / texts | Question marks, informal / texts |
+| --- | ---: | ---: | ---: | ---: |
+| Explicit complaint | 2/4 | 2/4 | 0/4 | 0/4 |
+| Sarcastic complaint | 4/4 | 0/4 | 0/4 | 0/4 |
+| Implicit complaint | 4/4 | 0/4 | 2/4 | 2/4 |
+| Genuine praise | 1/4 | 3/4 | 0/4 | 0/4 |
+
+The informal challenge texts shortened more consistently than the explicit
+baselines. Question marks appeared only in implicit complaints, equally often
+in both registers. That pattern can signal condition but gives no evidence
+of a register effect. A wording review also flagged a possible shift from
+evaluating the result to blaming the person responsible, and a rhetorical
+question that could sound sarcastic. Private notes are in `private/prep-p05d/review.md`.
+
+The [author worksheet](../docs/stages/05-diagnostic-author-id.md) asks speakers
+to check these cues on fresh material. Keep the F1 contrasts unchanged. No
+rehearsal family has been independently validated or admitted to the benchmark.
+
+## P05e · Available-size precision check · 2026-12-19
+
+The researcher requested a first benchmark with existing resources. Use the
+Stage 4 reference splits, described by `configs/benchmarks/reference-v0.yaml`
+(blob `5489efd4025c0c8f57b57314da939e5ac8d519ef`). No new collection, training,
+model run, or admission to the independent benchmark. The guide trial and
+rehearsal determine **sizes only**. No observed predictions, agreement or
+class counts enter the C1–C3 simulation.
+
+**Before simulation.** Expect the available-size designs to miss the proposed
+precision or power targets, particularly with cluster losses. Strongly paired
+errors could instead narrow the differences. Simulate separate hypothetical
+studies with four independent six-cell families plus eight controls, or 12
+natural comments per domain. Neither population exists as validated gold.
+The trial timer supplies only a first-pass workload assumption.
+
+Run `sentbench simulate-stage5 --config stage5-smoke` for wiring, then
+`sentbench simulate-stage5 --config stage5-v0` on synthetic CPU arrays.
+Use 100 studies per scenario for the exploratory v0 check, 10,000 shared
+bootstrap draws per supported study, generator seed `20261222` and bootstrap
+seed `20261215`. Withhold recommendations from this small run. Treat 0.02
+and 0.05 as hypothetical effects and separately proposed half-widths for C1
+and C2/C3. Check power at 80%, support plus precision at 90%, unsupported
+studies at most 5%, and null family-wise rejection at most 5%. Withhold
+degenerate intervals and studies with more than 5% invalid draws. Review
+coverage and Monte Carlo uncertainty before considering any F3 decision.
+
+| Input | Git blob |
+| --- | --- |
+| `configs/simulations/stage5-smoke.yaml` | `ebc3f47df826518b08360fdf644673de0119532d` |
+| `configs/simulations/stage5-v0.yaml` | `fe7152f37598a287d105e1a3c070d603ee5daa9f` |
+| `src/sentbench/evaluation/contrasts.py` | `aae34c6f4be7c82b6644629717c68cbfce699a43` |
+| `src/sentbench/planning.py` | `89db1117034bc07275056cec849745e0397cda32` |
+
+**Numerical check and replay decision.** The initial four-family null simulation
+rejected at least one true null in 31 of 100 studies. Enumerating the 256 ordered
+resamples for each of the same studies gave 30 of 100. With so few families,
+the distribution is discrete. Repeat the same seeded check using integer
+totals for diagnostic tail comparisons to preserve ties. Enumeration uses
+exact bootstrap mass, whereas the simulation uses the registered Monte Carlo
+correction. Preserve the original protocol. After seeing the first run, add a
+90% conditional coverage screen for future exploratory recommendations. This
+screen is provisional and cannot qualify the design for confirmatory use.
+
+Replay blobs: `contrasts.py` `a9e946f48f3cf9d8d5adfd4aabcdfa97b02d8102`,
+`planning.py` `162cc8330218241429e8caa79a37a7c2f3fe5f11`,
+`scripts/check_stage5_null.py` `44612c59abe3276cec3d0468705dd11c5813d680`.
+
+**Replay result.** [Offline report](../docs/stages/05-precision.html), NumPy 2.5.5,
+[reproduction](../scripts/README.md#stage-5e-precision-study). The corrected null
+check and enumeration both rejected at least one diagnostic null in 30/100
+studies (Monte Carlo Wilson interval 21.9–39.6%). This exceeds the 5% target.
+Four hypothetical families support a workflow demonstration only.
+
+| Hypothetical design and effect | Mean 95% half-width | Support and desired precision | Rejected after Holm |
+| --- | ---: | ---: | ---: |
+| 60 natural comments, C1 +0.02 | 0.0778 | 0/100 | 8/100 |
+| Four families, C2 +0.05 | 0.1718 | 3/100 | 8/100 |
+| Four families, C3 +0.05 | 0.1679 | 5/100 | 13/100 |
+
+The candidate scenarios missed the proposed precision targets. Poor null
+calibration prevents interpreting the diagnostic rejection rates as reliable
+power. The C1 null rejected in 3/100 studies, with substantial uncertainty.
+These are design simulations only. No independent benchmark size was selected.
+The larger natural and diagnostic grids remain unrun. No public test predictions
+were made. Continue with the descriptive reference suite while F2–F5 stay open.
+
+### Reference v0 · Server verification passed · 2026-12-19
+
+The researcher applied `benchmark-v0.patch` and returned aggregate stdout from
+`uv run --offline --no-sync sentbench benchmark-v0 --verify`. The server reported
+`verified: true` for `nuansa_base`, `mdhugol` and `cardiff`. The eight split
+counts matched the [Stage 4 audit](#p04e--public02-verified--2026-12-16):
+
+| Test population | Official | Controlled | Scoring |
+| --- | ---: | ---: | --- |
+| SmSA | 500 | 492 | Three classes |
+| NusaX | 4,800 | 396 | Three classes |
+| IndoLEM fold 0 | 1,011 | 963 | Unrestricted binary |
+| PRDECT-ID full corpus | 5,400 | 5,333 | Unrestricted binary |
+
+The [suite](../configs/benchmarks/reference-v0.yaml) pins the `frozen01`
+manifest revision `fe41a7c8a54092efda223d98a43b59d5914449bc`. Verification
+was deterministic, with no inference, sampling or performance metrics.
+
+**Controlled SmSA preflight · 2026-12-19.** The follow-up server output confirmed
+HEAD `fe41a7c8a54092efda223d98a43b59d5914449bc` with `benchmark-v0.patch`
+SHA-256 `01f0fb6111b3fd0c3a075dc6826bc6a0a24f703e71b074e99d986401b1d3061a`,
+matching the local patch. `uv run --offline --no-sync sentbench validate
+--experiment reference-v0-controlled-smsa --tokenizers` reported 492 requested,
+492 eligible and zero excluded. Nuansa Base `66f8673` and mdhugol `80ccb4c`
+loaded BertTokenizerFast. Cardiff `f2f1202` loaded XLMRobertaTokenizerFast.
+At 20:14:17 server time, `nvidia-smi` showed both RTX 3060 devices idle
+(1 of 12,288 MiB in use each), `free -h` reported 57 GiB available, and
+`df -h .` reported 622 GiB available. Recheck the device before inference.
+Model weights and scores remain unverified for this run.
+
+**Before inference · `reference-v0-controlled-smsa`.** The researcher predicts
+Nuansa Base will lead mdhugol and Cardiff on three-class macro-F1. No effect
+size or mechanism was specified. Compare the observed ordering and paired
+differences with 95% group bootstrap intervals (10,000 draws, seed `20261215`).
+Incomplete coverage withholds the affected comparisons. Report truncation and
+failures. Nuansa reports SmSA training exposure, so this descriptive public
+comparison cannot establish independent transfer.
+
+Approved budget: one sequential pass per classifier on one free GPU, seed 42,
+batch size 8, maximum length 128, float32. No tuning or other splits.
+Run `sentbench predict --experiment reference-v0-controlled-smsa` followed by
+`sentbench report --run reference-v0-controlled-smsa`. Keep the run directory
+private and return aggregate metrics only.
+
+### Reference v0 · Controlled SmSA results · 2026-12-19
+
+The researcher ran the registered commands on GPU 0 and supplied the aggregate
+report from `results/reference-v0-controlled-smsa/report.md`. Each classifier
+scored all 492 eligible comments with no failures, exclusions or cache hits.
+The `torch_dtype` deprecation warning did not interrupt inference.
+
+| System | Macro-F1 | Accuracy | Negative recall | Negative FPR | Truncated | Macro-F1 on 486 common untruncated texts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nuansa Base | 0.9249 | 0.9451 | 0.9951 | 0.0417 | 6 | 0.9233 |
+| mdhugol | 0.8878 | 0.9207 | 0.9902 | 0.0556 | 0 | 0.8852 |
+| Cardiff | 0.8505 | 0.8943 | 0.9657 | 0.0660 | 1 | 0.8510 |
+
+| Paired macro-F1 difference | Estimate | Descriptive 95% interval |
+| --- | ---: | ---: |
+| Nuansa Base minus mdhugol | 0.0371 | [0.0039, 0.0719] |
+| Nuansa Base minus Cardiff | 0.0744 | [0.0345, 0.1172] |
+| mdhugol minus Cardiff | 0.0373 | [−0.0026, 0.0782] |
+
+All 10,000 paired draws across 492 groups were valid (seed `20261215`).
+Nuansa Base led as predicted. Both of its pairwise intervals exclude zero,
+although the lower bound against mdhugol is close to zero. The mdhugol–Cardiff
+gap is indistinguishable from sampling noise. These are individual descriptive
+intervals without multiplicity adjustment. The ordering persisted on the common
+untruncated subset. No paired intervals were reported for that subset.
+
+Retain this public reference result. The [exposure record](../docs/stages/04-public-datasets.md#released-system-exposure)
+documents Nuansa's reported SmSA training exposure. The controlled split cannot
+rule out prior exposure by released systems. No inference about C1–C3 follows.
+The one-pass budget is complete. Use saved aggregate class metrics for further
+inspection before considering additional inference.
+
+**Exploratory class breakdown.** The researcher recalled expecting the largest
+Nuansa advantage on neutral after sharing the class results. Only the overall
+winner prediction was recorded before inference. The first pasted block lacked
+a heading. Its confusion matrix reproduced mdhugol's reported macro-F1,
+accuracy and negative recall. The researcher supplied Cardiff's aggregate
+breakdown separately and recalled expecting neutral to be its weakest class.
+
+| Class | Nuansa Base F1 | mdhugol F1 | Cardiff F1 |
+| --- | ---: | ---: | ---: |
+| Negative | 0.9690 | 0.9573 | 0.9381 |
+| Neutral | 0.8514 | 0.7761 | 0.6944 |
+| Positive | 0.9544 | 0.9299 | 0.9190 |
+
+Source: `results/reference-v0-controlled-smsa/metrics.json`, `per_class` and
+`confusion`, same run as above. Using unrounded F1 values, the neutral
+difference divided by three accounts for 2.51 of the 3.71 macro-F1 points
+(67.5%). On 80 gold neutral texts, the counts predicted negative, neutral and
+positive were 9/52/19 for mdhugol and 7/63/10 for Nuansa. Neutral recall rose
+from 65.00% to 78.75% while precision fell from 96.30% to 92.65%. Of the 12
+net additional correct decisions, 11 came from neutral and one from negative.
+The aggregate tables cannot identify individual corrections or establish a
+paired class-specific confidence interval.
+
+Cardiff's matrix reproduced its 0.8505 macro-F1 and 440 correct decisions
+out of 492. It classified 50 of 80 neutral texts correctly, assigned 13 to
+negative and 17 to positive. It also classified five negative and nine positive
+texts as neutral. Its neutral precision was 78.13% and recall was 62.50%.
+All three systems had their lowest F1 on neutral. Gold neutral texts accounted
+for 17 of Nuansa's 27 errors, 28 of mdhugol's 39 and 30 of Cardiff's 52.
+Neutral F1 accounted for 70.3% of Nuansa's macro-F1 advantage over Cardiff.
+The matrices alone cannot identify the linguistic causes of the errors.
+
+### Reference v0 · Seven remaining splits approved · 2026-12-19
+
+**Before inference.** The researcher approved one sequential pass per classifier
+on one free server GPU for all seven remaining splits. The [RQ3 analysis plan](reference_v0.md)
+records the evidence already seen, exploratory predictions, counterexamples,
+source exposure, selection caveats and [execution order](../scripts/README.md#complete-reference-v0).
+Controlled SmSA is replay-only. No independent benchmark or C1–C3 change.
+
+Start with controlled and official NusaX, then both protocols for IndoLEM fold 0
+and PRDECT-ID, then official SmSA. Limit: 21 classifier passes, 55,209 example
+predictions, no tuning or automatic reruns. Same `frozen01`, three pinned models,
+inference seed 42, float32, batch 8, length 128. Use 10,000 paired connected-group
+draws with seed `20261215` for descriptive gaps. Report both binary decisions
+from one set of probabilities.
+
+Reproduce on the [controlled SmSA server base](#reference-v0--server-verification-passed--2026-12-19)
+with the additional `reference-v0-remaining.patch` (SHA-256
+`91252920ddb829d655217136a0dfa3bc8fe29ba830b4dd027a3f70968a546c3b`,
+plan Git blob `6a5386a521dedb685bd3f1483e4498f903ef3807`). Use
+`uv run --offline --no-sync python -m sentbench.reference_v0 check`, then
+`run` with the selected GPU. `replay` only reads saved runs and configuration.
+**Server preflight · 2026-12-19.** `bash scripts/remote.sh status` confirmed
+`fe41a7c8a54092efda223d98a43b59d5914449bc`, 57 GiB available RAM, 622 GiB
+free disk and two idle RTX 3060s with 11,909 MiB free each. No compute
+processes were listed. Both patch digests and the runner and suite blobs
+matched. Kept the patched checkout and pinned environment: Python 3.13.13,
+PyTorch 2.15.0, CUDA 13.2, Transformers 4.57.6, Tokenizers 0.22.2, NumPy
+2.5.5 and Polars 1.44.2, matching the saved controlled SmSA manifest.
+
+`check` verified controlled SmSA for replay and seven pending splits with
+the expected sizes. All three tokenizers loaded for controlled NusaX, with
+396/396 rows eligible. The offline Transformers Mistral regex warning on
+Cardiff was reviewed: `XLMRobertaTokenizerFast` uses Unigram with Metaspace.
+No tokenizer override was applied. Started at 22:59 WIB with:
+
+```bash
+bash scripts/remote.sh start ref-v0-seven-01 env CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 uv run --offline --no-sync python -m sentbench.reference_v0 run
+```
+
+### Reference v0 · Public results · 2026-12-19
+
+**Complete.** `ref-v0-seven-01` exited 0 at 23:01 WIB. All 55,209 new
+predictions succeeded across 21 passes with zero missing, failed or cached
+predictions. Controlled SmSA was replayed only. The `torch_dtype` deprecation
+and the Cardiff warning documented above did not interrupt inference. The
+approved budget is spent. No model, tokenizer, threshold or split changed.
+
+[Full aggregate tables](reference_v0_tables.md) · [Analysis plan](reference_v0.md) ·
+[Replay instructions](../scripts/README.md#complete-reference-v0)
+
+**Checks.** All 12 scoring reports matched the expected row counts. Recomputing
+accuracy and macro-F1 from the confusion matrices reproduced the scores.
+Language matrices summed to pooled NusaX counts; the shared untruncated subset
+and its complement reconciled for every system. Both binary rules used identical
+prediction and gold fingerprints within each run. The controlled SmSA replay
+matched the earlier scores. Reported intervals are individual descriptive
+95% paired connected-group intervals without multiplicity adjustment.
+
+**Offline reproduction.** Job `ref-v0-replay-01` ran `replay` with GPUs hidden
+and Hugging Face offline, exiting 0. The initial and replayed
+`results/reference-v0-summary.txt` had identical SHA-256
+`e86423f56b6450de8fb932943011c768cfeb8a6a74a0134ffaabe42fdb5b50c8`.
+The [table renderer](../scripts/reference_tables.py) (Git blob
+`c6786e1a2bb608020234a479b81c460476db8201`) regenerated the aggregate tables
+byte for byte, SHA-256 `41351449aab16558a86a3e3b6bb1869794c884b01f2777112e1fa2a965dd0509`.
+Gold, individual predictions, caches and job logs stayed on the server.
+
+#### RQ3: rankings across sources and languages
+
+Nuansa Base had the highest pooled macro-F1 in each source, protocol and
+scoring rule. No pair reversed its pooled ordering between controlled and
+official results within a source and rule. The uncertainty differs substantially:
+
+| Population | Nuansa Base | mdhugol | Cardiff | Nuansa minus nearest competitor [95% interval] |
+| --- | ---: | ---: | ---: | --- |
+| SmSA controlled | 0.9249 | 0.8878 | 0.8505 | 0.0371 [0.0039, 0.0719] |
+| SmSA official | 0.9236 | 0.8889 | 0.8504 | 0.0347 [0.0028, 0.0675] |
+| NusaX controlled | 0.6260 | 0.5887 | 0.5373 | 0.0373 [−0.0358, 0.1173] |
+| NusaX official | 0.7596 | 0.7123 | 0.6536 | 0.0473 [0.0293, 0.0656] |
+| IndoLEM controlled, unrestricted | 0.6938 | 0.5784 | 0.6772 | 0.0166 [−0.0162, 0.0499] |
+| IndoLEM official, unrestricted | 0.6782 | 0.5638 | 0.6699 | 0.0083 [−0.0235, 0.0408] |
+| PRDECT-ID controlled, unrestricted | 0.9764 | 0.9367 | 0.9321 | 0.0397 [0.0341, 0.0456] |
+| PRDECT-ID official, unrestricted | 0.9767 | 0.9375 | 0.9327 | 0.0392 [0.0336, 0.0448] |
+
+On official NusaX, Nuansa led in 10 of 12 languages by point estimate.
+Only Javanese, Ngaju and Sundanese had both of its pairwise intervals above
+zero. mdhugol led both competitors in Indonesian and Buginese, with individual
+intervals excluding zero. The other seven leads were indistinguishable from
+noise against at least one competitor. Equal-language macro-F1 was 0.7592,
+0.7050 and 0.6507 for Nuansa, mdhugol and Cardiff, respectively.
+
+On controlled NusaX, the same three language means were 0.5915, 0.5589 and
+0.5275. Nuansa led in four languages, mdhugol in six and Cardiff in two.
+The point leader changed across protocols for `bjn`, `eng`, `mad`, `min`,
+`nij` and `bbc`. All three controlled pooled gaps were indistinguishable
+from sampling noise. Only 9,594 of 10,000 draws retained all gold classes,
+versus all draws on official NusaX. There were 33 controlled groups, including
+three positive, versus 399 official groups. Languages share source texts.
+Treat these changes as descriptive. The overlapping populations and the shift
+from 24% to 60.6% neutral prevent isolating a causal effect of overlap filtering.
+
+#### Class contributions and shared errors
+
+Neutral had the lowest pooled F1 for all three classifiers on both SmSA splits
+and official NusaX. On official NusaX it was strictly lowest in 9, 8 and 10
+languages for Nuansa, mdhugol and Cardiff. On controlled NusaX it was strictly
+lowest in **zero** languages for every classifier. Positive had the lowest
+pooled F1 there (0.3607, 0.3333 and 0.3721). The small positive support makes
+these estimates sensitive to individual groups.
+
+Neutral contributed 0.0251 of the 0.0371 Nuansa–mdhugol gap on controlled
+SmSA and 0.0227 of 0.0347 on official SmSA. On official NusaX it contributed
+only 0.0130 of 0.0473. The SmSA observation therefore explains less of the
+official NusaX gap. All three systems missed 471 official NusaX rows, assigning
+the same wrong label on 297. Gold labels among the 471 were 169 negative,
+148 neutral and 154 positive. On controlled NusaX, 17 of 38 shared errors were
+positive and seven were neutral. These are row counts, including translations.
+
+#### Binary decisions and sensitivity
+
+On unrestricted IndoLEM fold 0, the Nuansa–Cardiff gaps were within sampling
+noise on both protocols. Official neutral output rates were 34.62%, 37.39%
+and 28.78%. With polarity-only scoring, official macro-F1 was 0.8946, 0.7736
+and 0.8132. The Nuansa–Cardiff gap rose to 0.0814 [0.0543, 0.1095].
+All-three errors fell from 247 to 33. These are two decisions on identical
+probabilities. Keep unrestricted scoring as the reference.
+
+On official PRDECT-ID, polarity-only scores were 0.9870, 0.9616 and 0.9617.
+The mdhugol–Cardiff ordering changed with the scoring rule, but their gaps
+were within noise for both rules and protocols. Nuansa reports training on
+the source. This full-corpus evaluation cannot establish unseen-domain transfer.
+
+Nuansa retained the highest pooled point estimate on every common untruncated
+subset. On official NusaX, truncation affected 257, 51 and 54 rows respectively;
+the 4,543 shared untruncated rows scored 0.7667, 0.7141 and 0.6653. No paired
+intervals were computed for these subsets.
+
+**Decision:** retain this descriptive RQ3 comparison. Report the language
+exceptions, exposure and class support alongside pooled rankings. Keep C1–C3
+and independent annotation unchanged. No new inference is authorized.
+
 ## Before the run
 
 ```text
