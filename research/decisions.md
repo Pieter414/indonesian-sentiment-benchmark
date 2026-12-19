@@ -108,6 +108,21 @@ contributors against their own votes or use these labels to estimate human
 reliability. F2 and F5 retain their original requirements. The trial and its
 scenario families remain excluded from the benchmark.
 
+## 2026-12-20 · D19 · Additional source review
+
+The researcher confirmed that the permissions are acceptable for continuing
+the study. Apply the existing scope: private university research, with public
+code and permitted aggregates. Record this as the researcher's assessment.
+No new third-party grant or institutional decision accompanied it.
+
+Continue [Stage 4 extension preparation](../docs/stages/04-extensions.md)
+and the [Stage 5 source review](../docs/stages/05-source-eligibility.md).
+Use published terms as evidence where they cover the proposed use. Record
+the applicable terms, restrictions and remaining gaps privately by revision.
+Do not infer permission to redistribute comments. Keep the [F1 checks](../docs/stages/05-natural-acquisition.md#screen-a-corpus-revision)
+for reviewer access, reannotation, privacy, sampling and independence.
+The decision changes no source membership, benchmark freeze or compute budget.
+
 ## Entry template
 
 ```text

@@ -2,16 +2,23 @@
 
 [`datasets.extensions`](../../src/sentbench/datasets/extensions.py) accepts invented examples only. It has no downloader, raw column mapping, approval switch, or training split. It leaves `frozen01` unchanged. The [expansion review](../research/benchmark-expansion.md#candidate-datasets) lists the evidence still needed for each source.
 
-## Permission check · 2026-12-19
+## Permission check · 2026-12-20
+
+[D19](../../research/decisions.md#2026-12-20--d19--additional-source-review) records the researcher's approval to proceed. The table separates published terms from the remaining checks for each revision.
 
 | Source | Metadata rechecked | Decision |
 | --- | --- | --- |
-| Nuansa | [GitHub releases](https://api.github.com/repos/0xrsydn/nuansa/releases) returned an empty list. The [Forgejo API](https://git.rasyidanaf.com/api/v1/repos/0xrsydn/nuansa/releases) returned HTTP 403 on recheck. | No newly verified distribution. Keep the [four metrics](../research/benchmark-expansion.md#nuansa-evaluation-suite) author-reported. Request evidence of rights and historical membership before obtaining comments. |
-| Indonglish | [Repository metadata](https://api.github.com/repos/laksmitawidya/indonglish-dataset) returned a null license field. | Obtain explicit corpus terms and establish platform rights. |
-| ID-SMSA v3 | [DataCite](https://api.datacite.org/dois/10.17632/tn4vzs8tdw.3) lists CC BY 4.0. | Resolve platform rights, target interpretation and conflicting published totals. |
-| Mobile reviews | [Pinned license](https://github.com/Ricco48/Multilabel-Sentiment-and-Emotion-Dataset-from-Indonesian-Mobile-Application-Review/blob/8165edda470bb5ed33c43307c29eff16ed7888f9/LICENSE) specifies CC BY-NC-ND 4.0. | Establish permitted processing and sharing, then check sampling and label compatibility. |
+| Nuansa | [GitHub](https://api.github.com/repos/0xrsydn/nuansa/releases) and [Forgejo](https://git.rasyidanaf.com/api/v1/repos/0xrsydn/nuansa/releases) both returned empty release lists. The previous Forgejo request returned HTTP 403. | No verified release of the historical inventories. Keep the [four metrics](../research/benchmark-expansion.md#nuansa-evaluation-suite) author-reported. Request evidence of rights and historical membership before obtaining comments. |
+| Indonglish | [Repository metadata](https://api.github.com/repos/laksmitawidya/indonglish-dataset) returned a null license field. The [pinned README](https://github.com/laksmitawidya/indonglish-dataset/blob/6252170e6d24971ebbde1d1e4d69ae3c02c82c21/README.md) gives citation instructions. [SEACrowd](https://huggingface.co/datasets/SEACrowd/indonglish) lists the license as unknown. | Obtain explicit corpus terms and establish platform rights. |
+| ID-SMSA v3 | [DataCite](https://api.datacite.org/dois/10.17632/tn4vzs8tdw.3) lists CC BY 4.0. The [authors](https://pmc.ncbi.nlm.nih.gov/articles/PMC12099772/) report anonymization and acknowledge the original authors' ownership of tweets. | Verify the basis for X text reuse, grouping without conversation IDs and the financial sentiment target. The paper explains the two totals below. |
+| Mobile reviews | [Pinned license](https://github.com/Ricco48/Multilabel-Sentiment-and-Emotion-Dataset-from-Indonesian-Mobile-Application-Review/blob/8165edda470bb5ed33c43307c29eff16ed7888f9/LICENSE) specifies CC BY-NC-ND 4.0. The [authors](https://pmc.ncbi.nlm.nih.gov/articles/PMC10520292/) specify research only, no trading and removal of identifying details. | Consider only private noncommercial evaluation. Verify reviewer access, Play terms and the compatibility of the sentiment guide. Exclude this processed release from C1. |
 
-No files containing comments were inspected. None of these sources has cleared record-level independence or private reuse. Replace a staging assumption with a raw field mapping only after reviewing authorized provenance and fixtures.
+No corpus files were inspected. No new candidate has passed the record-level checks. Confirm actual column names, spelling and label encoding against authorized fixtures before connecting an import.
+
+### Units and use restrictions
+
+- **ID-SMSA:** use one Indonesian `Sentence` and its `Sentiment` per tweet ([Table 2 and Figure 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12099772/)). The reported 1,769 positive, 733 neutral and 786 negative tweets total 3,288. Table 3 counts 4,363 stock mentions because tweets can name several stocks. Never expand a tweet into one scored item per stock. Keep translations linked. The authors removed disagreements and replaced handles, URLs and hashtags. Treat the result as an agreement-selected finance evaluation.
+- **Mobile:** the [paper, Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC10520292/) describes `content`, `Sentiment` and `Emotion`. Score only `Sentiment` from `content`. The authors split reviews by rating during preparation, removed emoji and report translation during annotation. [CC BY-NC-ND 4.0 §§1–3](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en) permits producing and reproducing adaptations for noncommercial use within the licensor's rights. It does not permit providing adapted material to the public. Keep adapted text private and limit reporting to permitted aggregates.
 
 ## Staging contract
 
