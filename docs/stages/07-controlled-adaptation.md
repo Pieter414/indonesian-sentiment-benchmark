@@ -20,6 +20,8 @@ Track B compares pretrained model packages under shared supervision. A smaller o
 
 Fit the majority rule and TF-IDF vocabulary on training examples only. Fix the lexical feature ranges and classifier search before test access. Train a sentiment head for each encoder. Reserve embedding-tuned SEA-LION checkpoints for Track C.
 
+Before the pilots, check the [encoder review](../research/benchmark-expansion.md#track-b-controlled-adaptation) for weight formats, tokenizer requirements, and runtime constraints. The proposed extensions leave B02–B08 and the [primary contrasts](../research/hypotheses.md) unchanged.
+
 ## Proposed training defaults
 
 | Setting | Value before development feasibility checks |

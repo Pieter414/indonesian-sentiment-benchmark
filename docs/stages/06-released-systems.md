@@ -15,7 +15,7 @@ Track A asks which released system works best without further training. Freeze t
 | A05 | Indonesian BERT | [mdhugol/indonesia-bert-sentiment-classification](https://huggingface.co/mdhugol/indonesia-bert-sentiment-classification) |
 | A06 | Indonesian RoBERTa | [w11wo/indonesian-roberta-base-sentiment-classifier](https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier) |
 
-Consider [clapAI/modernBERT-large-multilingual-sentiment](https://huggingface.co/clapAI/modernBERT-large-multilingual-sentiment) in a later release after verifying its task, labels, and training provenance.
+The [Track A integration plan](../research/benchmark-expansion.md#assemble-track-a-from-verified-components) covers reusing v0 predictions, adding A02 and A06, and deriving A03 from A01 and A02 alone. The [checkpoint review](../research/benchmark-expansion.md#track-a-released-sentiment-systems) lists the remaining provenance checks for optional clapAI classifiers.
 
 ## Admission and execution
 

@@ -6,7 +6,17 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 **[Stage 4 complete](stages/04-public-datasets.md).** The [four-source audit](../research/experiment_log.md#p04e--public02-verified--2026-12-16) and [private Track B supervision freeze](../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
-**[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The coordinator protocols cover [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md). The final guide and allocation await trial review and feasibility evidence.
+**[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The [first-pass workload estimate](../research/experiment_log.md#p05c--first-pass-workload-sensitivity--2026-12-19) uses one form timer. The final guide and allocation await independent review and capacity checks. See [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md).
+
+**[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both buyer-interaction leads.
+
+**[C2 and C3 writing rehearsal](../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19).** Use the [Indonesian author worksheet](stages/05-diagnostic-author-id.md) for fresh scenarios. Keep it separate from reviewer packets. The rehearsal texts are excluded from evaluation.
+
+**[Reference benchmark v0 complete](../research/experiment_log.md#reference-v0--public-results--2026-12-19).** [Aggregate tables](../research/reference_v0_tables.md) cover the three classifiers, four public sources and both protocols. Pooled rankings were stable across protocols, but the highest macro-F1 changed hands in six NusaX languages. See the [analysis plan](../research/reference_v0.md) and [offline replay](../scripts/README.md#complete-reference-v0).
+
+The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
+
+**Developer workflows:** [Stage 4 synthetic adapters](stages/04-extensions.md) · [Stage 5 coordinator instructions](stages/05-fieldwork.md) · [Offline Indonesian sentiment form](stages/05-review-id.html). Use invented inputs until the relevant permissions and freezes are in place.
 
 ## Research design
 
@@ -16,6 +26,7 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 | [Hypotheses and predictions](research/hypotheses.md) | What evidence would challenge our expectations? |
 | [Evaluation protocol](research/protocol.md) | What comparisons are valid, and which decisions remain open? |
 | [Feasibility review](research/feasibility.md) | What could we verify, and what would block each study? |
+| [Benchmark expansion plan](research/benchmark-expansion.md) | Which Nuansa results can we reproduce, and which datasets and models should we consider after v0? |
 | [Literature survey](research/literature/survey.md) | Which sources inform the design? |
 | [Prior-work comparison](research/literature/comparison.md) | What still needs a novelty check? |
 

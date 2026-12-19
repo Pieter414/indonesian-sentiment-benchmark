@@ -22,6 +22,10 @@ Preserve each source's task definition. Maintain an official protocol for publis
 | [IndoLEM sentiment](https://github.com/indolem/indolem/blob/777fdc680cfa85243f08e60045e3d34ca49756ed/sentiment/README.md) | Binary sentiment | Mixed Twitter and hotel reviews. Evaluate fold 0 separately from PRDECT-ID. |
 | [Original Nuansa evaluation sets](https://git.rasyidanaf.com/0xrsydn/nuansa/src/branch/main/docs/BENCHMARK_REPORT.md) | Varies by set | Reproduce only when authorized files and the exact protocol are available. Otherwise mark unreplicated. |
 
+See the [Nuansa reproduction review](../research/benchmark-expansion.md#nuansa-evaluation-suite) and [candidate dataset audit](../research/benchmark-expansion.md#candidate-datasets) before proposing additions. The four-source freeze stays unchanged.
+
+Exercise the [optional adapters](04-extensions.md) on synthetic inputs. They use separate evaluation inventories and cannot add supervision to `frozen01`.
+
 For each source, record its revision, license, split origin, class counts, group counts, fields, and permitted uses. Label reconstructed splits separately.
 
 The [source contracts](../../src/sentbench/datasets/public.py) pin the raw repositories separately from the [Hub metadata revisions](../../manifests/public/stage1-candidates.toml). Confirm the [corpus terms](../research/feasibility.md#public-sources) and authorized input fingerprints before freezing. A cached file's checksum establishes its identity across runs, not its provenance.
