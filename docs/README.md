@@ -12,7 +12,7 @@ The [F2 coordinator checklist](stages/05-f2-review.md) covers agreement,
 evidence review, adjudication and the guide decision. Keep it separate
 from the distributed handout. Wait for both final human exports.
 
-**[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both buyer-interaction leads.
+**[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [ranked acquisition plan](stages/05-buyer-acquisition.md) covers buyer interactions and customer-service chats. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both Zenodo deposits.
 
 **[C2 and C3 writing rehearsal](../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19).** Use the [Indonesian author worksheet](stages/05-diagnostic-author-id.md) for fresh scenarios. Keep it separate from reviewer packets. The rehearsal texts are excluded from evaluation.
 
