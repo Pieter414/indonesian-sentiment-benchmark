@@ -53,6 +53,53 @@ Use comparable search opportunities. Freeze evaluation cadence, optimizer detail
 
 The proposed grid contains `7 × 3 = 21` search runs and `7 × 3 = 21` selected-configuration runs. The planned total is 42 transformer runs, excluding smoke checks, pilots, classical models, retries, and extensions.
 
+## Development pilots · 2026-12-20
+
+**Scope.** Two one-epoch feasibility runs, B02 then B06 on the same free RTX
+3060. No test access, tuning, grid runs, classical fits or retries. Keep the
+[existing hypotheses](../research/hypotheses.md) and evaluation rules.
+The [pilot plan](../../configs/benchmarks/track-b-pilots.toml) fixes the
+supervision and file checksums; the [roster](../../src/sentbench/roster.py)
+supplies the Stage 1 model and tokenizer revisions. Require a clean checkout
+and locked environment. Keep all outputs in `private/training/track-b-pilots-v1/`.
+
+**Expectation.** Both models should fit in memory, learn the synthetic labels
+and reduce mean training loss from the first 32 to the last 32 updates.
+IndoBERT may reach higher validation macro-F1 after one epoch given its
+Indonesian pretraining. ModernBERT could compensate through transfer, or
+require more tokens per example. These pilots measure feasibility; one seed
+cannot establish a ranking or choose a model for the independent comparison.
+
+**Procedure.** In the isolated server checkout set `HF_HUB_OFFLINE=1` and use
+`uv run --offline --no-sync python -m sentbench.training ACTION`:
+
+1. `prepare` with CUDA hidden: check the four-source authorization records,
+   exact frozen SmSA IDs and content, eligibility and split separation.
+   Load only pinned files, with remote code disabled, weights-only loading
+   for IndoBERT and safetensors for ModernBERT. Discard the BERT pooler and
+   masked LM head. Audit token counts and clipping on training inputs only.
+2. `smoke` on one GPU: overfit six synthetic sentences for 48 updates.
+   Require falling loss, six correct decisions, finite nonzero gradients
+   and a strict checkpoint reload for each architecture. Reinitialize both
+   encoders and heads before development training.
+3. `pilot` on that GPU reserves both attempts before training. Use raw text,
+   each pinned tokenizer, right padding, 256 tokens including specials,
+   first-token hidden state, dropout 0.1 and a fresh linear three-class head
+   in canonical order. Fine-tune all layers using SDPA and BF16 autocast,
+   FP32 parameters and validation. Seed 42 fixes initialization and a common
+   shuffle of sorted IDs. AdamW (β = 0.9/0.999, ε = 1e-8) decays matrices
+   only. Accumulate microbatches of eight, divide summed cross-entropy by
+   the actual window size (32, final 24), clip global norm at 1.0 and make
+   329 optimizer steps. Warm up linearly for 33 steps to 2e-5 then decay
+   linearly to zero. Record synchronized fit time, peak PyTorch memory,
+   training loss, gradient norms, token counts and checkpoint hashes.
+4. Score the sole end-of-epoch checkpoint by validation argmax macro-F1.
+   Reload into a fresh model and require identical labels and absolute
+   probability differences ≤1e-6 on all 1,252 validation rows. Stop on any
+   error. Run `replay` with CUDA hidden to recompute metrics from private
+   probabilities without loading a model. Review costs before proposing the
+   grid; pilot checkpoints are excluded from final comparisons.
+
 ## Release 1 checklist
 
 - [ ] Every model uses identical eligible examples and a documented training budget.

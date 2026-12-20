@@ -847,6 +847,16 @@ controlled examples overlap. Nuansa reports exposure to all four sources,
 and RoBERTa reports SmSA fine-tuning. Keep the reference scoring rule,
 independent review of intent and the Stage 5 primary comparison unchanged.
 
+### Track B development pilots · planned 2026-12-20
+
+The [pilot protocol](../docs/stages/07-controlled-adaptation.md#development-pilots--2026-12-20)
+and [settings](../configs/benchmarks/track-b-pilots.toml) precede training.
+Can B02 and B06 learn on the same controlled SmSA supervision within one
+RTX 3060 each? Expect both to fit, reduce loss and reload consistently;
+IndoBERT may have a first-epoch advantage, although multilingual transfer
+and tokenizer differences could change the outcome. Seed 42, one epoch
+each. Development only. No changes to C1–C3 or the four-source freeze.
+
 ## Before the run
 
 ```text

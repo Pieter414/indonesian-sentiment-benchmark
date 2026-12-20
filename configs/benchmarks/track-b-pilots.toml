@@ -1,0 +1,34 @@
+name = "track-b-pilots-v1"
+seed = 42
+epochs = 1
+learning_rate = 2e-5
+effective_batch = 32
+micro_batch = 8
+length = 256
+weight_decay = 0.01
+warmup = 0.1
+clip = 1.0
+dropout = 0.1
+precision = "bf16"
+smoke_steps = 48
+
+[freeze]
+"summary.json" = "f1c09f09751d98c9545e5e87b5acedaa2646bb35d124b49a6e9f3a9ee4b512c3"
+"smsa.json" = "0658f6fcd1ff41a3a8e1583a267a526ffa396519f73f438eea59d34a8443ecd4"
+"track_b.json" = "657be1f768c023157bd4b9e158459ab33282ddbd1c23004d8a159de7006069d7"
+train = "c3eda0621e471eea14d372ae67ae20ad79ae9c73cb776d7a63c8481771bd30e3"
+validation = "fd87a520f61204f134f404d69b7389e42cf820445cbc90a9297941716cf10c55"
+
+[files.B02]
+"config.json" = "c40b372acbdfbde38aa225c6ffdd09d1076904f2445532e2bb7eb92f95fc5954"
+"special_tokens_map.json" = "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3"
+"tokenizer_config.json" = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+"vocab.txt" = "35cfc7be6dc3ec71102248722f352830a8fd89b5a5dadb83d70c2f7794ddbc11"
+"pytorch_model.bin" = "725fead20c01d47e0192426ac1474eff19e993b52b971c05bca5e96054be41f8"
+
+[files.B06]
+"config.json" = "1609d59e627c33eaed524b4f01e546d42e84190a079a5a5ded84b212c41c324f"
+"special_tokens_map.json" = "ea97ecdbcc73713039d8d64dbb05e3689495c96657fbd9a18f5bed381be81049"
+"tokenizer_config.json" = "3cd2017ff46d0a527e5d39cae39272eccfa1f19bb9f89b05d166aab2e38354e2"
+"tokenizer.json" = "9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1"
+"model.safetensors" = "340ac08b74eef0d7bdec2d7981a6a3d4249bf0e6aab60634b72ad02c2b8023a9"
