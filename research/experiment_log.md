@@ -274,6 +274,22 @@ Working tree based on `d080d837c810502d50971be52f4fd4cfc3dd265e`. Git blob IDs a
 | `trial.py` | `ead15df3ced315e4ec3004b998b901ed8aa2c953` |
 | `cli.py` | `64b76d628802a825cf55e033a0aef0a52980c0df` |
 
+**F2 preparation · 2026-12-20.** After the public Track A and B analyses,
+reviewed [guide v0.1](../docs/stages/05-annotation-id.md) and prepared the
+[coordinator checklist](../docs/stages/05-f2-review.md). No human answers,
+provisional labels or AI votes were opened for this preparation. The handout
+still matches `54beac1`. The request rule may obscure an evaluation in a
+genuine question. Review both directions of the neutral–negative boundary
+and separate missing context from equally supported interpretations.
+These are concerns about wording, not observed annotation errors.
+
+The [offline workflow](../scripts/README.md#stage-5-guide-trial-analysis)
+now records directional counts, separates agreed and adjudicated unresolved
+cases, and checks implicit evidence and explicitness notes independently
+of the sentiment worksheet. Tested with invented submissions only. Keep
+both human exports and the pre-adjudication results intact. Guide changes,
+any necessary fresh retest and the F2 decision remain pending.
+
 ## P05b · Public natural-source screen · 2026-12-16
 
 The [eligibility matrix](../docs/stages/05-source-eligibility.md) records a documentation review under [D15](decisions.md#2026-12-16--d15--stage-5-methodology) after Stage 4 closeout at `d080d83`. No source qualified for the C1 draw. The buyer-interaction deposits need evidence that they preserve individual exchanges. The product portion of the mixed-domain ASTE release explicitly derives from PRDECT-ID.

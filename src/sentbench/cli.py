@@ -150,6 +150,14 @@ def analyze_trial(
 
 
 @app.command()
+def verify_trial_review():
+    """Check the separate P05a evidence review after human adjudication."""
+    from .trial import verify_trial_review as verify
+
+    typer.echo(json.dumps(verify(), indent=2, sort_keys=True))
+
+
+@app.command()
 def prepare_trial_ai():
     """Prepare private packets for two separate OpenCode chats without human answers."""
     from .trial_ai import prepare

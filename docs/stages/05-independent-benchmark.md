@@ -4,7 +4,7 @@
 
 **Methodology recorded · 2026-12-16 · [D15](../../research/decisions.md#2026-12-16--d15--stage-5-methodology).** [F1](#freeze-sequence) covers the design. The final guide, source approvals, sample sizes and benchmark inventory remain open.
 
-**Independent guide trial in progress.** [Annotation Protocol v0.1](#annotation-protocol-v01) is provisional. The [Indonesian reviewer guide](05-annotation-id.md) is the handout. Wait for both final submissions before [analyzing agreement and adjudicating](../../scripts/README.md#stage-5-guide-trial-analysis).
+**Independent guide trial in progress.** [Annotation Protocol v0.1](#annotation-protocol-v01) is provisional. The [Indonesian reviewer guide](05-annotation-id.md) is the handout. Keep the [F2 checklist and ambiguity review](05-f2-review.md) with the coordinator. Wait for both final submissions before [analyzing agreement and adjudicating](../../scripts/README.md#stage-5-guide-trial-analysis).
 
 ## Priorities after the public comparisons
 

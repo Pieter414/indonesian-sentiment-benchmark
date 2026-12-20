@@ -631,7 +631,7 @@ The smoke test checks wiring only. Selection requires a joint report covering th
 
 ## Stage 5 guide trial analysis
 
-Wait for both final exports. Run this offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:
+Wait for both final exports. Follow the [F2 coordinator checklist](../docs/stages/05-f2-review.md) offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:
 
 ```text
 manifest.json
@@ -647,11 +647,21 @@ git hash-object src/sentbench/trial.py
 uv run --offline --no-sync sentbench analyze-trial
 ```
 
-The command checks guide v0.1, the 60-item inventory, each assigned packet, exact response coverage and required evidence. It matches the two different presentation orders by item ID. If validation fails, resolve the problem privately before comparing answers. Never fill missing answers yourself.
+The command checks that all three files exist before reading any of them. It validates the manifest's guide v0.1 identity, the 60-item inventory, each assigned packet, exact response coverage and required evidence. It matches the two different presentation orders by item ID. If validation fails, resolve the problem privately before comparing answers. Never fill missing answers yourself. Preserve any pre-existing analysis with its original code revision. Do not replace a locked report to change versions.
 
 The terminal prints aggregates only. Under `private/prep-p05a/analysis/`, `inputs.json` binds the original file hashes, `summary.json` records pre-adjudication statistics and `paired.json` aligns all responses for checking evidence, including agreements. Repeating the command checks the originals and preserves your worksheet.
 
 Read the matrix with A as rows and B as columns. Unweighted Cohen's kappa and raw agreement include all four outcomes. A `null` kappa means expected agreement is one. The explicitness denominator includes only pairs where both reviewers chose a polarity. Category rates describe these constructed items. Flag counts can overlap. Mean seconds per item divides each form's total active time by 60.
+
+`directions.A_negative` counts A negative with B neutral. `B_negative` reverses those roles. Each `rate` uses all 60 pairs. Each `implicit_rate` uses only the cases in that direction and is `null` for an empty denominator.
+
+### Record the evidence review
+
+After recording agreement, open `analysis/review.json` alongside `analysis/paired.json` privately. Keep `inputs`, both reviewer keys and all opaque IDs intact. Replace the `null` values as follows:
+
+- For each judgment under `implicit.A` and `implicit.B`, enter `[]` after checking it if no issue applies, or list distinct issue codes. Check agreements too. Record `unsupported_stance` for a quote that fails to support the author's attitude, `weak_rationale` for a missing logical connection, `invented_fact` or `missing_target` for unsupported assumptions, `keyword_only` or `event_only` for reliance on one cue or the event alone, and `neutral_plausible` for an equally plausible neutral reading.
+- For each ID under `explicitness_notes`, explain the explicit versus implicit disagreement in a nonempty private note. Do not change either label.
+- Record active time separately in `evidence_seconds` and `adjudication_seconds` as nonnegative whole seconds, without double counting. Use zero for a task with no cases. Leave pending work incomplete.
 
 ### Adjudicate after recording agreement
 
@@ -671,9 +681,10 @@ Choose `negative`, `neutral`, `positive` or `indeterminate`. Use `explicit` or `
 
 ```bash
 uv run --offline --no-sync sentbench analyze-trial --verify
+uv run --offline --no-sync sentbench verify-trial-review
 ```
 
-The first successful check records `adjudicated.json` separately. It rejects later changes to the worksheet. The unresolved count includes both agreed indeterminate responses and indeterminate adjudications. Report only the aggregate output and code revision. Keep the entire trial out of the benchmark.
+The first command records `adjudicated.json` separately. The unresolved count includes both agreed indeterminate responses and indeterminate adjudications. The second command checks the original analysis and verified decisions, then checks coverage of all implicit judgments and explicitness disagreements. It binds `reviewed.json` to both completed worksheets. Each command rejects later edits to its verified worksheet. Keep the records private, including notes and small cells. Only share approved aggregates and the code revision. Complete the [guide decision](../docs/stages/05-f2-review.md#record-a-guide-decision) separately. Keep the entire trial out of the benchmark.
 
 ### Optional P05a comparison with GPT-6.3 Astra and GPT-6.2 Sol
 

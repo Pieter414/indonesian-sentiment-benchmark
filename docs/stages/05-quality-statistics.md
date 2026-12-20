@@ -6,7 +6,7 @@ The 60-comment trial tests the guide. It can inform reviewer time, disagreement 
 
 ## Review independent annotations
 
-Wait for both final submissions. For the trial, use the [existing offline workflow](../../scripts/README.md#stage-5-guide-trial-analysis). Check packet identities, complete one-to-one ID coverage and required evidence before comparing responses. Preserve the originals. Missing answers require completion, never imputation.
+Wait for both final submissions. For the trial, use the [F2 coordinator checklist](05-f2-review.md) and [offline workflow](../../scripts/README.md#stage-5-guide-trial-analysis). Check packet identities, complete one-to-one ID coverage and required evidence before comparing responses. Preserve the originals. Missing answers require completion, never imputation.
 
 Report the following separately for the trial and each benchmark collection. Use all paired decisions before adjudication or eligibility filtering, including both reviewers' `indeterminate` decisions. For the trial the denominator is 60 items, not 120 responses.
 
