@@ -2,12 +2,12 @@
 
 [Stage 5](05-independent-benchmark.md) · [Acquisition rules](05-natural-acquisition.md) · [Stage 4 closeout](../../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16)
 
-**2026-12-20 · Documentation review · C1 pending.** [D19](../../research/decisions.md#2026-12-20--d19--additional-source-review) records researcher approval to continue. No new source qualifies for the draw. Buyer interactions are the main gap. One deposit counts live-commerce comments without establishing that it preserves their text. Another describes seller responses without distinguishing product discussions from reviews. The [request for the depositor](#documentation-request-for-the-depositor) covers both revisions.
+**2026-12-20 · Documentation review · C1 pending.** [D19](../../research/decisions.md#2026-12-20--d19--additional-source-review) records researcher approval to continue. No new source qualifies for the draw. The [ranked buyer and customer-service plan](05-buyer-acquisition.md) prioritizes Marketplace Comment because it reports individual text. The [request for the depositor](#documentation-request-for-the-depositor) also covers Live Commerce.
 
 | C1 domain, in assignment order | Best lead for documentation follow-up | What would settle the first open question? |
 | --- | --- | --- |
-| Delivery and customer service | Compass footwear reviews | Evidence that the collection and private reuse were authorized. The full review frame includes more than criticism. |
-| Buyer interactions | Indonesian Live Commerce, then Marketplace Comment | A field dictionary showing original individual messages, author roles, channel and session or thread keys. Counts, conversion features and seller replies alone do not qualify. |
+| Delivery and customer service | [Berrybenka for conversations](05-buyer-acquisition.md#customer-service-conversations), Compass for reviews | Verify that original customer turns survive and that the company can authorize reuse. Check Compass separately for platform rights and prior use. |
+| Buyer interactions | [Marketplace Comment, then KASKUS](05-buyer-acquisition.md#buyer-interactions) | A field dictionary showing original individual messages, author roles, channel and session or thread keys. Counts, conversion features and seller replies alone do not qualify. |
 | App and service reviews | IGAR v3 | An explanation of the review window and how to group edits or repeat exports after removal of review IDs. |
 | Product reviews | Bittersweet by Najla v1 | Platform-specific permissions and the rules for removing irrelevant and incomplete comments. |
 | General social media | Indonesia Lawyers Club v1 | Collection method, reply linkage and authority to retain a fixed private snapshot. |
@@ -56,10 +56,10 @@ Draft for the coordinator. No message has been sent.
 >
 > Kami sedang menilai kesesuaian dua koleksi untuk penelitian sentimen penulis dalam bahasa Indonesia. Pada tahap ini kami hanya memerlukan dokumentasi. Mohon tidak mengirimkan isi pesan, contoh percakapan, identitas pengguna, atau berkas data.
 >
-> 1. Untuk *Indonesian Live Commerce Interaction Dataset* (10.5281/zenodo.17221511), apakah tersedia teks asli setiap pesan penonton, atau hanya jumlah komentar dan ringkasan per sesi? Bagaimana sesi dipilih?
-> 2. Untuk *E-Commerce Marketplace Comment Dataset* (10.5281/zenodo.17173859), apakah pertanyaan dan pernyataan pembeli di ruang diskusi produk dapat dibedakan dari ulasan setelah pembelian? Apakah pesan tanpa balasan penjual tetap tercakup?
-> 3. Jika pesan individual tersedia, adakah kamus kolom yang menjelaskan bahasa, peran pengirim, kanal, kode sesi atau utas, dan hubungan antarbalasan? Bagaimana pesan disaring dan apakah ejaan serta tanda baca asli dipertahankan?
-> 4. Untuk setiap platform, adakah dokumen izin pengumpulan dan ketentuan penggunaan ulang yang mencakup penyimpanan terbatas, anotasi ulang oleh dua penilai dan satu penengah, evaluasi model, serta pelaporan agregat? Mohon informasi tentang batas penyimpanan dan kewajiban penghapusan.
+> 1. Untuk *E-Commerce Marketplace Comment Dataset* (10.5281/zenodo.17173859), apakah pertanyaan dan pernyataan pembeli di ruang diskusi produk dapat dibedakan dari ulasan setelah pembelian? Apakah pesan tanpa balasan penjual tetap tercakup?
+> 2. Untuk *Indonesian Live Commerce Interaction Dataset* (10.5281/zenodo.17221511), apakah tersedia teks asli setiap pesan penonton, atau hanya jumlah komentar dan ringkasan per sesi? Bagaimana sesi dipilih dan bagaimana peran pembeli dikenali?
+> 3. Jika pesan individual tersedia, adakah kamus kolom kosong yang menjelaskan bahasa, peran pengirim, kanal, kode pesan, kode sesi atau utas, dan hubungan antarbalasan? Bagaimana pesan disaring dan apakah ejaan serta tanda baca asli dipertahankan? Jika tersedia, mohon jumlah agregat pesan dan utas per kanal.
+> 4. Untuk setiap platform, adakah dokumen izin pengumpulan dan penggunaan ulang untuk riset akademik nonkomersial yang mencakup penyimpanan terbatas, penyamaran identitas, pemeriksaan duplikasi, anotasi ulang oleh dua penilai dan satu penengah, evaluasi model secara luring, serta pelaporan agregat? Mohon informasi tentang masa simpan, penarikan izin, dan penghapusan.
 >
 > Tautan ke dokumentasi atau keterangan singkat untuk masing-masing koleksi sudah cukup. Terima kasih atas bantuan Bapak/Ibu.
 

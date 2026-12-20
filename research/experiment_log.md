@@ -287,6 +287,16 @@ but does not establish a reusable original export. Exclude the generated MINT-E
 dialogues and the translated Indonesian MICCS test sets from C1. The coordinator
 has a draft request for documentation. No contact, download or sampling occurred.
 
+**Buyer and customer-service acquisition plan · 2026-12-20.** Under
+[D19](decisions.md#2026-12-20--d19--additional-source-review), the
+[ranked plan](../docs/stages/05-buyer-acquisition.md) puts Marketplace
+Comment first among the deposits because it reports text. Discussion
+coverage remains unknown. KASKUS has a possible partner licensing route.
+For support conversations, the Berrybenka study documents Indonesian
+chats before normalization. No reuse authorization for the original chats
+was established. No contact, dataset download, or overlap check occurred.
+F3 and C1 remain pending.
+
 ## P05c · First-pass workload sensitivity · 2026-12-19
 
 Exploratory planning under [D18](decisions.md#2026-12-19--d18--provisional-p05a-labels-with-one-human-reviewer).
