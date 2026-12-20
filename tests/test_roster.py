@@ -34,9 +34,7 @@ def test_offline_roster_keeps_candidates_and_training_separate(pins):
         system = a[key]
         assert system["tokenizer_revision"] == system["revision"]
         assert system["tokenizer_id"] == system["model_id"]
-        assert system["head_status"] == (
-            "unverified" if system["status"] == "candidate" else "verified"
-        )
+        assert system["head_status"] == "verified"
         assert system["output_index_to_label"] == (
             {"0": "positive", "1": "neutral", "2": "negative"}
             if key in {"A05", "A06"}
@@ -44,7 +42,7 @@ def test_offline_roster_keeps_candidates_and_training_separate(pins):
         )
     assert a["A02"]["revision"] == "520f21a378a9a95ec97ee7a8a37bbce88a24c802"
     assert a["A02"]["preprocessing"] == a["A01"]["preprocessing"]
-    assert a["A06"]["preprocessing"] is None
+    assert a["A06"]["preprocessing"] == a["A05"]["preprocessing"]
     assert set(b) == {f"B{i:02}" for i in range(9)}
     assert {entry["status"] for entry in b.values()} == {"requires_training"}
     assert b["B00"]["fit"] == b["B01"]["fit"] == "train_only"

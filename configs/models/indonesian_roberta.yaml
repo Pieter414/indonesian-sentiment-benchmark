@@ -1,0 +1,13 @@
+name: indonesian_roberta
+track: released_classifier
+adapter: hf_sequence_classifier
+model_id: w11wo/indonesian-roberta-base-sentiment-classifier
+revision: ac452dcb0f4966130bba44f4ee0013bb5d52c282
+tokenizer_id: w11wo/indonesian-roberta-base-sentiment-classifier
+tokenizer_revision: ac452dcb0f4966130bba44f4ee0013bb5d52c282
+task: sentiment_3class
+head_status: verified
+head_evidence: https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier/blob/ac452dcb0f4966130bba44f4ee0013bb5d52c282/README.md
+mapping_evidence: https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier/blob/ac452dcb0f4966130bba44f4ee0013bb5d52c282/config.json
+output_index_to_label: {0: positive, 1: neutral, 2: negative}
+preprocessing: {profile: raw, version: "1"}

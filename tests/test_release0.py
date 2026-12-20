@@ -102,6 +102,27 @@ def fake_heads(monkeypatch):
     return calls
 
 
+def test_new_track_a_smoke_uses_only_candidates_and_replays(fake_heads, monkeypatch, capsys):
+    for suffix in ("", "_shuffled"):
+        name = "track_a_smoke" + suffix
+        config, dataset, models = resolve(name)
+        baseline, fixture, _ = resolve("release0" + suffix)
+        assert dataset == fixture
+        assert config.inference == baseline.inference
+        assert config.models == ("nuansa_large", "indonesian_roberta")
+        for model, positive in zip(models, (2, 0), strict=True):
+            probs = [0.1, 0.1, 0.1]
+            probs[positive] = 0.8
+            assert align(model, "test", Output(probs, 3, False)).label == "positive"
+        inference.predict(name, name)
+    report(evaluate("track_a_smoke", comparisons=True))
+    monkeypatch.setattr(sys, "argv", ["release0", "--track-a", "--shuffled"])
+    release0.main()
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["shuffled"] == summary["replay"] == "passed"
+    assert set(summary["coverage"]) == {"nuansa_large", "indonesian_roberta"}
+
+
 def test_release0_replays_and_checks_order_cache_and_revisions(fake_heads, monkeypatch, capsys):
     baseline = inference.predict("release0", "release0")
     report(evaluate("release0", comparisons=True))

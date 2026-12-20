@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import subprocess
+from itertools import combinations
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
@@ -85,18 +86,24 @@ def check_replay(name: str) -> None:
         if not slices.equals(pl.read_parquet(target / "slices.parquet")):
             raise ValueError(f"{name}: offline replay changed slice rows")
         comparisons = json.loads((target / "comparisons.json").read_bytes())
-        if len(comparisons["pairs"]) != 3 or comparisons["withheld"]:
-            raise ValueError(f"{name}: incomplete three-system comparison")
+        pairs = [(p["left"], p["right"]) for p in comparisons["pairs"]]
+        expected = list(combinations(resolve(name)[0].models, 2))
+        if pairs != expected or comparisons["withheld"]:
+            raise ValueError(f"{name}: incomplete smoke comparison")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--track-a", action="store_true", help="Verify the two new classifiers")
     parser.add_argument("--shuffled", action="store_true", help="Also verify the second pass")
     args = parser.parse_args()
-    manifest, systems = check_run("release0")
-    check_replay("release0")
+    name = "track_a_smoke" if args.track_a else "release0"
+    manifest, systems = check_run(name)
+    check_replay(name)
     if args.shuffled:
-        other, shuffled = check_run("release0_shuffled")
+        other, shuffled = check_run(name + "_shuffled")
+        if other.models != manifest.models or other.dataset != manifest.dataset:
+            raise ValueError("Shuffled pass used different models or fixture")
         if manifest.environment != other.environment:
             raise ValueError("Shuffled pass used a different runtime or revision")
         for model, index in systems.items():

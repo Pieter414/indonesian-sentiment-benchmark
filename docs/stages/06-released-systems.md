@@ -17,6 +17,43 @@ Track A asks which released system works best without further training. Freeze t
 
 The [Track A integration plan](../research/benchmark-expansion.md#assemble-track-a-from-verified-components) covers reusing v0 predictions, adding A02 and A06, and deriving A03 from A01 and A02 alone. The [checkpoint review](../research/benchmark-expansion.md#track-a-released-sentiment-systems) lists the remaining provenance checks for optional clapAI classifiers.
 
+## A02 and A06 admission check · 2026-12-20
+
+**Scope:** the [reviewed synthetic fixture](03-correctness.md) only. The
+researcher requested GPU experiments after the two-stage replay passed.
+Use the [baseline](../../configs/experiments/track_a_smoke.yaml) and
+[shuffled](../../configs/experiments/track_a_smoke_shuffled.yaml) once each,
+sequentially on the same free RTX 3060. Keep v0 and Stage 3 outputs intact.
+This checks adapter correctness before a new public comparison. Smoke accuracy
+does not support ranking claims.
+
+The pinned [A02](../../configs/models/nuansa_large.yaml) and
+[A06](../../configs/models/indonesian_roberta.yaml) heads loaded on CPU
+with no missing, unexpected or mismatched weights. The pinned label orders
+are negative/neutral/positive and positive/neutral/negative respectively.
+Use Nuansa preprocessing v1 with A02 and the release card's raw pipeline
+with A06. The server checked each `model.safetensors` against its Hub LFS
+SHA-256 before loading:
+
+| Model | SHA-256 |
+|---|---|
+| A02 | `2e7c064a6a2401467c3e81702ae4eca203ee355c25cecd3d43238be27eff359b` |
+| A06 | `04bdb7325603e8d7c820b26873c6ed75cea8b7e3410fab17773d02ea9bf504bd` |
+
+**Prediction:** changing order and batch size preserves decisions, error
+categories and tokenization. Padding or floating-point differences could
+shift scores or flip a near tie. Use float32, seed 42, length 128, batch
+sizes 8 then 3, shuffle seed `20261215`, no retries. Require all 98 eligible
+cases, exactly the two declared input errors, no missing or cached cases,
+and absolute probability differences at most `1e-5`. Check duplicates and
+truncation. Stop on any discrepancy.
+
+On the authorized server, use `sentbench predict --experiment NAME` with
+`NAME=track_a_smoke`, check coverage, then use `track_a_smoke_shuffled`.
+With CUDA hidden and the Hub offline, run `sentbench report --run track_a_smoke`
+and `python -m sentbench.release0 --track-a --shuffled` through
+`uv run --offline --no-sync`. Keep per-item outputs private.
+
 ## Admission and execution
 
 1. Pin the model and tokenizer separately. Record the evidence for task-specific training, class indices, maximum input length, preprocessing, and known data exposure.

@@ -17,8 +17,8 @@ _REFERENCE = {
     "A05": ("mdhugol", "raw", LABELS[::-1]),
 }
 _CANDIDATES = {
-    "A02": ("nuansa_large", "0xrsydn/nuansa-large"),
-    "A06": ("indonesian_roberta", "w11wo/indonesian-roberta-base-sentiment-classifier"),
+    "A02": ("nuansa_large", "nuansa", LABELS),
+    "A06": ("indonesian_roberta", "raw", LABELS[::-1]),
 }
 _ENCODERS = {
     "B02": ("indobert", "indobenchmark/indobert-base-p1"),
@@ -47,7 +47,7 @@ def catalog() -> dict:
         raise ValueError("Expected the Stage 1 metadata-only checkpoint roster")
 
     track_a = {}
-    for code, (name, profile, labels) in _REFERENCE.items():
+    for code, (name, profile, labels) in (_REFERENCE | _CANDIDATES).items():
         model = load_config("models", name, ReleasedModel)
         if (
             model.task != "sentiment_3class"
@@ -56,8 +56,9 @@ def catalog() -> dict:
             or pins[code] != f"{model.model_id}@{model.revision}"
             or pins[code] != f"{model.tokenizer_id}@{model.tokenizer_revision}"
         ):
-            raise ValueError(f"{code} differs from the pinned reference classifier")
-        track_a[code] = {"status": "reference", **model.model_dump(mode="json")}
+            raise ValueError(f"{code} differs from the pinned classifier")
+        status = "reference" if code in _REFERENCE else "candidate"
+        track_a[code] = {"status": status, **model.model_dump(mode="json")}
 
     track_b = {
         "B00": {"name": "majority", "status": "requires_training", "fit": "train_only"},
@@ -68,35 +69,21 @@ def catalog() -> dict:
         },
     }
     commit = TypeAdapter(Commit)
-    for code, (name, repo) in (_CANDIDATES | _ENCODERS).items():
+    for code, (name, repo) in _ENCODERS.items():
         model_id, _, revision = pins[code].partition("@")
         if model_id != repo:
             raise ValueError(f"Unexpected Stage 1 checkpoint for {code}")
         commit.validate_python(revision)
-        checkpoint = {
+        track_b[code] = {
             "name": name,
             "model_id": model_id,
             "revision": revision,
             "tokenizer_id": model_id,
             "tokenizer_revision": revision,
+            "status": "requires_training",
+            "head_status": "requires_sentiment_training",
+            "pretrained_head": "none" if code == "B02" else "masked_lm",
         }
-        if code in _ENCODERS:
-            track_b[code] = {
-                **checkpoint,
-                "status": "requires_training",
-                "head_status": "requires_sentiment_training",
-                "pretrained_head": "none" if code == "B02" else "masked_lm",
-            }
-        else:
-            labels = LABELS if code == "A02" else LABELS[::-1]
-            track_a[code] = {
-                **checkpoint,
-                "status": "candidate",
-                "head_status": "unverified",
-                "output_index_to_label": {str(i): label for i, label in enumerate(labels)},
-                "mapping_evidence": f"https://huggingface.co/{repo}/blob/{revision}/config.json",
-                "preprocessing": {"profile": "nuansa", "version": "1"} if code == "A02" else None,
-            }
     track_a["A03"] = {
         "name": _ENSEMBLE,
         "status": "derived",
