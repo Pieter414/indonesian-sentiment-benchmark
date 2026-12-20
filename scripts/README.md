@@ -380,6 +380,34 @@ For question forms and label-space compatibility, see the [two-stage workflow](.
 It writes to `private/evaluation/<run>/` and leaves both earlier layers untouched.
 Use `uv run --offline --no-sync sentbench model-roster` for the local inventory.
 
+## Track B search readiness
+
+Use the isolated `~/nlp-search-v1` worktree and the committed
+[search protocol](../docs/stages/07-controlled-adaptation.md#seven-encoder-search-protocol--2026-12-20).
+The following read-only command checks all seven private readiness records,
+prints the GPU-hour estimate and two suggested queues, and gives the digest
+of the exact budget that needs approval:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-search-v1 --offline --no-sync python -m sentbench.training.search budget
+```
+
+`check CODE ...` creates one exclusive directory per encoder. It audits the
+training inputs and tests the GPU on synthetic examples only. Preserve the
+records under `private/training/track-b-search-v1/checks/`. Reuse the
+existing checks when reviewing the budget.
+
+**Search requires separate researcher approval.** The `trial` subcommand
+accepts one exact queue entry, `--approved-budget` with the reviewed digest
+and `--hours` with the approved total GPU-hour allowance. It verifies the
+minimum allowance at admission. Monitor actual elapsed GPU-hours across
+both queues separately; the argument is not a wall-clock cutoff. Use the
+verified code revision, one free GPU per worker, private job logs, offline
+mode and `OMP_NUM_THREADS=2`. Stop dispatching on failure or insufficient
+remaining allowance. Once all trials pass, `select` replays validation with
+CUDA hidden and writes the winning settings. It does not train final seeds.
+
 ## Track B development replay
 
 The [two development pilots](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20)

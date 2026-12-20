@@ -935,6 +935,77 @@ Exclude warmup, measure five windows of six updates, report median and range.
 Estimate five epochs per rate including validation and reload; add 25%
 planning headroom. These estimates do not authorize the grid.
 
+### Track B search readiness · results 2026-12-20
+
+**All seven packages passed. Zero search trials started.** The [readiness
+plan](#track-b-search-readiness--planned-2026-12-20) and [search
+protocol](../docs/stages/07-controlled-adaptation.md#seven-encoder-search-protocol--2026-12-20)
+were committed at `cb37bce153aa54fd1c6222c287bd8ac30c0dda52`. The isolated
+`~/nlp-search-v1` checkout used the pilot software versions. All 238 server
+tests passed with CUDA hidden, including a tiny synthetic five-epoch run,
+replay, incomplete-history rejection and tie handling.
+
+**Provenance.** Job `track-b-search-weights-v1` checked the five additional
+Stage 1 revision IDs, file sizes, Hub LFS SHA-256 values and Git blob IDs.
+The [file inventory](../manifests/public/track-b-search-files.json) records
+SHA-256 for every additional input. The [loader](../src/sentbench/training/encoders.py)
+verified the local copies with Hub access disabled. B03 and B07 used
+weights-only PyTorch loading. B04, B05 and B08 used safetensors. No remote
+code ran. All seven tokenizers matched the expected first token, padding
+and embedding bounds. No encoder keys were missing or mismatched. The BERT
+pooler warning was expected. Only the declared pooler and masked-language
+model head keys were discarded.
+
+**Synthetic GPU checks.** `track-b-preflight-v1-g0` checked B03, B04, B05,
+B02 on GPU 0; `track-b-preflight-v1-g1` checked B07, B08, B06 on GPU 1.
+Both used the RTX 3060, seed 42, `OMP_NUM_THREADS=2`, and BF16 training.
+Every package learned all six invented examples, reduced loss and passed
+the 256-token stress update. Maximum absolute probability change after both
+reload checks was zero for every model. No training text or gold label
+entered a forward or backward pass. Tokenization of the 10,520 training
+rows supplied lengths only; none were clipped. B02 and B06 tokenization
+fingerprints matched the pilots. Rechecking the controlled splits and
+authorization digests after the jobs reproduced the original freeze.
+
+| ID | Encoder | Training tokens | Peak reserved GiB | ms/update, median [min, max] | Projected GPU-hours for three rates |
+| --- | --- | ---: | ---: | ---: | ---: |
+| B02 | IndoBERT | 401,166 | 2.61 | 175.0 [170.8, 177.5] | 0.271 |
+| B03 | IndoBERTweet | 407,149 | 2.37 | 172.9 [169.3, 175.1] | 0.271 |
+| B04 | NusaBERT | 437,138 | 2.37 | 180.3 [172.0, 185.0] | 0.282 |
+| B05 | XLM-R | 483,812 | 5.52 | 259.8 [257.3, 263.1] | 0.404 |
+| B06 | ModernBERT | 747,694 | 3.46 | 323.5 [320.0, 327.8] | 0.531 |
+| B07 | mmBERT | 446,064 | 6.10 | 335.5 [333.4, 373.6] | 0.578 |
+| B08 | SEA-LION ModernBERT | 460,459 | 6.25 | 329.3 [328.4, 335.7] | 0.569 |
+
+**Budget for the 21 search trials only.** The [estimator](../src/sentbench/training/preflight.py)
+uses 192 synthetic sequences per encoder, sampling training lengths with
+replacement. It excludes the first six updates, then times five synchronized
+windows of six updates. Each projection includes setup, 329 updates per
+epoch, five epochs and two validation passes plus checkpoint reload per
+epoch, assuming every checkpoint improves. The summed median projection is
+**2.91 GPU-hours**. Using the shortest and longest windows gives 2.87–2.99
+GPU-hours. This range describes timing variation on the synthetic batches;
+it is not a confidence interval. Projected fit time per epoch was 57.57 s
+for B02 and 106.42 s for B06, versus 55.97 and 112.19 s in the pilots.
+
+The suggested queues project 1.48 and 1.43 hours on continuously available
+GPUs. Allow **3.8 GPU-hours** in total, rounding the high projection plus
+25% up to the next tenth. Plan for about 15.52 GiB of retained checkpoint
+files plus private reports and temporary storage. Process startup,
+contention, actual batch lengths and filesystem costs can change elapsed
+time. Failed attempts count toward the allowance; no retries are included.
+The final-seed runs and test inference require separate approval.
+
+[Offline budget replay](../scripts/README.md#track-b-search-readiness)
+verified the two job logs against all seven private check digests. The
+search and final-seed allowances remain unapproved.
+
+| Canonical record | SHA-256 |
+| --- | --- |
+| Search settings, pins and environment lock | `89e97c6a4ba963d8e8a406bb594284058ffe87b813036d082933c20fc2cfa88f` |
+| Seven readiness records | `47f88d2bdd1e32edd013f9003f907707678d1abfc15bb0f4da3c716aa94f6b7f` |
+| Budget and suggested queues | `ea0130bef78c4377226d241cbac161781006acc686e79318d407cfdd8d453ee6` |
+
 ## Before the run
 
 ```text
