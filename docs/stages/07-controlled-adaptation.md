@@ -179,11 +179,20 @@ GPU for shutdown. This approximation scales startup and validation costs
 with the epoch count. Stop dispatch on error, preserve partial records and
 never retry an interrupted attempt automatically.
 
+## Public evaluation
+
+The [frozen public comparison](../../research/track_b_public_v1.md) covers
+two fitted references and all 21 encoder checkpoints. [Validation and
+compute checks](../../research/experiment_log.md#track-b-public-readiness--results-2026-12-20)
+passed. No public inference allowance has been granted for Track B.
+Use the [isolated environment](../../scripts/README.md#track-b-public-evaluation)
+to verify the prepared specification. Preserve all private outputs.
+
 ## Release 1 checklist
 
-- [ ] Every model uses identical eligible examples and a documented training budget.
-- [ ] Development-only selection and search history recorded.
-- [ ] Both classical baselines and all final encoder seeds accounted for.
-- [ ] Costs, warnings, and failed trials visible in the run records.
+- [x] Every model uses identical eligible examples and a documented training budget.
+- [x] Development-only selection and search history recorded.
+- [x] Both classical baselines and all final encoder seeds accounted for.
+- [x] Costs, warnings, and failed trials visible in the run records.
 - [ ] Separate Track A and Track B tables reproduce from frozen outputs.
 - [ ] Record which hypotheses survive and which follow-ups require a fresh holdout.

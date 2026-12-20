@@ -1130,6 +1130,67 @@ ten seconds per device for shutdown; round up to tenths of a GPU-hour.
 The estimate excludes CPU baseline work and offline scoring. No test
 inference, model reselection or changes to C1–C3.
 
+### Track B public readiness · results 2026-12-20
+
+**Ready for a budget decision.** No public Track B predictions, scores or
+execution reservation. Follow the [frozen protocol](track_b_public_v1.md)
+and [operator instructions](../scripts/README.md#track-b-public-evaluation).
+The server worktree `~/nlp-public-b-v1` is detached at
+`31b2722fa46b50acc66ef61a9c2d560a34620ab2`. Preserve that revision for
+the prepared comparison. The earlier training allowances are closed.
+
+**Baselines.** Under the [readiness protocol](#track-b-public-readiness--protocol-2026-12-20),
+`python -m sentbench.training.public_check fit` ran at `3997d2f` with CUDA
+hidden. The isolated environment added the [four pinned dependencies](../scripts/track-b-classical.txt)
+to the frozen HF environment, keeping the root lock unchanged. The 84,501
+features came from training alone. All three fits converged. Selection
+used unrounded validation macro-F1. B01 improved over the class prior as
+expected. The best C was at the grid boundary; retain it without extending
+the search. Reloading the numeric state reproduced both probability
+matrices exactly. Fitting, selection and reload took 8.01 seconds on CPU.
+
+| Model | C | LBFGS iterations | SmSA validation macro-F1 |
+| --- | ---: | ---: | ---: |
+| B00 majority | — | — | 0.2462 |
+| B01 TF-IDF | 0.1 | 28 | 0.7268 |
+| B01 TF-IDF | 1 | 62 | 0.8371 |
+| B01 TF-IDF | **10** | 66 | **0.8477** |
+
+**Encoders.** At `3997d2f` job `track-b-public-check-v1` ran
+`python -m sentbench.training.public_check validate` on RTX 3060 GPU 0,
+Hub offline, two OpenMP threads. The 21 distinct checkpoints matched
+the final reports. Across 26,292 validation predictions the maximum
+absolute probability change was zero. All decisions and metrics matched.
+Peak reserved PyTorch memory in the validation and synthetic profiles
+was 1.27 GiB.
+
+**Preparation.** At `31b2722` all 247 server tests passed. Synthetic tests
+exercised both queues, replay, missing or changed records, budget checks
+and the paired bootstrap against direct group resampling. With CUDA hidden,
+the updated scorer also reproduced the prior Track A aggregate digest
+`26740366439535b19c383baf32d94b6e9e5fb63423351a251340ec32296ee45e`
+and identical Markdown from saved predictions. `sentbench.track_b prepare`
+matched all eight `questions-v1` populations and their scoring and marker
+fingerprints. All 7,184 controlled inputs matched official source, ID and
+text. Score all 434,585 entries using 269,353 physical predictions, of
+which 245,931 require a GPU. No independent interpretation or test results
+enter preparation.
+
+**Cost projection.** The [audit](../scripts/track_b_public_audit.py)
+independently reproduced the unspent matrix and estimates. Using validation
+timings gives 0.2419 GPU-hours (437.87 and 433.06 seconds per queue).
+Using the slower of validation and synthetic full-length rates per fit
+gives 0.6306 GPU-hours (1,114.75 and 1,155.40 seconds). Recommend **0.9
+aggregate GPU-hours** for both GPUs, with a shared 1,610-second deadline
+before shutdown. Actual token lengths, startup, competing resources and
+output writes may change elapsed time. No allowance has been spent on
+public inference.
+
+| Private record | Canonical SHA-256 |
+| --- | --- |
+| `checks/completed.json` | `8e7a79e64cbd94ac3f9b931baecc7c6f9b391d46f9a68c9fb41e6ebcda094611` |
+| `prepared/spec.json` | `5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca` |
+
 ## Before the run
 
 ```text
