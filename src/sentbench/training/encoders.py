@@ -101,7 +101,7 @@ def load(code, cfg):
     return tokenizer, Classifier(encoder, cfg["dropout"], cfg["seed"])
 
 
-def encode(tokenizer, inputs: list[ModelInput], length):
+def tokenize(tokenizer, inputs: list[ModelInput], length):
     texts = [x.text for x in inputs]
     full = tokenizer(texts, verbose=False, return_attention_mask=False)["input_ids"]
     ids = tokenizer(texts, truncation=True, max_length=length, return_attention_mask=False)[
@@ -112,10 +112,15 @@ def encode(tokenizer, inputs: list[ModelInput], length):
         for row, original in zip(ids, full, strict=True)
     ):
         raise ValueError("Unexpected tokenization or special token layout")
+    return ids, list(map(len, full))
+
+
+def encode(tokenizer, inputs: list[ModelInput], length):
+    ids, counts = tokenize(tokenizer, inputs, length)
     return ids, {
         "rows": len(ids),
         "tokens": sum(map(len, ids)),
-        "truncated": sum(len(row) > length for row in full),
+        "truncated": sum(n > length for n in counts),
         "fingerprint": digest(ids),
     }
 

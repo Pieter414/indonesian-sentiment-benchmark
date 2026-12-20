@@ -1107,6 +1107,29 @@ of 0.0084. Treat the gap as noise. Only three seeds were measured, and this
 validation split was used for tuning. Keep all checkpoints for the separate
 evaluation. No independent generalization claim or change to C1–C3 follows.
 
+### Track B public readiness · protocol 2026-12-20
+
+Before any public inference, test whether a train-only lexical model improves
+on the training prior on controlled SmSA validation. Repeated polarity terms
+could favor the lexical model; sparsity and context-dependent labels could
+limit its advantage. Use `frozen01`, the [public settings](../configs/benchmarks/track-b-public.toml)
+and the committed `training.public_check` revision recorded by `fit`.
+Fit B00 and B01 once using the 10,520 training examples. B00 returns training
+class frequencies. B01 concatenates separate L2-normalized word (1–2) and
+within-word character (3–5) TF-IDF features, lowercased, minimum DF two,
+sublinear TF, smoothed IDF. Use unweighted multinomial logistic regression
+with L2, LBFGS, seed 42, C in 0.1, 1, 10. Maximize validation macro-F1
+on 1,252 examples; exact ties favor smaller C. Preserve the fitted weights.
+
+Check all final seeds (13, 37, 71) against the saved validation probabilities,
+decisions and metrics. Require identical decisions and absolute error ≤1e-6.
+Time strict loading, full FP32 validation at batch eight and 32 warmed batches
+of synthetic 256-token inputs per checkpoint. Balance two queues using the
+slower per-row profile plus loading time. Add 25% to the longer queue and
+ten seconds per device for shutdown; round up to tenths of a GPU-hour.
+The estimate excludes CPU baseline work and offline scoring. No test
+inference, model reselection or changes to C1–C3.
+
 ## Before the run
 
 ```text
