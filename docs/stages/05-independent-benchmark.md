@@ -6,7 +6,21 @@
 
 **Independent guide trial in progress.** [Annotation Protocol v0.1](#annotation-protocol-v01) is provisional. The [Indonesian reviewer guide](05-annotation-id.md) is the handout. Wait for both final submissions before [analyzing agreement and adjudicating](../../scripts/README.md#stage-5-guide-trial-analysis).
 
-**Public datasets first.** Use the [public reference benchmark](04-public-datasets.md) before curating new natural comments. Public scores remain separate from the independent benchmark. SmSA is a supervision source, not an independent C1 test. Keep C1 pending until an eligible natural sample exists under the [evaluation protocol](../research/protocol.md#planned-analysis).
+## Priorities after the public comparisons
+
+**Coordinator guidance, 2026-12-20.** The [joint review](09-publication.md#what-the-public-results-support) informs work order and quality checks. [C1–C3](../research/hypotheses.md) remain the sole proposed confirmatory family. Keep public findings and construction notes out of reviewer packets.
+
+1. **Finish the guide trial (F2).** The [last recorded status](../../research/experiment_log.md#p05a--annotation-guide-trial--planned-2026-12-16) has B's final export and awaits A's. Keep the provisional AI-assisted snapshot sealed through human adjudication. Once both human exports pass validation, report the four-by-four table and agreement on all 60 pairs before adjudication. Inspect evidence for neutral requests, factual reports, implicit complaints and missing context, including agreement based on unsupported assumptions. Record the guide decision and retest material changes on fresh items. Exclude every trial family.
+2. **Resolve C1 eligibility in parallel.** No independent natural source has cleared the [source screen](05-source-eligibility.md). Start with the [buyer-interaction documentation request](05-source-eligibility.md#documentation-request-for-the-depositor). Verify that verbatim buyer messages, roles and conversation keys survive. Require authorization before access and check independence against all four frozen public sources. Preserve random sampling within all five domains, including factual statements and questions. Never enrich the primary sample by punctuation, polarity or prediction. Withhold C1 if any domain, class or required support is missing.
+3. **Protect complete C2 and C3 families.** Budget both validation passes and genuine praise controls before optional reviews. The [writing rehearsal](../../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19) used `?` only for implicit complaints. Informal challenge texts also shortened more consistently than explicit complaints. Before prediction, check whether punctuation or length gives away the condition across registers. Record residual differences without imposing a punctuation quota. Require the same six validated cells for both interactions. Independently authorized diagnostics may proceed while C1 is pending.
+
+At F3, confirm main-round reviewer and adjudicator hours. Use [precision simulations](05-quality-statistics.md#plan-sample-size) and expected losses to choose feasible counts. Keep the [analysis rules](../research/protocol.md#planned-analysis): equal domain weights for C1, whole scenarios for C2 and C3, and Holm adjustment across all three contrasts. Complete F5 and F6 before either track predicts on the independent benchmark.
+
+The primary endpoint remains three-class macro-F1 on adjudicated natural comments. C1 compares the equal mean of NusaBERT, mmBERT and SEA-LION against IndoBERTweet. C2 and C3 each measure how much more negative recall drops in informal than in formal wording, relative to literal explicit complaints. C2 tests sarcasm and C3 tests implicit dissatisfaction. Keep all seven encoders and all three seeds in both interactions.
+
+If capacity remains, prioritize the separate [question review](04-two-stage.md#optional-independent-review) over new variants or regional expansion. It requires source-specific clearance and independent readers. Preserve the existing trial, sampling rules and matched conditions even if the review cannot proceed.
+
+## Coordinator protocols
 
 | Coordinator protocol | Decision it supports |
 | --- | --- |

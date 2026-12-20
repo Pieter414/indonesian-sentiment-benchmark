@@ -35,6 +35,11 @@ and two baselines. On IndoLEM, the ordering of NusaBERT and IndoBERTweet
 reversed under forced polarity in every seed. The [protocol](../research/track_b_public_v1.md)
 keeps unrestricted scoring primary. The independent comparison remains pending.
 
+The [joint interpretation](stages/09-publication.md#what-the-public-results-support)
+distinguishes a loss of a clear lead in Track A from a reversal in Track B.
+See the [independent benchmark priorities](stages/05-independent-benchmark.md#priorities-after-the-public-comparisons)
+for the guide trial, source eligibility and matched scenarios.
+
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 
 **Developer workflows:** [Stage 4 synthetic adapters](stages/04-extensions.md) · [Stage 5 coordinator instructions](stages/05-fieldwork.md) · [Offline Indonesian sentiment form](stages/05-review-id.html). Use invented inputs until the relevant permissions and freezes are in place.
