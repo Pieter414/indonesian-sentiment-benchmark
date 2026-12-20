@@ -380,6 +380,22 @@ For question forms and label-space compatibility, see the [two-stage workflow](.
 It writes to `private/evaluation/<run>/` and leaves both earlier layers untouched.
 Use `uv run --offline --no-sync sentbench model-roster` for the local inventory.
 
+## Track B development replay
+
+The [two development pilots](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20)
+are complete. Keep the original private predictions, reports, execution
+reservation and checkpoints on the server. The replay checks the frozen
+inputs and recomputes validation metrics without Torch or model access:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-track-b-v1 --offline --no-sync python -m sentbench.training replay
+```
+
+The command returns both aggregate reports after verifying their joint
+digest against `completed.json`. See the [fixed settings](../configs/benchmarks/track-b-pilots.toml)
+and [training protocol](../docs/stages/07-controlled-adaptation.md#development-pilots--2026-12-20).
+
 ## Public Track A replay
 
 The [six-system run](../research/track_a_v1.md) is complete. Use the isolated

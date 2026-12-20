@@ -857,6 +857,70 @@ IndoBERT may have a first-epoch advantage, although multilingual transfer
 and tokenizer differences could change the outcome. Seed 42, one epoch
 each. Development only. No changes to C1–C3 or the four-source freeze.
 
+### Track B development pilots · results 2026-12-20
+
+**Both pilots passed.** The [pre-run expectations](#track-b-development-pilots--planned-2026-12-20),
+[configuration](../configs/benchmarks/track-b-pilots.toml) and
+[training code](../src/sentbench/training/encoders.py) were committed at
+`c08206d65451542502b2b604ca25a52245fb234b`. Both attempts are spent.
+The full search and final seeds remain pending.
+
+**Validation before training.** Verified the supervision evidence against the
+frozen approval. The isolated server worktree `~/nlp-track-b-v1` linked to the
+existing `frozen01` directory. Both split fingerprints, ordered ID inventories,
+eligibility and group separation passed. The locked server environment passed
+234 tests with CUDA hidden, including accumulation against a full batch and
+strict checkpoint reload. CPU preparation verified all pinned files and found
+no missing or mismatched weights. The unused BERT pooler warning was expected.
+The synthetic GPU job `track-b-smoke-v1` overfit all six examples per encoder
+and reproduced every probability after reload. No synthetic weights carried
+over to the pilots.
+
+**Execution.** Job `track-b-pilots-v1`, RTX 3060 GPU 0, CUDA 13.2, Python
+3.13.13, Torch 2.15.0, Transformers 4.57.6, Tokenizers 0.22.2, safetensors
+0.8.0, Hub offline, `OMP_NUM_THREADS=2`. Followed the
+[development protocol](../docs/stages/07-controlled-adaptation.md#development-pilots--2026-12-20)
+in order. Each encoder saw the same 10,520 training examples once, with 329
+optimizer steps and seed 42. No retries. Both scored all 1,252 development
+examples (392 negative, 127 neutral, 733 positive) with zero failures.
+
+| Controlled SmSA validation | Macro-F1 | Accuracy | Negative F1 | Neutral F1 | Positive F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B02 IndoBERT | 0.9030 | 0.9345 | 0.9183 | 0.8305 | 0.9603 |
+| B06 ModernBERT | 0.7210 | 0.7907 | 0.7079 | 0.5872 | 0.8679 |
+
+| Encoder | Training / validation tokens | First → last loss | Peak pre-clip norm | Fit seconds | Examples/s | Fit GPU-hours | Peak allocated / reserved MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B02 | 401,166 / 46,960 | 0.6678 → 0.1457 | 15.97 | 55.97 | 187.96 | 0.01555 | 2,523 / 2,702 |
+| B06 | 747,694 / 87,395 | 0.9425 → 0.5032 | 104.35 | 112.19 | 93.77 | 0.03116 | 3,679 / 3,856 |
+
+Token counts include special tokens and exclude padding. Neither tokenizer
+clipped any training or validation example. Loss averages cover the first
+and last 32 optimizer windows. Examples/s divides training rows by synchronized
+fit seconds, excluding tokenization, validation and checkpoint I/O. Peak
+PyTorch memory includes validation and reload. Each timing is a single
+observation. At the measured fit times, six five-epoch runs per encoder would
+use about 0.47 and 0.93 GPU-hours respectively (30 × fit seconds / 3,600).
+The other five packages, evaluation overhead and failed trials still need a
+budget before a grid decision.
+
+**Interpretation.** Both losses fell. IndoBERT had higher development macro-F1
+after one epoch. ModernBERT used more tokens on the same sentences. The two
+packages differ in pretraining, tokenization and architecture; these pilots
+cannot isolate the cause, measure seed variation or establish transfer. No
+test split was scored. C1–C3 and the independent study remain unchanged.
+
+**Verification.** The reloaded checkpoints had zero maximum probability
+difference. Checkpoint hashes matched the saved files. [Model-free replay](../scripts/README.md#track-b-development-replay)
+reproduced every validation metric. The frozen inputs and approval digests
+still matched after training. Canonical SHA-256 values under the private
+`training/track-b-pilots-v1` directory:
+
+| Record | Digest |
+| --- | --- |
+| `prepared.json` | `31c808b27c6b5eb61e35151170a100229786af25c2feac2c1231c5d10d1b9eba` |
+| Both reports keyed by model ID (`completed.json` → `sha256`) | `6614687143dd1c2f69872472233d1f537f87f0807a709c72b92c66640e038a94` |
+
 ## Before the run
 
 ```text

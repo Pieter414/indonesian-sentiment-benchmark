@@ -20,8 +20,12 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 **[Public Track A comparison complete](../research/experiment_log.md#public-track-a-v1--2026-12-20).**
 The [six-system tables](../research/track_a_v1_tables.md) cover both protocols,
-NusaX languages and the IndoLEM question-mark analysis. The independent
-comparison and Track B training remain pending.
+NusaX languages and the IndoLEM question-mark analysis.
+
+**[Track B development pilots complete](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20).**
+IndoBERT and ModernBERT passed the one-epoch training, checkpoint and replay
+checks on controlled SmSA. The training grid and independent comparison
+remain pending.
 
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 

@@ -55,6 +55,10 @@ The proposed grid contains `7 × 3 = 21` search runs and `7 × 3 = 21` selected-
 
 ## Development pilots · 2026-12-20
 
+**[Both pilots completed](../../research/experiment_log.md#track-b-development-pilots--results-2026-12-20).**
+Use [offline replay](../../scripts/README.md#track-b-development-replay) to
+inspect the results. The two training attempts are spent.
+
 **Scope.** Two one-epoch feasibility runs, B02 then B06 on the same free RTX
 3060. No test access, tuning, grid runs, classical fits or retries. Keep the
 [existing hypotheses](../research/hypotheses.md) and evaluation rules.
