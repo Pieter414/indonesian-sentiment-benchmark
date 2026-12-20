@@ -107,8 +107,9 @@ cannot establish a ranking or choose a model for the independent comparison.
 ## Seven-encoder search protocol · 2026-12-20
 
 [Readiness checks passed](../../research/experiment_log.md#track-b-search-readiness--results-2026-12-20).
-No search trial has run. Review the [GPU budget](../../scripts/README.md#track-b-search-readiness)
-before authorizing training.
+The [search results](../../research/track_b_search_v1.md) cover all 105
+development evaluations. The search allowance is spent. Use [offline
+verification](../../scripts/README.md#track-b-search-verification) for replay.
 
 The [search settings](../../configs/benchmarks/track-b-search.toml) extend
 the pilot settings. Keep the same `frozen01` fingerprints, raw text, 256-token

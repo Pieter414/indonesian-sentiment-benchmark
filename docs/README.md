@@ -25,8 +25,8 @@ NusaX languages and the IndoLEM question-mark analysis.
 **[Track B development pilots complete](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20).**
 IndoBERT and ModernBERT passed the one-epoch training, checkpoint and replay
 checks on controlled SmSA. [All seven encoders passed synthetic checks](../research/experiment_log.md#track-b-search-readiness--results-2026-12-20).
-The 21-trial search awaits a GPU budget decision. The independent comparison
-remains pending.
+The [21-trial development search](../research/track_b_search_v1.md) is complete.
+Final-seed training and the independent comparison remain pending.
 
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 

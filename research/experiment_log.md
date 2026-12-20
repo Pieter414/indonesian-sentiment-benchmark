@@ -1023,6 +1023,34 @@ The shared optimizer schedule might instead favor one setting consistently.
 Use development scores only to select settings. Retain all 105 evaluations
 and inspect no test outcomes. The registered hypotheses remain unchanged.
 
+### Track B learning-rate search · results 2026-12-20
+
+**Complete.** [All 105 validation scores](track_b_search_v1.md) passed
+[offline verification](../scripts/README.md#track-b-search-verification).
+The [authorized search](#track-b-learning-rate-search--authorized-2026-12-20)
+ran in `~/nlp-search-v1` at `cb37bce` using dispatcher `3be6856` and job
+`track-b-search-v1`. Both RTX 3060 GPUs used the readiness environment,
+Hub offline, seed 42. GPU 0 completed 11 trials and GPU 1 completed 10.
+Together they used 2.9791 of 3.8 GPU-hours in 89.69 minutes, including
+startup and per-trial verification. No failures, interruptions or retries.
+The three B02 runs reported the expected unused pooler weights.
+
+Each trial completed 1,645 optimizer updates across five epochs. All
+evaluations scored 1,252 validation examples without exclusions or failures.
+All 72 new-best checkpoint reloads reproduced probabilities exactly.
+With CUDA hidden, `python -m sentbench.training.search select` reproduced
+metrics from saved probabilities. The [audit](../scripts/track_b_audit.py)
+at `819dbf9` independently rebuilt all confusion matrices and macro-F1 scores,
+checked all 21 retained checkpoint hashes, and confirmed the seven choices.
+The aggregate table records the selection and trial report digests.
+
+Six encoders selected 5e-5. XLM-R selected 2e-5. Selected epochs ranged
+from two to five. IndoBERTweet had the highest selected validation score
+(0.9344). These scores reflect selection on one seed. They cannot establish
+seed stability, test rankings or independent generalization. Preserve the
+five-epoch scheduler horizon for any later final runs. No final seeds or
+test inference were run. The original freeze and C1–C3 remain unchanged.
+
 ## Before the run
 
 ```text
