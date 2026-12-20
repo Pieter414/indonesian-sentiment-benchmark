@@ -2,7 +2,9 @@
 
 [Public layers](04-public-layers.md) · [Indonesian reviewer guide](04-question-review-id.md) · [Evaluation protocol](../research/protocol.md)
 
-**Status: tested on synthetic fixtures.** On the [verified IndoLEM replay](../../research/experiment_log.md#layers-a-and-b--automatic-replay--2026-12-20),
+**[Automatic replay verified](../../research/experiment_log.md#two-stage-replay--2026-12-20).**
+Independent review has only been tested on synthetic fixtures.
+On the [verified IndoLEM replay](../../research/experiment_log.md#layers-a-and-b--automatic-replay--2026-12-20),
 Nuansa predicted neutral on 62.64% of the 182 official rows containing `?`.
 Macro-F1 went from 0.4836 to 0.8503 when the scorer forced a polarity choice
 from the same probabilities. How often would independent readers call those

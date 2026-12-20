@@ -16,7 +16,7 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 [Layers A and B](stages/04-public-layers.md) replay reference v0 alongside exploratory text subsets. The automatic analysis needs no new predictions. Optional [Indonesian review](stages/04-layer-review-id.md) requires separate permission and independent judgments.
 
-[Two-stage evaluation](stages/04-two-stage.md) freezes question markers and optional independent readings before comparing scoring rules on saved probabilities. The workflow and [expanded model roster](stages/04-two-stage.md#model-expansion) have been tested on synthetic fixtures.
+[Two-stage evaluation](stages/04-two-stage.md) freezes question markers and optional independent readings before comparing scoring rules on saved probabilities. The [automatic replay](../research/experiment_log.md#two-stage-replay--2026-12-20) matched the previous analysis. Independent review still requires permission and reviewers.
 
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 

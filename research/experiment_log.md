@@ -738,6 +738,32 @@ were identical across rules. A punctuation marker alone cannot identify intent.
 mixed wording cautiously. Keep the original binary rule, independent review
 and C1–C3 unchanged. No inference or expansion follows from this analysis.
 
+### Two-stage replay · 2026-12-20
+
+**Verified, exploratory (RQ3/RQ4).** The staged tree
+`717324a3c7416b43139a5286381a9375ce132d66` was identical locally and in
+`~/nlp-questions-v1` on the server, then committed as `cf91ce0`.
+The [two-stage workflow](../docs/stages/04-two-stage.md) used `questions-v1`,
+the unchanged [v0 suite](../configs/benchmarks/reference-v0.yaml), the
+[Layer B markers](../configs/benchmarks/public-layers.yaml), 10,000 bootstrap
+draws and seed `20261215`. Python 3.13.13, NumPy 2.5.5, Polars 1.44.2.
+CUDA hidden, Hub offline, no inference or independent judgments.
+
+Ran `uv run --offline --no-sync sentbench two-stage --run questions-v1 --step prepare`,
+then `--step score` twice. The private specification digest was
+`882305ce138f1c8f23c8850a09ff4aac6ac0ebbdffad0aa7a9368d3068ae42f8`.
+The aggregate JSON digest was
+`8f146f0239e3945b7b665a4f14447752268c4141835a09d7d9b205d878fd9b91`.
+The second replay reproduced both report files byte for byte.
+
+Against the verified `layers-v1` digest above, all eight runs, 12 original
+reports and 46 marker comparisons matched. For all 48 binary model/subset
+cells, the correct and wrong forced decisions summed to the original neutral
+count. The increase in the confusion matrix diagonal equalled the correct
+forced count. On the official IndoLEM `?` subset the correct/wrong counts
+were 92/22 for Nuansa Base, 95/23 for mdhugol and 80/24 for Cardiff. These
+are agreements with the binary labels. They cannot establish author intent.
+
 ## Before the run
 
 ```text
