@@ -672,6 +672,72 @@ intervals were computed for these subsets.
 exceptions, exposure and class support alongside pooled rankings. Keep C1–C3
 and independent annotation unchanged. No new inference is authorized.
 
+### Layers A and B · Automatic replay · 2026-12-20
+
+**Complete, exploratory (RQ3/RQ4).** The researcher ran
+`uv run --offline --no-sync sentbench public-layers --run layers-v1`
+in the server worktree `~/nlp-layers-v1` at `9a3f7a3c3cb238cdf8bb965d5544a0809bd3561f`.
+The [replay](../src/sentbench/public_layers.py) used the [reference suite](../configs/benchmarks/reference-v0.yaml),
+`frozen01`, and [marker rules v1](../configs/benchmarks/public-layers.yaml).
+Python 3.13.13, NumPy 2.5.5, Polars 1.44.2, Unicode 15.1.0. No new inference
+or human review. The researcher expected a Nuansa lead, lower scores on
+challenging subsets and possible length-dependent rankings, with little
+confidence in a Cardiff advantage on mixed wording. These expectations came
+after replay and before discussing the subset scores.
+
+**Checks.** The canonical JSON digest of `private/layers/layers-v1/auto/scores.json`
+matched the printed `54d6e9fd878975799de1cb508173face3f0b7c4855b8e214a90cdc58fa323599`.
+Across eight runs, all 12 Layer A reports matched the prior aggregate JSON
+with expected coverage, zero failures and no change in pooled macro-F1.
+For each marker, the two confusion matrices summed to the corresponding
+Layer A matrix for every model, language and rule. The direct short/long
+contrast omits intermediate lengths.
+
+**Official PRDECT-ID, unrestricted macro-F1.** The full corpus includes
+training exposure. Scores are point estimates. Rows overlap across contrasts.
+
+| Subset | Rows | Nuansa Base | mdhugol | Cardiff |
+| --- | ---: | ---: | ---: | ---: |
+| Full corpus | 5,400 | 0.9767 | 0.9375 | 0.9327 |
+| Short (≤4 tokens) | 708 | 0.9658 | 0.9562 | 0.8960 |
+| Long (≥12 tokens) | 2,753 | 0.9799 | 0.9295 | 0.9404 |
+| Indonesian and English anchors | 336 | 0.9846 | 0.9328 | 0.9609 |
+| Without both anchors | 5,064 | 0.9758 | 0.9365 | 0.9300 |
+| Contrast marker | 984 | 0.9360 | 0.8616 | 0.8603 |
+| No contrast marker | 4,416 | 0.9815 | 0.9474 | 0.9407 |
+| Slang marker | 1,597 | 0.9854 | 0.9502 | 0.9542 |
+| Negation marker | 2,103 | 0.9780 | 0.9133 | 0.9246 |
+
+**Changes in pairwise gaps.** The [group bootstrap](../src/sentbench/evaluation/slice_gaps.py)
+used seed `20261215`, with all 10,000 draws valid for the following contrasts.
+Intervals are individual descriptive 95% intervals for the change in the gap,
+without multiplicity adjustment. They do not test either subset lead alone.
+
+- The mdhugol minus Cardiff gap went from +0.0602 on short reviews to −0.0109
+  on long reviews. Short minus long was +0.0711 [0.0498, 0.0935]. The change
+  persisted under polarity-only scoring (+0.0478 [0.0261, 0.0697]) and on the
+  overlapping controlled split (unrestricted +0.0692 [0.0467, 0.0920]).
+- With both language anchors, Cardiff gained relative to mdhugol (+0.0347
+  [0.0057, 0.0665] versus the complement). The polarity-only change was within
+  noise (+0.0172 [−0.0073, 0.0442]). The marked subset had 256 positive reviews
+  out of 336 versus 2,323 out of 5,064 elsewhere. Code-switching remains unverified.
+- With contrast markers, Nuansa's gap widened against mdhugol by 0.0404
+  [0.0159, 0.0649] and Cardiff by 0.0349 [0.0105, 0.0604]. Negative gold was
+  more common (735/984 versus 2,086/4,416). The subsets cannot isolate wording.
+
+**Other official sources.** Nuansa had the highest point score on SmSA slang
+and negation markers. Both changes in its gaps against the other systems were
+within noise for each marker. On Indonesian NusaX with negation markers,
+mdhugol scored 0.8919, Cardiff 0.8463 and Nuansa 0.7996. On 182 IndoLEM rows
+with a question mark, Nuansa predicted neutral 62.64% of the time. Its macro-F1
+was 0.4836 unrestricted and 0.8503 polarity-only. The corresponding scores
+without a question mark were 0.7189 and 0.9035. The original probabilities
+were identical across rules. A punctuation marker alone cannot identify intent.
+
+**Decision:** retain length and contrast as exploratory findings. Interpret
+mixed wording cautiously. Keep the original binary rule, independent review
+and C1–C3 unchanged. No inference or expansion follows from this analysis.
+
 ## Before the run
 
 ```text

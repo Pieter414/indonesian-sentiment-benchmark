@@ -2,7 +2,8 @@
 
 [Stage 4](04-public-datasets.md) · [Reference v0](../../research/reference_v0.md) · [Remote commands](../../scripts/README.md#public-layers-a-and-b)
 
-**Implementation verified on synthetic fixtures.** These analyses address
+**[Automatic replay verified · 2026-12-20](../../research/experiment_log.md#layers-a-and-b--automatic-replay--2026-12-20).**
+The optional review workflow has only been tested on synthetic fixtures. These analyses address
 [RQ3 and RQ4](../research/questions.md) after we saw the public results. They
 cannot establish independent generalization, recover Nuansa's private splits,
 or substitute for the Stage 5 study of C1–C3. Layers describe analyses.
