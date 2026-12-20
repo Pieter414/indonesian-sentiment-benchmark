@@ -764,6 +764,22 @@ forced count. On the official IndoLEM `?` subset the correct/wrong counts
 were 92/22 for Nuansa Base, 95/23 for mdhugol and 80/24 for Cardiff. These
 are agreements with the binary labels. They cannot establish author intent.
 
+### Track A admission checks · 2026-12-20
+
+**Passed.** Server `~/nlp-questions-v1` at `1b870cf`, job `track-a-smoke-v1`,
+RTX 3060 GPU 0, Python 3.13.13, Torch 2.15.0, CUDA 13.2, Transformers 4.57.6,
+Tokenizers 0.22.2. The [predeclared checks](../docs/stages/06-released-systems.md#a02-and-a06-admission-check--2026-12-20)
+used `track_a_smoke` and `track_a_smoke_shuffled` with the Hub offline.
+Each classifier in each pass returned 98 eligible predictions, exactly the two
+expected input errors, zero missing rows and zero cache hits.
+
+The [offline verifier](../src/sentbench/release0.py) passed with
+`--track-a --shuffled`. Neither model changed any label. Maximum absolute
+probability changes were 1.0133e-6 for Nuansa Large and 2.5630e-6 for
+Indonesian RoBERTa, within 1e-5. Two and one inputs respectively were clipped.
+The `torch_dtype` deprecation warning did not change the float32 setting.
+No benchmark ranking follows from synthetic inputs. These passes are spent.
+
 ## Before the run
 
 ```text

@@ -137,7 +137,7 @@ Run `uv run --offline --no-sync sentbench model-roster` locally to inspect
 the [pinned inventory](../../manifests/public/stage1-candidates.toml) without
 loading weights. The replay admits only A01 Nuansa Base, A04 Cardiff and A05
 mdhugol. The [Track A roster](06-released-systems.md) also lists A02 Nuansa
-Large and A06 Indonesian RoBERTa pending verification. A03 averages aligned
+Large and A06 Indonesian RoBERTa, which [passed the GPU checks](../../research/experiment_log.md#track-a-admission-checks--2026-12-20). A03 averages aligned
 A01 and A02 probabilities only. It requires both components.
 
 The [Track B roster](07-controlled-adaptation.md) lists two train-only
