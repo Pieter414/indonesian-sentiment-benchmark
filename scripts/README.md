@@ -479,35 +479,21 @@ because the original training specification includes the root `uv.lock`
 hash. Keep `--no-sync` for every subsequent invocation. Run local synthetic
 tests with `uv run --no-sync --with-requirements scripts/track-b-classical.txt python -m pytest -q tests`.
 
-**Completed once:** `python -m sentbench.training.public_check fit` with
-CUDA hidden, then `validate` on GPU 0 with Hub offline and two OpenMP
-threads. These commands reserve private records. Do not repeat them.
-The separate evaluation revision checks the readiness fingerprints and
-rejects changes to the adapter or training code. To recheck preparation
-before authorization, run from the local repository:
+**Completed once.** The [inference allowance is closed](../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20).
+Keep the server at `31b2722`. The `fit`, `validate`, `prepare` and `run`
+steps are complete. The `prepared` audit requires an unspent reservation.
+Do not remove any records or relaunch inference. For model-free replay and
+an independent check of the pooled confusion matrices, both binary rules
+and family statistics, run from the local repository:
 
 ```bash
 bash scripts/remote.sh status
-bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python -m sentbench.track_b prepare
-bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python scripts/track_b_public_audit.py prepared
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python -m sentbench.track_b verify
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python scripts/track_b_public_audit.py scored
 ```
 
-`prepare` verifies membership and estimates costs without test inference.
-The validation estimate includes tokenization and strict model loading.
-The stress estimate scales the slower of measured validation throughput
-and warmed synthetic full-length throughput for each checkpoint. This
-is a planning estimate: real input lengths, two-device contention and
-serialization costs can differ. CPU work is separate.
-
-**Separate approval required:** only after approval of the exact prepared
-digest and ceiling, use the remote helper's `start` mode and the same
-environment with `python -m sentbench.track_b run --approved-spec DIGEST --hours HOURS`.
-Monitor with `job`. Never remove a reservation or retry a partial run.
-After completion use `score`, then `verify` with CUDA hidden and
-`OPENBLAS_NUM_THREADS=1`. Both replay the saved predictions without model
-access. The latter requires byte-identical reports. Run
-`python scripts/track_b_public_audit.py scored` to independently check the
-pooled confusion matrices, both binary decisions and family summaries.
+`verify` requires byte-identical reports. Both commands should return the
+same aggregate digest as the [verified tables](../research/track_b_public_v1_tables.md#provenance).
 Keep row outputs and small cells private. Retrieve reviewed aggregates only.
 
 ### Track B public tables

@@ -119,3 +119,41 @@ def test_aggregate_export_reconciles_oriented_intervals_and_neutral_counts(monke
     pooled["comparisons"]["pairs"][0]["gaps"][0] += 0.01
     with pytest.raises(ValueError, match="paired"):
         pairs_for(pooled, families)
+
+
+def test_binary_gap_reports_question_contrast_only_with_support(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from track_b_public_tables import binary_gap
+
+    def panel(left, right):
+        return {
+            "rows": 20,
+            "groups_by_class": {"negative": 5, "positive": 6},
+            "families": {
+                code: {"macro_f1": summarize([v] * 3)}
+                for code, v in (("B03", left), ("B04", right))
+            },
+        }
+
+    pair = {
+        "metric": "macro_f1",
+        "left": "B03",
+        "right": "B04",
+        "change": -0.2,
+        "ci95": [-0.3, -0.1],
+        "paired_seed_sd": 0,
+        "valid_draws": 9999,
+    }
+    marker = {
+        "selected": panel(0.6, 0.7),
+        "reference": panel(0.8, 0.7),
+        "comparisons": {"pairs": [pair]},
+    }
+    pairs = {("B03", "B04"): (0, -0.1, 0.1, 0, 10000)}
+    args = ("toy", "unrestricted", panel(0.7, 0.7), pairs, marker)
+    assert binary_gap(*args)[-2:] == ["-0.2000 [-0.3000, -0.1000] / 0.0000", 9999]
+    pair["change"] = 0.2
+    with pytest.raises(ValueError, match="question contrast"):
+        binary_gap(*args)
+    marker["selected"]["groups_by_class"]["negative"] = 4
+    assert binary_gap(*args)[-2:] == ["—", "—"]

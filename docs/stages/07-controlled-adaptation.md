@@ -181,12 +181,11 @@ never retry an interrupted attempt automatically.
 
 ## Public evaluation
 
-The [frozen public comparison](../../research/track_b_public_v1.md) covers
-two fitted references and all 21 encoder checkpoints. [Validation and
-compute checks](../../research/experiment_log.md#track-b-public-readiness--results-2026-12-20)
-passed. No public inference allowance has been granted for Track B.
-Use the [isolated environment](../../scripts/README.md#track-b-public-evaluation)
-to verify the prepared specification. Preserve all private outputs.
+The [frozen public comparison](../../research/track_b_public_v1.md) covered
+two fitted references and all 21 encoder checkpoints. The [results and audit](../../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20)
+account for all 184 classifier–population combinations. The inference
+allowance is closed. Use [offline replay](../../scripts/README.md#track-b-public-evaluation)
+to verify saved outputs. Preserve all private records.
 
 ## Release 1 checklist
 
@@ -194,5 +193,6 @@ to verify the prepared specification. Preserve all private outputs.
 - [x] Development-only selection and search history recorded.
 - [x] Both classical baselines and all final encoder seeds accounted for.
 - [x] Costs, warnings, and failed trials visible in the run records.
-- [ ] Separate Track A and Track B tables reproduce from frozen outputs.
+- [x] Separate public [Track A](../../research/track_a_v1_tables.md) and [Track B](../../research/track_b_public_v1_tables.md) tables reproduce from frozen outputs.
+- [ ] Complete the independent pilot and matched diagnostics before testing C1–C3.
 - [ ] Record which hypotheses survive and which follow-ups require a fresh holdout.

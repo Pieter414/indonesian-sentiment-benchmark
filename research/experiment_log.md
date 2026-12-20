@@ -1202,6 +1202,145 @@ Both RTX 3060s share a 1,610-second deadline. No retries. Preserve the
 [frozen analysis](track_b_public_v1.md), including all seeds and both scoring
 rules. No changes to supervision, independent evaluation or C1–C3.
 
+### Track B public evaluation · results 2026-12-20
+
+**Complete.** [Aggregate tables](track_b_public_v1_tables.md) ·
+[Frozen protocol](track_b_public_v1.md) · [Offline verification](../scripts/README.md#track-b-public-evaluation).
+The strongest observed change in model choice came from the treatment of
+neutral predictions on IndoLEM. The same saved probabilities favored
+NusaBERT under the primary rule and IndoBERTweet under forced polarity.
+These public comparisons are exploratory. The Track A results were known
+when this protocol was written.
+
+**Execution and cost.** Job `track-b-public-v1` used the authorized
+specification at `31b2722fa46b50acc66ef61a9c2d560a34620ab2` in the
+isolated server checkout `~/nlp-public-b-v1`. After the prepared audit,
+the remote helper launched `uv run --offline --no-sync python -m
+sentbench.track_b run --approved-spec 5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca
+--hours 0.9` there with the Hub offline, CUDA hidden in the parent,
+one OpenBLAS thread and two OpenMP threads. The CPU baselines ran first.
+GPU 0 ran ten checkpoints and GPU 1 ran eleven. Both used FP32, batch
+eight, length 256 and the original tokenizers. Seeds were 13, 37 and 71.
+No refitting or retries. **The one-run allowance is closed.**
+
+The two RTX 3060 workers finished after 415.21 and 410.03 seconds from
+the common start. The sum was **0.2292 of 0.9 GPU-hours**, close to the
+0.2419 validation projection. The 6.92 minutes of GPU elapsed time include
+worker startup and writing outputs. CPU baselines and offline statistics
+are separate. The log showed three expected unused BERT pooler notices
+during initialization and two Triton 3.9 fusion default warnings. Strict
+restoration of the hashed final checkpoints passed. Preserve this environment.
+
+**Verification.** Inference and `track-b-public-replay-v1` both exited 0.
+All 92 model–source files passed ID, fingerprint, probability, argmax,
+token count and truncation checks. All 269,353 requested predictions
+succeeded, with zero missing or failed. The 23 fits covered all eight
+populations (184 combinations). Exact input reuse yielded 434,585 scored
+entries under the primary rules. Controlled rows retain their own labels
+and connected groups. The protocols overlap.
+
+With CUDA hidden, `score` followed by `verify` reproduced the private JSON
+and Markdown byte for byte. The [independent audit](../scripts/track_b_public_audit.py)
+recomputed pooled confusion matrices, macro-F1 and seed summaries from
+saved predictions for all primary and polarity-only panels. Each NusaX
+confusion matrix equaled the sum across languages. The
+[table script](../scripts/track_b_public_tables.py) reconciled paired
+differences and neutral transitions. Separate exports reproduced the
+Track A and Track B tables byte for byte. Only aggregates leave the server.
+
+| Private record | Canonical SHA-256 |
+| --- | --- |
+| `completed/summary.json` | `c2aa75073a8984020cf8cd2ee999ee22ee61db875cf226068c0916f348f2fb65` |
+| `scored/scores.json` | `612d613daa8b011b2bf32a0beb336de6d0e72981d1b8075665d8a78933cb51de` |
+
+#### Model choice across sources
+
+The highest mean changed across sources as expected. The same encoder
+led both protocols within each source. Scores are mean macro-F1 across
+three seeds; TF-IDF has a single fit. Each row uses the source's primary rule.
+
+| Source | Highest observed mean | Official | Controlled | TF-IDF official | TF-IDF controlled |
+| --- | --- | ---: | ---: | ---: | ---: |
+| SmSA | IndoBERTweet | 0.9120 | 0.9116 | 0.7429 | 0.7457 |
+| NusaX pooled | XLM-R | 0.7372 | 0.6584 | 0.6953 | 0.5336 |
+| IndoLEM fold 0 | NusaBERT | 0.6089 | 0.6206 | 0.5858 | 0.5939 |
+| PRDECT-ID full corpus | NusaBERT | 0.9482 | 0.9478 | 0.8315 | 0.8308 |
+
+On official SmSA, NusaX, IndoLEM and PRDECT-ID, the same three encoders
+occupied the top three by mean: IndoBERTweet, NusaBERT and XLM-R.
+Controlled NusaX replaced NusaBERT with SEA-LION. Four of 21 pairwise
+orders reversed on NusaX after filtering; none reversed elsewhere.
+ModernBERT ranked seventh by mean in every population and trailed TF-IDF
+on all eight. TF-IDF nearly matched IndoBERTweet on official IndoLEM
+(0.5858 versus 0.5859). The public results give no basis for selecting
+one package across all tasks.
+
+The [leading gaps](track_b_public_v1_tables.md#observed-first-and-second-encoders)
+on SmSA and PRDECT-ID are noise under the frozen rules. XLM-R ranked
+first on NusaX in every seed, but its official lead over NusaBERT
+(+0.0190) was smaller than the paired seed SD (0.0205), despite a
+positive group interval. Treat this lead as noise too. All intervals
+use paired connected-group resampling with seed `20261215`, conditional
+on the observed fits, without adjustment for selection or multiple tests.
+
+#### Binary rules and question form
+
+On official IndoLEM, the [IndoBERTweet minus NusaBERT gap](track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert)
+was −0.0231 (95% interval −0.0440 to −0.0027; paired seed SD 0.0026)
+under unrestricted scoring and +0.0501 (+0.0316 to +0.0693; SD 0.0389)
+under polarity-only scoring. The sign flipped for each seed under both
+protocols. This pair was selected after observing the ranks. The intervals
+estimate the gap within each rule; they do not test the change between rules.
+
+IndoBERTweet returned neutral more often (36.56% versus 31.06%). When
+forced to choose between negative and positive, it recovered 837 decisions
+and missed 272 across the three fits. NusaBERT recovered 639 and missed
+303. This explains why their macro-F1 values moved from 0.5859 and
+0.6089 to 0.7811 and 0.7310, respectively. Keep unrestricted scoring
+primary. PRDECT-ID showed no comparable reversal.
+
+The [surface cues](track_b_public_v1_tables.md#indonesian-surface-cues)
+partly matched the expectation. Averaging seven encoders on official
+IndoLEM, inputs with `?` drew 47.72% neutral versus 31.19% without.
+Their macro-F1 was 0.4255 versus 0.5822. Forced polarity narrowed the
+gap (0.6273 versus 0.7076). The IndoBERTweet minus NusaBERT gap was
+0.0719 lower with `?` under unrestricted scoring; under forced polarity
+the difference of −0.0039 was noise. The gold mix also differed: 56.04%
+negative with `?` versus 73.70% without. Indonesian question words
+showed the opposite neutral pattern (27.78% versus 34.52%), as did
+question marks on official PRDECT-ID (3.09% versus 6.09%).
+These associations cannot identify intent or isolate a punctuation effect.
+No NusaX language met both display thresholds for the question-mark split.
+
+The exploratory contrast markers also varied by source. Official IndoLEM
+macro-F1 was higher with these markers (0.6561 versus 0.5284), while
+PRDECT-ID showed lower scores (0.8449 versus 0.8991). On PRDECT-ID the
+short–long difference persisted among rows untruncated for every model
+(0.8588 versus 0.9065). Class composition and topic remain alternatives.
+The [display limits](../scripts/README.md#track-b-public-tables) apply only
+to the export. Small diagnostic cells remain private.
+
+#### RQ3 and limits
+
+The three planned [NusaX comparisons](track_b_public_v1_tables.md#nusax-contrasts-gap-95-interval--paired-seed-sd)
+gave mixed evidence. On official pooled NusaX, NusaBERT exceeded IndoBERT
+by 0.0634, mmBERT trailed XLM-R by 0.0423, and SEA-LION trailed
+IndoBERTweet by 0.0547 (paired SD 0.0515). NusaBERT's gap over IndoBERT
+was +0.1844 in Buginese and −0.0040 in Indonesian, the latter consistent
+with noise. XLM-R also had the highest equal-language mean (0.7324).
+The controlled comparison retained 33 groups including three positive
+groups. Only 9,594 of 10,000 draws supported macro-F1, and all three pooled
+contrast intervals covered zero. Filtering changes the mix of linked
+content. Shared translations cannot establish performance on natural
+code mixing or attribute differences to pretraining alone.
+
+**Decision.** Retain all fits, both rules and the separate Track A
+report. No further tuning on these public results. C1 still requires
+independently sampled three-class comments; C2 and C3 require matched,
+speaker-validated families. All three remain untested. Any confirmatory
+claim about the observed reversal or question intent needs a fresh
+authorized holdout, a prespecified comparison and independent judgments.
+
 ## Before the run
 
 ```text

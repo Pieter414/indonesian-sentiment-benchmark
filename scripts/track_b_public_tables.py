@@ -12,6 +12,7 @@ from sentbench.reporting import number
 from sentbench.training.public_check import ROOT, read
 
 SPEC = "5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca"
+SCORES = "612d613daa8b011b2bf32a0beb336de6d0e72981d1b8075665d8a78933cb51de"
 SOURCES = {"smsa": "SmSA", "nusax": "NusaX", "indolem": "IndoLEM", "prdect_id": "PRDECT-ID"}
 CONTRASTS = (("B04", "B02"), ("B07", "B05"), ("B08", "B03"))
 
@@ -83,6 +84,10 @@ def sensitivity(raw, forced, names):
     return neutral, correct
 
 
+def displayable(sides):
+    return all(side["rows"] >= 20 and min(side["groups_by_class"].values()) >= 5 for side in sides)
+
+
 def marker_rows(title, run, rule, encoders):
     names = [n for fits in encoders.values() for n in fits]
     for key, feature in (
@@ -103,7 +108,7 @@ def marker_rows(title, run, rule, encoders):
             if forced
             else {}
         )
-        if any(side["rows"] < 20 or min(side["groups_by_class"].values()) < 5 for side in sides):
+        if not displayable(sides):
             continue
         if key.endswith(":common_untruncated") and sides == [
             run["markers"]["ind:short_vs_long"][rule][k] for k in ("selected", "reference")
@@ -119,6 +124,7 @@ def marker_rows(title, run, rule, encoders):
             values.append(
                 [
                     raw["rows"],
+                    number(raw["models"][names[0]]["gold_counts"]["negative"] / raw["rows"]),
                     average(raw, "neutral_prediction_rate"),
                     average(raw, "macro_f1"),
                     average(forced[side], "macro_f1") if forced else "—",
@@ -128,9 +134,32 @@ def marker_rows(title, run, rule, encoders):
         yield [title, feature, *[f"{x} / {y}" for x, y in zip(*values, strict=True)]]
 
 
+def binary_gap(title, rule, panel, pairs, marker):
+    """Describe the observed IndoBERTweet vs NusaBERT ordering under each rule."""
+    a, b = "B03", "B04"
+    x, y = (panel["families"][c]["macro_f1"]["values"] for c in (a, b))
+    seeds = ", ".join(f"{u - v:+.4f}" for u, v in zip(x, y, strict=True))
+    pooled = pairs[a, b]
+    row = [title, rule, seeds, gap(pooled), pooled[-1]]
+    sides = [marker["selected"], marker["reference"]]
+    if not displayable(sides):
+        return [*row, "—", "—"]
+    pair = next(
+        p
+        for p in marker["comparisons"]["pairs"]
+        if (p["metric"], p["left"], p["right"]) == ("macro_f1", a, b)
+    )
+    present, absent = (score(s, a) - score(s, b) for s in sides)
+    if not isclose(pair["change"], present - absent, abs_tol=1e-12):
+        raise ValueError("Inconsistent question contrast")
+    change = gap((pair["change"], *pair["ci95"], pair["paired_seed_sd"], pair["valid_draws"]))
+    return [*row, change, pair["valid_draws"]]
+
+
 def render(plan, summary, saved):
     if (
         digest(plan) != SPEC
+        or digest(saved) != SCORES
         or saved["spec"] != SPEC
         or saved["execution"] != digest(summary)
         or summary["spec"] != SPEC
@@ -148,6 +177,7 @@ def render(plan, summary, saved):
         raise ValueError("Changed coverage")
     pooled, uncertainty, ranks, leaders, binary = [], [], [], [], []
     languages, contrasts, markers, context, reversals = [], [], [], [], []
+    binary_gaps = []
     for source, label in SOURCES.items():
         for protocol in ("official", "controlled"):
             key = f"{protocol}-{source}"
@@ -216,7 +246,19 @@ def render(plan, summary, saved):
                 )
             if rule == "unrestricted":
                 forced = run["original"]["polarity_only"]["pooled"]
-                pairs_for(forced, families)
+                for policy, data, estimates in (
+                    (rule, panel, pairs),
+                    ("polarity_only", forced, pairs_for(forced, families)),
+                ):
+                    binary_gaps.append(
+                        binary_gap(
+                            title,
+                            policy,
+                            data,
+                            estimates,
+                            run["markers"]["ind:question_mark"][policy],
+                        )
+                    )
                 for code, names in families.items():
                     count, correct = sensitivity(panel, forced, names)
                     binary.append(
@@ -227,6 +269,9 @@ def render(plan, summary, saved):
                             number(score(panel, code)),
                             number(score(forced, code)),
                             number(score(forced, code) - score(panel, code)),
+                            f"{correct} / {count - correct}"
+                            if min(correct, count - correct) >= 5
+                            else "—",
                             number(correct / count) if min(correct, count - correct) >= 5 else "—",
                         ]
                     )
@@ -304,18 +349,40 @@ def render(plan, summary, saved):
             "Unrestricted F1",
             "Forced F1",
             "Δ F1",
+            "Forced correct / wrong",
             "Correct among forced",
         ],
         binary,
     )
-    print("\nThe final column pools previously neutral decisions across fits within each family.")
+    print(
+        "\nThe final two columns pool previously neutral decisions across fits within each family."
+    )
     print("A dash means no changes or fewer than five correct or incorrect forced decisions.")
+    table(
+        "Exploratory binary gaps: IndoBERTweet minus NusaBERT",
+        [
+            "Population",
+            "Rule",
+            "Seeds 13, 37, 71",
+            "Pooled gap",
+            "Valid draws",
+            "Gap with ? minus gap without ?",
+            "Valid draws",
+        ],
+        binary_gaps,
+    )
+    print(
+        "\nThis pair was selected after observing the rankings. Entries show macro-F1 differences"
+    )
+    print("[95% paired group interval] / paired seed SD. Each interval concerns one scoring rule.")
+    print("The question contrast measures whether the model gap differs by punctuation.")
     table(
         "Indonesian surface cues",
         [
             "Population",
             "Cue",
             "Rows",
+            "Negative gold share",
             "Neutral rate",
             "Primary F1",
             "Forced F1",
@@ -325,7 +392,7 @@ def render(plan, summary, saved):
     )
     print("\nCells show present / absent or short (≤4 words or numbers) / long (≥12).")
     print(
-        "Rates and F1 average seven encoder families equally. The final column pools forced decisions"
+        "Neutral rates and F1 average seven encoder families equally. The last column pools choices"
     )
     print(
         "across all 21 fits with the same suppression as above. Three-class tasks have no forced scores."

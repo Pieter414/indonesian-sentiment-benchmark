@@ -27,9 +27,13 @@ IndoBERT and ModernBERT passed the one-epoch training, checkpoint and replay
 checks on controlled SmSA. [All seven encoders passed synthetic checks](../research/experiment_log.md#track-b-search-readiness--results-2026-12-20).
 The [21-trial development search](../research/track_b_search_v1.md) is complete.
 All [21 final-seed runs](../research/track_b_final_v1.md) passed validation
-replay. Both classical baselines are fitted. The [public evaluation](../research/track_b_public_v1.md)
-passed [readiness checks](../research/experiment_log.md#track-b-public-readiness--results-2026-12-20)
-and awaits a separate inference budget. The independent comparison remains pending.
+replay. Both classical baselines are fitted.
+
+**[Public Track B evaluation complete](../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20).**
+The [verified tables](../research/track_b_public_v1_tables.md) cover seven encoders
+and two baselines. On IndoLEM, the ordering of NusaBERT and IndoBERTweet
+reversed under forced polarity in every seed. The [protocol](../research/track_b_public_v1.md)
+keeps unrestricted scoring primary. The independent comparison remains pending.
 
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 
