@@ -427,6 +427,30 @@ bash scripts/remote.sh status
 bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-search-v1 --offline --no-sync python -c "$(<scripts/track_b_audit.py)"
 ```
 
+## Track B final seeds
+
+Use the isolated `~/nlp-final-v1` checkout with the locked HF environment
+and the original search and freeze linked under `private/`. The
+[final runner](../src/sentbench/training/final.py) writes only under
+`private/training/track-b-final-v1/`. Run `bash scripts/remote.sh status`
+first and verify the committed revision, both GPUs and the training budget.
+
+`python -m sentbench.training.final prepare` verifies search settings,
+reports, winners, environment and supervision. It writes an exclusive
+prepared record and returns its digest, queue assignments and estimates.
+After separate budget approval, run `dispatch --spec DIGEST --hours HOURS`
+once through the remote helper from the same clean revision, with CUDA
+hidden in the parent and `HF_HUB_OFFLINE=1`. The dispatcher assigns each
+child one GPU, enforces a shared deadline and records every reservation.
+Do not invoke the internal worker directly or remove an existing run.
+
+After completion, verify the saved checkpoints and validation metrics
+without loading models:
+
+```bash
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-final-v1 --offline --no-sync python -m sentbench.training.final replay
+```
+
 ## Track B development replay
 
 The [two development pilots](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20)

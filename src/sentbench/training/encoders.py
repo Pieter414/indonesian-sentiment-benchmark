@@ -140,10 +140,17 @@ def probabilities(model, ids, pad, micro, device):
     return result
 
 
-def fit(model, ids, labels, pad, cfg, device, *, smoke=False, on_epoch=None):
-    """Accumulate summed loss over each actual window, including the final partial batch."""
+def fit(model, ids, labels, pad, cfg, device, *, smoke=False, on_epoch=None, stop_after=None):
+    """Train a prefix of the full schedule, normalizing by the actual window size."""
     size, micro = cfg["effective_batch"], cfg["micro_batch"]
-    steps = cfg["smoke_steps"] if smoke else math.ceil(len(ids) / size) * cfg["epochs"]
+    horizon = cfg["smoke_steps"] if smoke else cfg["epochs"]
+    epochs = horizon if stop_after is None else stop_after
+    if not 1 <= epochs <= horizon or (smoke and stop_after is not None):
+        raise ValueError("Invalid training stop epoch")
+    updates = math.ceil(len(ids) / size)
+    steps = updates * epochs
+    schedule_steps = updates * horizon
+    warmup_steps = math.ceil(cfg["warmup"] * schedule_steps)
     groups = [
         {
             "params": [p for p in model.parameters() if (p.ndim > 1) == decay],
@@ -152,10 +159,10 @@ def fit(model, ids, labels, pad, cfg, device, *, smoke=False, on_epoch=None):
         for decay in (True, False)
     ]
     optimizer = torch.optim.AdamW(groups, lr=cfg["learning_rate"], betas=(0.9, 0.999), eps=1e-8)
-    scheduler = get_linear_schedule_with_warmup(optimizer, math.ceil(cfg["warmup"] * steps), steps)
+    scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, schedule_steps)
     losses, norms = [], []
     processed = 0
-    for epoch in range(cfg["smoke_steps"] if smoke else cfg["epochs"]):
+    for epoch in range(epochs):
         model.train()
         for window in windows(len(ids), size, cfg["seed"] + epoch):
             optimizer.zero_grad(set_to_none=True)
@@ -191,10 +198,12 @@ def fit(model, ids, labels, pad, cfg, device, *, smoke=False, on_epoch=None):
             scheduler.step()
         if on_epoch is not None:
             on_epoch(epoch + 1)
-    if len(losses) != steps or processed != len(ids) * (steps if smoke else cfg["epochs"]):
+    if len(losses) != steps or processed != len(ids) * epochs:
         raise ValueError("Incomplete training pass")
     width = min(32, max(1, steps // 4))
     return {
+        "schedule_steps": schedule_steps,
+        "warmup_steps": warmup_steps,
         "steps": steps,
         "examples": processed,
         "peak_gradient_norm": max(norms),
@@ -247,18 +256,20 @@ def smoke(code, tokenizer, model, cfg, device):
     return stats
 
 
-def pilot(folder, tokenizer, model, cfg, train, dev, audit, spec, device):
+def train_fixed(folder, tokenizer, model, cfg, train, dev, audit, spec, device, *, stop_after=None):
     pad, micro = tokenizer.pad_token_id, cfg["micro_batch"]
     ids, observed = encode(tokenizer, train[0], cfg["length"])
     if observed != audit:
         raise ValueError("Training tokenization changed")
     labels = [LABELS.index(g.label) for g in train[1]]
-    dev_ids, dev_stats = encode(tokenizer, dev[0], cfg["length"])
-    torch.cuda.synchronize()
+    if device.type == "cuda":
+        torch.cuda.synchronize()
     start = perf_counter()
-    stats = fit(model, ids, labels, pad, cfg, device)
-    torch.cuda.synchronize()
+    stats = fit(model, ids, labels, pad, cfg, device, stop_after=stop_after)
+    if device.type == "cuda":
+        torch.cuda.synchronize()
     train_seconds = perf_counter() - start
+    dev_ids, dev_stats = encode(tokenizer, dev[0], cfg["length"])
     pred = probabilities(model, dev_ids, pad, micro, device)
     checkpoint = folder / "model.safetensors"
     delta = verify_reload(folder.name, model, cfg, checkpoint, dev_ids, pad, device, pred)
@@ -266,12 +277,15 @@ def pilot(folder, tokenizer, model, cfg, train, dev, audit, spec, device):
     report = {
         "spec": spec,
         "model": folder.name,
+        "seed": cfg["seed"],
+        "learning_rate": cfg["learning_rate"],
+        "epoch": stop_after if stop_after is not None else cfg["epochs"],
         "train": observed,
         "validation": dev_stats,
         "training_seconds": train_seconds,
         "train_gpu_hours": train_seconds / 3600,
-        "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
-        "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
+        "peak_allocated_bytes": torch.cuda.max_memory_allocated() if device.type == "cuda" else 0,
+        "peak_reserved_bytes": torch.cuda.max_memory_reserved() if device.type == "cuda" else 0,
         "metrics": score(dev[1], rows),
         "predictions": digest(rows),
         "reload": "passed",

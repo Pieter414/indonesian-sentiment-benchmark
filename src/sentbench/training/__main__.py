@@ -42,7 +42,7 @@ def run(action):
         raise ValueError("Use the offline pinned environment")
     import torch
 
-    from .encoders import encode, load, pilot, smoke
+    from .encoders import encode, load, smoke, train_fixed
 
     info = runtime()
     if action == "prepare":
@@ -85,7 +85,7 @@ def run(action):
         else:
             folder = ROOT / code
             folder.mkdir(mode=0o700)
-            pilot(
+            train_fixed(
                 folder,
                 tokenizer,
                 model,

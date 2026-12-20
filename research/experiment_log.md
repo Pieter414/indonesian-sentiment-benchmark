@@ -1051,6 +1051,22 @@ seed stability, test rankings or independent generalization. Preserve the
 five-epoch scheduler horizon for any later final runs. No final seeds or
 test inference were run. The original freeze and C1–C3 remain unchanged.
 
+### Track B final seeds · planned 2026-12-20
+
+How stable are the selected settings across fresh seeds? Expect small
+development gaps among the leading encoders to change order across seeds:
+head initialization, dropout and training order all vary. Consistent
+differences in pretraining or tokenization could instead preserve the
+ordering. Describe each seed, mean and sample SD. Treat differences smaller
+than measured seed variation as noise. Preserve C1–C3 and the four-source
+freeze. No test inference or additional tuning.
+
+Follow the [fixed endpoint protocol](../docs/stages/07-controlled-adaptation.md#final-seeds--2026-12-20)
+and [pinned settings](../configs/benchmarks/track-b-final.toml). Exactly
+seven encoders × seeds 13, 37 and 71; 72 total training epochs. The
+search timings project 2.06 GPU-hours. The proposed separate ceiling is
+2.8 GPU-hours, subject to approval. The prior search allowance is spent.
+
 ## Before the run
 
 ```text

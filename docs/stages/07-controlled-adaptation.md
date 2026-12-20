@@ -137,6 +137,43 @@ enters selection. A separate decision is required for final seeds 13, 37
 and 71. Use each encoder's selected epoch with the five-epoch scheduler
 horizon intact. The majority and lexical references remain separate.
 
+## Final seeds · 2026-12-20
+
+The [final configuration](../../configs/benchmarks/track-b-final.toml)
+pins the search settings, all trial reports and the exact validation
+selection. The [runner](../../src/sentbench/training/final.py) reproduces
+the seven choices, then pairs each with seeds 13, 37 and 71. Each run starts
+from the verified pretrained weights and a fresh head. Seed controls head
+initialization, dropout and the shared shuffle of sorted training IDs.
+Retain the search optimizer, 1,645-step horizon and 165-step warmup even
+when training ends early. Each epoch consumes all 10,520 training examples.
+
+| Encoder | Rate | Stop epoch | Updates per seed |
+| --- | ---: | ---: | ---: |
+| B02 IndoBERT | 5e-5 | 4 | 1,316 |
+| B03 IndoBERTweet | 5e-5 | 3 | 987 |
+| B04 NusaBERT | 5e-5 | 2 | 658 |
+| B05 XLM-R | 2e-5 | 5 | 1,645 |
+| B06 ModernBERT | 5e-5 | 3 | 987 |
+| B07 mmBERT | 5e-5 | 4 | 1,316 |
+| B08 SEA-LION ModernBERT | 5e-5 | 3 | 987 |
+
+Score validation once per run at the fixed endpoint. Strictly reload the
+checkpoint, require identical decisions and maximum absolute probability
+change ≤1e-6, then replay from saved probabilities. Preserve every seed and
+report mean and sample standard deviation of validation macro-F1. No seed,
+epoch or rate can be reselected. These results describe training variation
+on the development split already used for tuning. Test inference, classical
+baselines and the independent comparison remain separate.
+
+For each package, scale the median observed search trial duration by the
+selected epoch divided by five. Balance the two queues using the analogous
+maximum durations. Allow 25% headroom on the longer queue, round the
+combined allowance up to tenths of a GPU-hour and reserve ten seconds per
+GPU for shutdown. This approximation scales startup and validation costs
+with the epoch count. Stop dispatch on error, preserve partial records and
+never retry an interrupted attempt automatically.
+
 ## Release 1 checklist
 
 - [ ] Every model uses identical eligible examples and a documented training budget.
