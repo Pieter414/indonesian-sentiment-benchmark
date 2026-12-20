@@ -451,6 +451,17 @@ without loading models:
 bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-final-v1 --offline --no-sync python -m sentbench.training.final replay
 ```
 
+The [independent final-seed audit](track_b_final_audit.py) also checks the
+seven search selections, unique checkpoint hashes, per-example argmax
+decisions against the aggregate confusion matrices, per-seed scores and
+sample standard deviations. Run this command locally to send only the audit
+source to the isolated checkout and return the aggregate Markdown table:
+
+```bash
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-final-v1 --offline --no-sync python -c "import sys; sys.path.insert(0, 'scripts')
+$(<scripts/track_b_final_audit.py)"
+```
+
 ## Track B development replay
 
 The [two development pilots](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20)
