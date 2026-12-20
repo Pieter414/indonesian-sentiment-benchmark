@@ -8,13 +8,17 @@ from sentbench.artifacts import digest, write_json
 from sentbench.datasets.public import SOURCES
 from sentbench.schemas import LABELS, Dataset, DatasetManifest, Example
 from sentbench.training import __main__ as cli
-from sentbench.training import pilots
+from sentbench.training import pilots, preflight, search
 
 
 @pytest.fixture
 def plan(workspace):
     root = Path(__file__).resolve().parents[1]
-    for path in (Path("manifests/public/stage1-candidates.toml"), Path("uv.lock")):
+    for path in (
+        Path("manifests/public/stage1-candidates.toml"),
+        Path("manifests/public/track-b-search-files.json"),
+        Path("uv.lock"),
+    ):
         path.parent.mkdir(parents=True, exist_ok=True)
         copyfile(root / path, path)
     return pilots.plan()
@@ -156,3 +160,122 @@ def test_accumulation_matches_full_batch_and_reloads(tmp_path: Path, plan):
     torch.testing.assert_close(pred, probabilities(other, ids, 0, 2, cpu), rtol=0, atol=1e-6)
     path = tmp_path / "tiny.safetensors"
     assert verify_reload("B02", model, cfg, path, ids, 0, cpu, pred) == 0
+
+
+def test_search_requires_complete_histories_and_uses_fixed_ties(plan):
+    cfg = preflight.plan()
+    trials = {
+        name: [
+            {
+                "learning_rate": rate,
+                "epoch": e,
+                "metrics": {"macro_f1": 0.85 if e >= 2 else 0.8, "scored": 1252},
+            }
+            for e in range(1, 6)
+        ]
+        for name, (_, rate) in search.matrix(cfg).items()
+    }
+    assert len(trials) == 21
+    winners = search.choose(cfg, trials)
+    assert len(winners) == 7
+    assert all(r["learning_rate"] == 1e-5 and r["epoch"] == 2 for r in winners.values())
+    trials["B04-5e-05"][0]["metrics"]["macro_f1"] = 0.85
+    assert search.choose(cfg, trials)["B04"]["learning_rate"] == 5e-5
+    trials["B04-5e-05"].pop()
+    with pytest.raises(ValueError, match="incomplete validation history"):
+        search.choose(cfg, trials)
+    trials.pop("B04-5e-05")
+    with pytest.raises(ValueError, match="all 21"):
+        search.choose(cfg, trials)
+
+
+def test_preflight_budget_and_reservation_require_all_encoders(plan, tmp_path):
+    cfg = preflight.plan()
+    reports = {
+        code: {
+            "code": code,
+            "plan": digest(cfg),
+            "runtime": {"revision": "test"},
+            "gpu": {"device": "fixture", "cuda": "fixture"},
+            "training_audit": {"rows": 10520},
+            "max_reload_delta": 0,
+            "stress_length": 256,
+            "smoke": {"steps": 48, "initial_loss": 1, "final_loss": 0.1, "max_reload_delta": 0},
+            "timing_steps": 36,
+            "update_seconds": [0.1, 0.2, 0.3, 0.4, 0.5],
+            "setup_seconds": 5,
+            "validation_seconds_per_row": 0.01,
+            "reload_overhead_seconds": 10,
+        }
+        for code in preflight.CODES
+    }
+    budget = preflight.estimate(cfg, reports)
+    assert budget["total"]["median"] == pytest.approx(
+        21 * (5 + 5 * (329 * 0.3 + 2 * 12.52 + 10)) / 3600
+    )
+    assert sorted(name for queue in budget["queues"] for name in queue) == sorted(
+        search.matrix(cfg)
+    )
+    folder = tmp_path / "reservation"
+    for approval, hours in (("wrong", 100), (digest(budget), 0)):
+        with pytest.raises(ValueError, match="approval"):
+            search.reserve(folder, {}, budget, approval, hours)
+        assert not folder.exists()
+    search.reserve(folder, {}, budget, digest(budget), 100)
+    with pytest.raises(FileExistsError):
+        search.reserve(folder, {}, budget, digest(budget), 100)
+    reports["B05"]["smoke"]["max_reload_delta"] = 0.1
+    with pytest.raises(ValueError, match="B05"):
+        preflight.estimate(cfg, reports)
+    reports.pop("B05")
+    with pytest.raises(ValueError, match="seven"):
+        preflight.estimate(cfg, reports)
+
+
+def test_synthetic_profile_repeats_with_seed_and_retains_lengths(plan):
+    cfg = preflight.plan()
+    ids = preflight.synthetic_ids([12, 30], 100, 2, cfg)
+    assert ids == preflight.synthetic_ids([12, 30], 100, 2, cfg)
+    assert len(ids) == 192 and {len(r) for r in ids} == {12, 30}
+    assert all(r[0] == 2 and min(r[1:]) >= 5 and max(r) < 100 for r in ids)
+
+
+def test_synthetic_multiepoch_search_replays_and_detects_corruption(plan, splits, tmp_path):
+    torch = pytest.importorskip("torch")
+    hf = pytest.importorskip("transformers")
+    from sentbench.training.encoders import Classifier, encode
+
+    class Tokenizer:
+        cls_token_id, pad_token_id = 1, 0
+
+        def __call__(self, texts, **kwargs):
+            return {"input_ids": [[1, 3 + i, 2] for i in range(len(texts))]}
+
+    cfg = {**preflight.plan(), "learning_rate": 2e-5, "effective_batch": 2, "micro_batch": 1}
+    train, dev = pilots.checked_splits(splits, *inventory(splits))
+    tok = Tokenizer()
+    _, audit = encode(tok, train[0], cfg["length"])
+    torch.manual_seed(cfg["seed"])
+    config = hf.BertConfig(
+        vocab_size=20,
+        hidden_size=8,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=16,
+    )
+    backbone = hf.AutoModel.from_config(config, add_pooling_layer=False, attn_implementation="sdpa")
+    model = Classifier(backbone, cfg["dropout"], cfg["seed"])
+    modes = []
+    model.register_forward_pre_hook(lambda module, args: modes.append(module.training))
+    result = search.train_trial(
+        tmp_path, "B02", cfg, tok, model, train, dev, audit, torch.device("cpu")
+    )
+    assert sum(modes) == 15
+    assert result["training"]["steps"] == 10 and result["training"]["examples"] == 15
+    assert len(result["history"]) == 5
+    write_json(tmp_path / "report.json", {**result, "identity": "test"})
+    replay = search.verify_trial(tmp_path, dev[1], "test")
+    assert replay["best_epoch"] == min(replay["history"], key=search.rank)["epoch"]
+    write_json(tmp_path / "epoch-3.json", {})
+    with pytest.raises(ValueError, match="replay"):
+        search.verify_trial(tmp_path, dev[1], "test")

@@ -15,10 +15,35 @@ from ..artifacts import digest, write_json
 from ..schemas import LABELS, ModelInput
 from .pilots import score, sha256, windows
 
-UNUSED = {
-    "B02": {"pooler.dense.bias", "pooler.dense.weight"},
-    "B06": {"decoder.bias", "head.dense.weight", "head.norm.weight"},
+POOLER = {"pooler.dense.bias", "pooler.dense.weight"}
+BERT_MLM = {
+    "cls.predictions.bias",
+    "cls.predictions.transform.LayerNorm.bias",
+    "cls.predictions.transform.LayerNorm.weight",
+    "cls.predictions.transform.dense.bias",
+    "cls.predictions.transform.dense.weight",
 }
+MODERN_MLM = {"decoder.bias", "head.dense.weight", "head.norm.weight"}
+UNUSED = {
+    "B02": POOLER,
+    "B03": POOLER | BERT_MLM | {"cls.predictions.decoder.bias", "cls.predictions.decoder.weight"},
+    "B04": BERT_MLM,
+    "B05": POOLER
+    | {
+        "lm_head.bias",
+        "lm_head.dense.bias",
+        "lm_head.dense.weight",
+        "lm_head.layer_norm.bias",
+        "lm_head.layer_norm.weight",
+    },
+    "B06": MODERN_MLM,
+    "B07": MODERN_MLM | {"decoder.weight"},
+    "B08": MODERN_MLM,
+}
+
+
+def encoder_options(code):
+    return {"add_pooling_layer": False} if code in ("B02", "B03", "B04", "B05") else {}
 
 
 class Classifier(nn.Module):
@@ -49,17 +74,17 @@ def load(code, cfg):
         offline = {"local_files_only": True, "trust_remote_code": False}
         tokenizer = AutoTokenizer.from_pretrained(temp, **offline)
         config = AutoConfig.from_pretrained(temp, **offline)
-        if code == "B06":
+        if config.model_type == "modernbert":
             config.reference_compile = False
         encoder, info = AutoModel.from_pretrained(
             temp,
             config=config,
             weights_only=True,
-            use_safetensors=code == "B06",
+            use_safetensors="model.safetensors" in cfg["files"][code],
             output_loading_info=True,
             attn_implementation="sdpa",
             **offline,
-            **({"add_pooling_layer": False} if code == "B02" else {}),
+            **encoder_options(code),
         )
     if (
         set(info["unexpected_keys"]) != UNUSED[code]
@@ -67,6 +92,7 @@ def load(code, cfg):
         or not tokenizer.is_fast
         or tokenizer.padding_side != "right"
         or tokenizer.pad_token_id is None
+        or tokenizer.pad_token_id != config.pad_token_id
         or tokenizer.cls_token_id is None
         or max(tokenizer.get_vocab().values()) >= encoder.get_input_embeddings().num_embeddings
         or config.max_position_embeddings < cfg["length"]
@@ -114,7 +140,7 @@ def probabilities(model, ids, pad, micro, device):
     return result
 
 
-def fit(model, ids, labels, pad, cfg, device, *, smoke=False):
+def fit(model, ids, labels, pad, cfg, device, *, smoke=False, on_epoch=None):
     """Accumulate summed loss over each actual window, including the final partial batch."""
     size, micro = cfg["effective_batch"], cfg["micro_batch"]
     steps = cfg["smoke_steps"] if smoke else math.ceil(len(ids) / size) * cfg["epochs"]
@@ -127,10 +153,10 @@ def fit(model, ids, labels, pad, cfg, device, *, smoke=False):
     ]
     optimizer = torch.optim.AdamW(groups, lr=cfg["learning_rate"], betas=(0.9, 0.999), eps=1e-8)
     scheduler = get_linear_schedule_with_warmup(optimizer, math.ceil(cfg["warmup"] * steps), steps)
-    model.train()
     losses, norms = [], []
     processed = 0
     for epoch in range(cfg["smoke_steps"] if smoke else cfg["epochs"]):
+        model.train()
         for window in windows(len(ids), size, cfg["seed"] + epoch):
             optimizer.zero_grad(set_to_none=True)
             total = 0.0
@@ -163,6 +189,8 @@ def fit(model, ids, labels, pad, cfg, device, *, smoke=False):
             processed += len(window)
             optimizer.step()
             scheduler.step()
+        if on_epoch is not None:
+            on_epoch(epoch + 1)
     if len(losses) != steps or processed != len(ids) * (steps if smoke else cfg["epochs"]):
         raise ValueError("Incomplete training pass")
     width = min(32, max(1, steps // 4))
@@ -180,7 +208,7 @@ def verify_reload(code, model, cfg, checkpoint, ids, pad, device, pred):
     fresh = AutoModel.from_config(
         model.encoder.config,
         attn_implementation="sdpa",
-        **({"add_pooling_layer": False} if code == "B02" else {}),
+        **encoder_options(code),
     )
     restored = Classifier(fresh, cfg["dropout"], cfg["seed"])
     restored.load_state_dict(load_file(checkpoint), strict=True)

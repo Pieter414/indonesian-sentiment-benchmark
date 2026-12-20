@@ -921,6 +921,20 @@ still matched after training. Canonical SHA-256 values under the private
 | `prepared.json` | `31c808b27c6b5eb61e35151170a100229786af25c2feac2c1231c5d10d1b9eba` |
 | Both reports keyed by model ID (`completed.json` → `sha256`) | `6614687143dd1c2f69872472233d1f537f87f0807a709c72b92c66640e038a94` |
 
+### Track B search readiness · planned 2026-12-20
+
+Scope: verify the five remaining packages and measure synthetic compute for
+all seven, without starting a search trial. Use [the fixed search settings](../configs/benchmarks/track-b-search.toml)
+and the [pilot supervision and optimizer settings](../configs/benchmarks/track-b-pilots.toml).
+Expect all packages to fit on one RTX 3060 at microbatch eight with BF16.
+Large embedding tables, incompatible special tokens or optimizer memory may
+block a package. Check weight provenance, tokenizer bounds, training-only
+lengths, synthetic overfitting, finite gradients, strict reload and a full
+256-token update. Use random synthetic IDs and labels for timing, seed 42.
+Exclude warmup, measure five windows of six updates, report median and range.
+Estimate five epochs per rate including validation and reload; add 25%
+planning headroom. These estimates do not authorize the grid.
+
 ## Before the run
 
 ```text

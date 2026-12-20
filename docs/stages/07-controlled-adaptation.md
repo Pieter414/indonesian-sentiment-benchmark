@@ -104,6 +104,34 @@ cannot establish a ranking or choose a model for the independent comparison.
    probabilities without loading a model. Review costs before proposing the
    grid; pilot checkpoints are excluded from final comparisons.
 
+## Seven-encoder search protocol · 2026-12-20
+
+The [search settings](../../configs/benchmarks/track-b-search.toml) extend
+the pilot settings. Keep the same `frozen01` fingerprints, raw text, 256-token
+limit, canonical labels, optimizer, dropout, precision, effective batch and
+shuffle policy. Use the seven Stage 1 revisions and the [additional file
+hashes](../../manifests/public/track-b-search-files.json). Each model must
+pass offline loading, training-only tokenization, synthetic overfitting,
+maximum-length training and reload verification before any trial.
+
+Search each encoder independently at `1e-5`, `2e-5` and `5e-5`. Start every
+trial from the original encoder with a fresh head, seed 42. Run all five
+epochs (1,645 updates, 165 linear warmup steps, then linear decay). Evaluate
+the full validation split in FP32 after each epoch. Keep all five private
+probability files and strictly reload each new best checkpoint. Isolate
+reload randomness from training. Select by unrounded validation macro-F1,
+then earlier epoch, then lower learning rate. Selection requires offline
+replay of all 105 evaluations, the winning checkpoint hash for each trial
+and a complete 21-trial inventory.
+
+The [runner](../../src/sentbench/training/search.py) reserves each trial once
+and locks its GPU within the worktree. Failed or interrupted attempts retain
+their directories. Stop and review failures; no automatic retry, roster
+reduction or replacement. No test split, pilot checkpoint or Track A score
+enters selection. A separate decision is required for final seeds 13, 37
+and 71. Use each encoder's selected epoch with the five-epoch scheduler
+horizon intact. The majority and lexical references remain separate.
+
 ## Release 1 checklist
 
 - [ ] Every model uses identical eligible examples and a documented training budget.

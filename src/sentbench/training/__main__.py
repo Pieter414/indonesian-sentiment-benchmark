@@ -3,36 +3,9 @@
 import argparse
 import json
 import os
-import platform
-import subprocess
-from importlib.metadata import version
 
 from ..artifacts import digest, write_json
-from ..datasets.stage4 import code_revision
-from .pilots import CODES, ROOT, plan, replay, supervision
-
-
-def runtime():
-    revision = code_revision()
-    if not revision or subprocess.check_output(
-        [
-            "git",
-            "status",
-            "--porcelain",
-            "--",
-            "src",
-            "configs",
-            "manifests/public",
-            "uv.lock",
-            "pyproject.toml",
-        ]
-    ):
-        raise ValueError("Use a clean committed protocol")
-    return {
-        "revision": revision,
-        "python": platform.python_version(),
-        **{p: version(p) for p in ("torch", "transformers", "tokenizers", "safetensors")},
-    }
+from .pilots import CODES, ROOT, plan, replay, runtime, supervision
 
 
 def reserve(spec, gpu):

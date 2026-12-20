@@ -2,8 +2,11 @@
 
 import json
 import math
+import platform
+import subprocess
 import tomllib
 from hashlib import file_digest
+from importlib.metadata import version
 from pathlib import Path
 from random import Random
 
@@ -19,6 +22,29 @@ from ..schemas import LABELS, Dataset, Gold
 ROOT = Path("private/training/track-b-pilots-v1")
 CODES = ("B02", "B06")
 SIZES = {"train": 10520, "validation": 1252}
+
+
+def runtime():
+    revision = stage4.code_revision()
+    if not revision or subprocess.check_output(
+        [
+            "git",
+            "status",
+            "--porcelain",
+            "--",
+            "src",
+            "configs",
+            "manifests/public",
+            "uv.lock",
+            "pyproject.toml",
+        ]
+    ):
+        raise ValueError("Use a clean committed protocol")
+    return {
+        "revision": revision,
+        "python": platform.python_version(),
+        **{p: version(p) for p in ("torch", "transformers", "tokenizers", "safetensors")},
+    }
 
 
 def sha256(path):

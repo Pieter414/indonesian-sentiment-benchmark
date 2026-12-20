@@ -1,0 +1,10 @@
+name = "track-b-search-v1"
+epochs = 5
+learning_rates = [1e-5, 2e-5, 5e-5]
+seed = 42
+selection = "validation_macro_f1"
+ties = ["earlier_epoch", "lower_learning_rate"]
+micro_batch = 8
+timing_windows = 5
+updates_per_window = 6
+reserve_fraction = 0.25
