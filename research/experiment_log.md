@@ -1065,7 +1065,14 @@ Follow the [fixed endpoint protocol](../docs/stages/07-controlled-adaptation.md#
 and [pinned settings](../configs/benchmarks/track-b-final.toml). Exactly
 seven encoders × seeds 13, 37 and 71; 72 total training epochs. The
 search timings project 2.06 GPU-hours. The proposed separate ceiling is
-2.8 GPU-hours, subject to approval. The prior search allowance is spent.
+2.8 GPU-hours. The prior search allowance is spent.
+
+**Approved 2026-12-20.** The researcher authorized 2.8 GPU-hours for the
+21 final runs and validation replay only. No retries or test inference.
+Revision `9946c53494a458038ccc0705ccb84fb3bb44ab44` passed all 242 server
+tests. The prepared record in `~/nlp-final-v1` has canonical SHA-256
+`0e3f8549e69ffa7b25774360cfad36ae2f61a03a29764a26f9509a079ff37882`.
+Job `track-b-final-v1` uses two queues with a shared 5,030-second deadline.
 
 ## Before the run
 
