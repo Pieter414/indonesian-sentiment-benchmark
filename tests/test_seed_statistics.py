@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -96,3 +97,25 @@ def test_missing_class_or_seed_cannot_produce_ranking():
     del systems["A-13"]
     with pytest.raises(ValueError, match="roster"):
         analyze(pop, gold, systems, families, cfg)
+
+
+def test_aggregate_export_reconciles_oriented_intervals_and_neutral_counts(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from track_b_public_tables import pairs_for, sensitivity
+
+    pop, gold, systems, families, cfg = synthetic()
+    run = analyze(pop, gold, systems, families, cfg.model_copy(update={"bootstrap_draws": 10000}))
+    pooled = run["original"]["unrestricted"]["pooled"]
+    pairs = pairs_for(pooled, families)
+    delta, lo, hi, _, valid = pairs["A", "B"]
+    assert valid == 10000
+    assert pairs["B", "A"][:3] == (-delta, -hi, -lo)
+    raw = run["markers"]["q"]["unrestricted"]["selected"]
+    forced = run["markers"]["q"]["polarity_only"]["selected"]
+    assert sensitivity(raw, forced, ["A-13"]) == (2, 1)
+    raw["sensitivity"]["A-13"]["neutral_to_wrong"] += 1
+    with pytest.raises(ValueError, match="transition"):
+        sensitivity(raw, forced, ["A-13"])
+    pooled["comparisons"]["pairs"][0]["gaps"][0] += 0.01
+    with pytest.raises(ValueError, match="paired"):
+        pairs_for(pooled, families)

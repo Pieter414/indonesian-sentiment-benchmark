@@ -510,6 +510,27 @@ access. The latter requires byte-identical reports. Run
 pooled confusion matrices, both binary decisions and family summaries.
 Keep row outputs and small cells private. Retrieve reviewed aggregates only.
 
+### Track B public tables
+
+After the audit, use the [aggregate renderer](track_b_public_tables.py) from
+the local repository. It sends the reporting code to the pinned worktree,
+where it checks the run identities, paired contrasts and neutral transitions.
+It reads the prepared specification, completed summary and aggregate scores
+only. Compare its output with the committed tables:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python -c "import sys; sys.path.insert(0, 'scripts')
+$(<scripts/track_b_public_tables.py)" | cmp - research/track_b_public_v1_tables.md
+```
+
+The export applies conservative display rules to exploratory subsets:
+at least 20 rows and five contributing groups per class on each side
+of a marker comparison, or five examples per class in a truncation
+subset. Correctness among forced choices requires at least five correct
+and five incorrect choices. These display rules leave the prepared
+membership, primary tables, NusaX languages and resampling unchanged.
+
 ## Track B development replay
 
 The [two development pilots](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20)
