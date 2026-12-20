@@ -1006,6 +1006,23 @@ search and final-seed allowances remain unapproved.
 | Seven readiness records | `47f88d2bdd1e32edd013f9003f907707678d1abfc15bb0f4da3c716aa94f6b7f` |
 | Budget and suggested queues | `ea0130bef78c4377226d241cbac161781006acc686e79318d407cfdd8d453ee6` |
 
+### Track B learning-rate search · authorized 2026-12-20
+
+The researcher approved the [verified budget](#track-b-search-readiness--results-2026-12-20)
+of 3.8 total GPU-hours for the 21 development trials only. No final seeds,
+test inference or retries. Use the two suggested queues at the verified
+revision `cb37bce` in `~/nlp-search-v1`. The [dispatcher](../scripts/track_b_dispatch.py)
+sets a shared deadline of 6,830 seconds from simultaneous dispatch, leaving
+ten seconds per GPU for shutdown. It includes process startup, training,
+validation and replay. Halt new dispatch on failure.
+
+Follow the [locked selection protocol](../docs/stages/07-controlled-adaptation.md#seven-encoder-search-protocol--2026-12-20).
+Seed 42, five epochs per rate. Expect the preferred rate or epoch to vary
+across packages because the tokenizers and pretrained weights differ.
+The shared optimizer schedule might instead favor one setting consistently.
+Use development scores only to select settings. Retain all 105 evaluations
+and inspect no test outcomes. The registered hypotheses remain unchanged.
+
 ## Before the run
 
 ```text
