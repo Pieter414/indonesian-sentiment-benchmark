@@ -14,6 +14,7 @@ from .fieldwork import Collection, Step
 from .public_layers import Step as LayerStep
 from .registry import load_config, resolve
 from .schemas import Dataset, ReleasedModel
+from .two_stage import Step as EvaluationStep
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -256,6 +257,30 @@ def benchmark_v0(
             }
         )
     typer.echo(json.dumps({"verified": verify, "models": spec.models, "splits": rows}, indent=2))
+
+
+@app.command()
+def model_roster():
+    """List pinned Track A and B candidates offline, without admitting or loading models."""
+    from .roster import catalog
+
+    typer.echo(json.dumps(catalog(), indent=2))
+
+
+@app.command()
+def two_stage(
+    run: Annotated[str, typer.Option(help="Private evaluation under private/evaluation.")],
+    step: Annotated[
+        EvaluationStep, typer.Option(help="Freeze inputs or replay saved predictions.")
+    ],
+    review: Annotated[
+        bool, typer.Option("--review", help="Require independent question judgments.")
+    ] = False,
+):
+    """Prepare question diagnostics before scoring, then compare label spaces offline."""
+    from .two_stage import run as evaluate
+
+    typer.echo(json.dumps(evaluate(run, step, review=review), indent=2))
 
 
 @app.command()

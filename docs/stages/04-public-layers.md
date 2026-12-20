@@ -9,6 +9,10 @@ cannot establish independent generalization, recover Nuansa's private splits,
 or substitute for the Stage 5 study of C1–C3. Layers describe analyses.
 Both use Track A classifiers. Track B adaptation stays separate.
 
+For the question-mark follow-up, use the [two-stage evaluation](04-two-stage.md)
+and its separate reviewer guide. The [length and contrast follow-ups](04-two-stage.md#future-investigations)
+remain exploratory.
+
 ## Automatic replay
 
 On the authorized server, `sentbench public-layers --run layers-v1` defaults

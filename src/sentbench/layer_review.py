@@ -1,20 +1,21 @@
 """Private, blinded phenomenon review of a bounded sample of public test comments."""
 
 import json
+import unicodedata
 from collections import Counter
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
-from typing import Literal, get_args
+from typing import Literal, Self, get_args
 
-from pydantic import Field, PositiveInt, ValidationError
+from pydantic import Field, PositiveInt, StrictInt, ValidationError, model_validator
 
 from . import annotation as ann
 from .artifacts import digest
 from .datasets.overlap import connected_groups
 from .datasets.screening import Fingerprint
 from .fieldwork import record, unique
-from .schemas import Contract, Dataset, Name, Text
+from .schemas import Contract, Dataset, Label, Name, Text
 
 Source = Literal["smsa", "nusax", "indolem", "prdect_id"]
 Feature = Literal[
@@ -27,6 +28,8 @@ Feature = Literal[
     "misleading_praise",
 ]
 GUIDE = Path("docs/stages/04-layer-review-id.md")
+QUESTION_GUIDE = Path("docs/stages/04-question-review-id.md")
+UNRESOLVED = {"uncertain", "indeterminate", "insufficient"}
 
 
 class Budget(Contract):
@@ -38,6 +41,20 @@ class Budget(Contract):
 class Plan(Contract):
     assignment: ann.Assignment
     sources: dict[Source, Budget] = Field(min_length=1)
+
+
+class QuestionBudget(Budget):
+    question_mark_groups: StrictInt | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def check_quota(self) -> Self:
+        if self.question_mark_groups is not None and self.question_mark_groups > self.groups:
+            raise ValueError("Question mark quota exceeds group budget")
+        return self
+
+
+class QuestionPlan(Plan):
+    sources: dict[Source, QuestionBudget] = Field(min_length=1)
 
 
 class Clearance(Contract):
@@ -67,6 +84,38 @@ class Adjudication(Contract):
     lock: Fingerprint
     adjudicator: Name
     decisions: dict[Name, Tags]
+
+
+class QuestionTags(Contract):
+    sentiment: Label | Literal["indeterminate"]
+    function: Literal["information_request", "complaint", "praise", "other", "uncertain"]
+    form: Literal["genuine", "rhetorical", "absent", "uncertain"]
+    context: Literal["sufficient", "insufficient"]
+    features: dict[Feature, Literal["yes", "no", "uncertain"]] = Field(default_factory=dict)
+    reason: Text
+
+    @model_validator(mode="after")
+    def check_tags(self) -> Self:
+        if self.context == "insufficient" and self.sentiment != "indeterminate":
+            raise ValueError("Insufficient context requires indeterminate sentiment")
+        if "question" in self.features:
+            raise ValueError("Use form instead of a question feature")
+        return self
+
+    def values(self) -> dict[str, str]:
+        return {**self.model_dump(exclude={"features", "reason"}), **self.features}
+
+
+class QuestionVotes(Contract):
+    reviewer: Name
+    packet_id: Fingerprint
+    answers: dict[Name, QuestionTags]
+
+
+class QuestionAdjudication(Contract):
+    lock: Fingerprint
+    adjudicator: Name
+    decisions: dict[Name, QuestionTags]
 
 
 def _read(folder, key, schema):
@@ -105,30 +154,63 @@ def _sample(plan: Plan, official: dict[str, Dataset]) -> list[ann.Item]:
         if len(candidates) < limit.groups:
             raise ValueError(f"Requested more groups than available in {source}")
         candidates.sort(key=lambda c: digest([plan.assignment.seed, source, c.group]))
-        items.extend(candidates[: limit.groups])
+        if isinstance(limit, QuestionBudget) and limit.question_mark_groups is not None:
+            marked, unmarked = [], []
+            for candidate in candidates:
+                text = unicodedata.normalize("NFKC", candidate.text)
+                bucket = marked if "?" in text else unmarked
+                bucket.append(candidate)
+            quota = limit.question_mark_groups
+            if len(marked) < quota or len(unmarked) < limit.groups - quota:
+                raise ValueError(f"Insufficient groups for question mark quota in {source}")
+            items.extend(marked[:quota])
+            items.extend(unmarked[: limit.groups - quota])
+        else:
+            items.extend(candidates[: limit.groups])
     return items
 
 
-def _blank():
+def _blank(questions=False):
+    if questions:
+        fields = dict.fromkeys(QuestionTags.model_fields)
+        return {**fields, "features": {}, "reason": ""}
     return {"register": None, "features": dict.fromkeys(get_args(Feature)), "reason": ""}
 
 
-def read_plan(folder: Path) -> Plan:
-    plan = _read(folder, "plan", Plan)
+def read_plan(folder: Path, *, questions: bool = False) -> Plan:
+    plan = _read(folder, "plan", QuestionPlan if questions else Plan)
     assignment = plan.assignment
     if any(b.expires <= date.today() for b in plan.sources.values()):
         raise ValueError("Review permission expired")
-    if sha256(GUIDE.read_bytes()).hexdigest() != assignment.guide_sha256:
+    guide = QUESTION_GUIDE if questions else GUIDE
+    if sha256(guide.read_bytes()).hexdigest() != assignment.guide_sha256:
         raise ValueError("Review guide fingerprint mismatch")
     if len({*assignment.reviewers, assignment.adjudicator}) != 3:
         raise ValueError("Require two independent reviewers and a separate adjudicator")
     for role in (*assignment.reviewers, assignment.adjudicator):
-        if not {"ind", "eng"} <= set(assignment.languages.get(role, ())):
+        languages = assignment.languages.get(role, ())
+        if questions and "ind" not in languages:
+            raise ValueError("Require Indonesian coverage for question review")
+        if not questions and not {"ind", "eng"} <= set(languages):
             raise ValueError("Require Indonesian and English coverage for code-switching review")
     return plan
 
 
-def review(folder: Path, step: str, plan: Plan, official: dict[str, Dataset]) -> tuple[dict, dict]:
+def review(
+    folder: Path,
+    step: str,
+    plan: Plan,
+    official: dict[str, Dataset],
+    *,
+    questions: bool = False,
+    verify_only: bool = False,
+) -> tuple[dict, dict]:
+    if verify_only and step != "reviewed":
+        raise ValueError("Only completed reviews can be verified")
+    if questions != isinstance(plan, QuestionPlan):
+        raise ValueError("Review mode differs from plan")
+    if questions and step not in ("sample", "packets", "compare", "reviewed"):
+        raise ValueError("Unknown question review step")
     assignment = plan.assignment
     sample = _sample(plan, official)
     inputs = {k: digest(official[k].model_dump()) for k in plan.sources}
@@ -164,14 +246,14 @@ def review(folder: Path, step: str, plan: Plan, official: dict[str, Dataset]) ->
         files[f"worksheet-{slot}"] = {
             "reviewer": role,
             "packet_id": packet["packet_id"],
-            "answers": {i["id"]: _blank() for i in packet["items"]},
+            "answers": {i["id"]: _blank(questions) for i in packet["items"]},
         }
     record(folder, "packets", files, create=step == "packets")
     if step == "packets":
         return {}, summary
     aligned = []
     for slot, role in zip("AB", assignment.reviewers, strict=True):
-        votes = _read(folder, f"answers-{slot}", Votes)
+        votes = _read(folder, f"answers-{slot}", QuestionVotes if questions else Votes)
         ids = {i.id: digest([inventory, role, i.id]) for i in items}
         if (
             votes.reviewer != role
@@ -181,18 +263,27 @@ def review(folder: Path, step: str, plan: Plan, official: dict[str, Dataset]) ->
             raise ValueError("Wrong reviewer, packet, or incomplete annotation coverage")
         aligned.append({key: votes.answers[blind] for key, blind in ids.items()})
     pairs, needed = {}, {}
-    agreements = Counter()
+    agreements, paired = Counter(), Counter()
     final = {}
     for item in items:
         a, b = (side[item.id] for side in aligned)
         x, y = a.values(), b.values()
-        agreements.update(k for k in x if x[k] == y[k])
+        if questions and "code_switching" in x.keys() | y.keys():
+            for role in (*assignment.reviewers, assignment.adjudicator):
+                if "eng" not in assignment.languages[role]:
+                    raise ValueError("Require English coverage to review code-switching")
+        common = x.keys() & y.keys()
+        paired.update(common)
+        agreements.update(k for k in common if x[k] == y[k])
         pairs[item.id] = [a.model_dump(by_alias=True), b.model_dump(by_alias=True)]
-        if x != y or "uncertain" in x.values():
+        if x != y or not UNRESOLVED.isdisjoint(x.values()):
             needed[item.id] = {"text": item.text, "votes": pairs[item.id]}
         else:
             final[item.id] = x
-    summary["agreement_counts"] = {k: agreements[k] for k in ("register", *get_args(Feature))}
+    keys = sorted(paired) if questions else ("register", *get_args(Feature))
+    summary["agreement_counts"] = {k: agreements[k] for k in keys}
+    if questions:
+        summary["paired_counts"] = {k: paired[k] for k in keys}
     summary["adjudication_required"] = len(needed)
     lock = digest([snapshot, clearance.model_dump(), pairs])
     record(
@@ -204,14 +295,14 @@ def review(folder: Path, step: str, plan: Plan, official: dict[str, Dataset]) ->
             "worksheet": {
                 "lock": lock,
                 "adjudicator": assignment.adjudicator,
-                "decisions": {k: _blank() for k in needed},
+                "decisions": {k: _blank(questions) for k in needed},
             },
         },
         create=step == "compare",
     )
     if step == "compare":
         return {}, summary
-    resolution = _read(folder, "resolution", Adjudication)
+    resolution = _read(folder, "resolution", QuestionAdjudication if questions else Adjudication)
     if (
         resolution.lock != lock
         or resolution.adjudicator != assignment.adjudicator
@@ -221,10 +312,18 @@ def review(folder: Path, step: str, plan: Plan, official: dict[str, Dataset]) ->
     for key, tags in resolution.decisions.items():
         values = tags.values()
         left, right = (side[key].values() for side in aligned)
-        if any(left[k] == right[k] != "uncertain" and values[k] != left[k] for k in values):
+        if values.keys() != left.keys() | right.keys():
+            raise ValueError("Adjudicate exactly the reviewed tags")
+        if any(
+            left[k] == right[k] and left[k] not in UNRESOLVED and values[k] != left[k]
+            for k in left.keys() & right.keys()
+        ):
             raise ValueError("Preserve agreed definite tags during adjudication")
         final[key] = values
     resolved = resolution.model_dump(by_alias=True)
-    record(folder, "resolved", {"resolution": resolved, "tags": final}, create=True)
-    summary["review_sha256"] = digest(resolved)
+    record(folder, "resolved", {"resolution": resolved, "tags": final}, create=not verify_only)
+    if questions:
+        summary["unresolved"] = sum(not UNRESOLVED.isdisjoint(v.values()) for v in final.values())
+    else:
+        summary["review_sha256"] = digest(resolved)
     return final, summary

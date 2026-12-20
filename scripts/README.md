@@ -376,6 +376,10 @@ The command writes `private/layers/layers-v1/auto/{report.md,scores.json}`.
 Keep the folder private. Inspect support and disclosure risk before retrieving
 approved aggregates. Never rerun inference to repair a missing input.
 
+For question forms and label-space compatibility, see the [two-stage workflow](../docs/stages/04-two-stage.md).
+It writes to `private/evaluation/<run>/` and leaves both earlier layers untouched.
+Use `uv run --offline --no-sync sentbench model-roster` for the local inventory.
+
 ## Stage 5 coordinator workflow
 
 Use the [offline fieldwork instructions](../docs/stages/05-fieldwork.md) for `sentbench stage5-schemas`, `sentbench stage5`, and the separate reviewer form. These commands do not analyze P05a, freeze gold, or run models.

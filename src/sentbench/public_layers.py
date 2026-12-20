@@ -16,8 +16,8 @@ from .artifacts import digest, write_json
 from .datasets.loaders import prepare
 from .datasets.overlap import connected_groups
 from .datasets.public import LANGUAGES
-from .evaluation.metrics import decision, metrics
-from .evaluation.slice_gaps import changes
+from .evaluation.metrics import decision
+from .evaluation.slice_gaps import contrast
 from .registry import load_config
 from .reporting import number
 from .schemas import Contract, ModelInput, Name, Text
@@ -76,19 +76,6 @@ def markers(inputs: list[ModelInput], rules: Rules) -> dict[str, dict[str, bool]
     return result
 
 
-def _contrast(groups, partition, systems, decisions, task, settings):
-    scores = []
-    for side in (0, 1):
-        rows = [r for g in groups for r in g if partition.get(r.example_id) == side]
-        models = {}
-        for model, labels in decisions.items():
-            models[model] = metrics(rows, labels, task)
-            models[model]["truncated"] = sum(systems[model][r.example_id].truncated for r in rows)
-        scores.append({"rows": len(rows), "models": models})
-    comparisons = changes(groups, partition, decisions, task, settings, scores)
-    return {"selected": scores[0], "reference": scores[1], "comparisons": comparisons}
-
-
 def _partitions(rows, flags, reviewed):
     for name in next(iter(flags.values())):
         if name not in ("emoji", "question_mark", "short", "long") and rows[0].language != "ind":
@@ -145,7 +132,7 @@ def _analyze(inputs, saved, rules, reviews):
             }
             contrasts = {}
             for key, partition in _partitions(rows, flags, local_reviews):
-                contrasts[key] = _contrast(
+                contrasts[key] = contrast(
                     blocks, partition, systems, decisions, manifest.dataset.task, scoring
                 )
             slices[language] = {"reviewed_rows": len(local_reviews), "contrasts": contrasts}
@@ -301,9 +288,15 @@ def run(name: str, step: Step) -> dict:
             k: _analyze(inputs, saved, rules, reviews) for k, (inputs, saved) in verified.items()
         },
     }
-    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     target = folder / step
-    text = _report(result)
+    save_report(target, result, _report(result))
+    return {"runs": len(verified), "report": str(target / "report.md"), "sha256": digest(result)}
+
+
+def save_report(target: Path, result: dict, text: str) -> None:
+    """Publish both aggregate files together; an existing report must match exactly."""
+    folder = target.parent
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     with TemporaryDirectory(dir=folder) as tmp:
         output = Path(tmp)
         write_json(output / "scores.json", result)
@@ -321,4 +314,3 @@ def run(name: str, step: Step) -> dict:
                     raise ValueError("Changed layer report; use a new run for amendments")
         else:
             os.rename(output, target)
-    return {"runs": len(verified), "report": str(target / "report.md"), "sha256": digest(result)}

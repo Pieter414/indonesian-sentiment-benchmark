@@ -123,6 +123,22 @@ Do not infer permission to redistribute comments. Keep the [F1 checks](../docs/s
 for reviewer access, reannotation, privacy, sampling and independence.
 The decision changes no source membership, benchmark freeze or compute budget.
 
+## 2026-12-20 · D20 · Question forms and label-space compatibility
+
+The [public replay](experiment_log.md#layers-a-and-b--automatic-replay--2026-12-20)
+showed that forcing polarity changed scores substantially on IndoLEM comments
+containing `?`. Preserve unrestricted binary scoring as the reference and
+polarity-only scoring as a sensitivity analysis. Freeze marker membership
+and any independent readings before [offline scoring](../docs/stages/04-two-stage.md).
+Keep original labels and adjudicated judgments separate. Distinguish neutral
+sentiment from insufficient context.
+
+This exploratory RQ3/RQ4 follow-up uses the three v0 classifiers. Defer length
+and contrast mechanisms. Record the expanded Track A and Track B candidates
+separately. The roster grants no permission for inference, training or human
+review. Preserve `frozen01`, the four-source requirement, independent Stage 5
+annotation, C1–C3 and the primary endpoint in protocol v0.2.
+
 ## Entry template
 
 ```text

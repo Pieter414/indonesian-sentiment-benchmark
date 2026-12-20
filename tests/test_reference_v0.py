@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from sentbench import inference, layer_review, public_layers
+from sentbench import inference, layer_review, public_layers, two_stage
 from sentbench import reference_v0 as ref
 from sentbench.artifacts import digest, fingerprint, run_dir, save_run
 from sentbench.benchmark import Sizes, experiments, suite
@@ -326,6 +326,197 @@ def test_layer_replay_stops_on_changed_frozen_text_or_missing_predictions(saved_
     with pytest.raises(FileNotFoundError):
         public_layers.run("drift", "auto")
     assert not Path("private/layers/drift").exists()
+
+
+@pytest.fixture
+def evaluation_files():
+    for name in ["manifests/public/stage1-candidates.toml", "docs/stages/04-question-review-id.md"]:
+        path = Path(name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((Path(__file__).resolve().parents[1] / path).read_bytes())
+    return Path("private/evaluation/synthetic")
+
+
+def test_prepare_without_predictions_and_replay_match_both_layers(saved_layers, evaluation_files):
+    folder = evaluation_files
+    cli = CliRunner()
+    command = ["two-stage", "--run", "synthetic", "--step"]
+    with pytest.raises(ValueError, match="prepare before score"):
+        two_stage.run("synthetic", "score")
+    Path("results").rename("unavailable")
+    prepared = cli.invoke(app, [*command, "prepare"], catch_exceptions=False)
+    assert prepared.exit_code == 0 and not Path("results").exists()
+    status = json.loads(prepared.stdout)
+    spec = json.loads(Path(status["spec"]).read_text())
+    assert status["runs"] == 8 and status["spec_sha256"] == digest(spec)
+    assert spec["runs"][ref.BASELINE]["sensitivity_rule"] is None
+    binary_name = "reference-v0-official-indolem"
+    assert spec["runs"][binary_name]["primary_rule"] == "unrestricted"
+    assert spec["runs"][binary_name]["support"]["markers"]["ind:question_mark"] == {
+        "present": 1,
+        "absent": 1,
+    }
+    assert "prediction_fingerprint" not in json.dumps(spec)
+    assert not (folder / "scored").exists()
+    Path("unavailable").rename("results")
+    public_layers.run("previous", "auto")
+    original = Path("private/layers/previous/auto/scores.json")
+    before = original.read_bytes()
+    legacy = json.loads(before)["runs"]
+    scored = cli.invoke(app, [*command, "score"], catch_exceptions=False)
+    assert scored.exit_code == 0
+    output = json.loads(scored.stdout)
+    assert output["spec_sha256"] == status["spec_sha256"]
+    text = Path(output["report"]).read_text()
+    scores = (folder / "scored/scores.json").read_text()
+    assert digest(json.loads(scores)) == output["sha256"]
+    assert "No independent judgments" in text
+    assert "| ind:question_mark present | cardiff | 1 | 0 | — |" in text
+    for private in ("private-ind-", "synthetic fixture", "Ini nggak", "source-negative"):
+        assert private not in text + scores + json.dumps(spec)
+    for name, run in json.loads(scores)["runs"].items():
+        assert run["review"] is None
+        for rule, layer in legacy[name]["rules"].items():
+            assert run["original"][rule] == layer["layer_a"]
+            for marker, rules in run["markers"].items():
+                language, feature = marker.split(":")
+                assert language == "ind" or feature == "question_mark"
+                old = layer["layer_b"][language]["contrasts"]["marker:" + feature]
+                assert rules[rule]["comparisons"] == old["comparisons"]
+                for side in ("selected", "reference"):
+                    for model, row in old[side]["models"].items():
+                        assert rules[rule][side]["models"][model]["confusion"] == row["confusion"]
+    assert cli.invoke(app, [*command, "score"], catch_exceptions=False).stdout == scored.stdout
+    assert original.read_bytes() == before
+
+
+def test_freeze_rejects_drift_before_scoring(saved_layers, evaluation_files, monkeypatch):
+    status = two_stage.run("synthetic", "prepare")
+    rows = saved_layers[ref.BASELINE].examples
+    original = rows[0]
+    rows[0] = original.model_copy(update={"text": "Apakah benar?"})
+    monkeypatch.setattr(
+        ref, "check_saved", lambda *args: pytest.fail("read predictions before validation")
+    )
+    with pytest.raises(ValueError, match="Changed prepared"):
+        two_stage.run("synthetic", "score")
+    rows[0] = original
+    path = Path(status["spec"])
+    policy = json.loads(path.read_text())
+    policy["runs"][ref.BASELINE]["primary_rule"] = "polarity_only"
+    path.write_text(json.dumps(policy))
+    with pytest.raises(ValueError, match="Changed prepared"):
+        two_stage.run("synthetic", "score")
+    assert not (evaluation_files / "scored").exists()
+
+
+def test_two_stage_missing_saved_run_never_publishes_partial_scores(saved_layers, evaluation_files):
+    two_stage.run("synthetic", "prepare")
+    (run_dir(ref.REMAINING[-1]) / "predictions.parquet").unlink()
+    with pytest.raises(FileNotFoundError):
+        two_stage.run("synthetic", "score")
+    assert not (evaluation_files / "scored").exists()
+
+
+def test_blinded_question_review_is_frozen_before_replay(saved_layers, evaluation_files):
+    folder = evaluation_files
+    folder.mkdir(parents=True)
+    cli = CliRunner()
+
+    def run(step):
+        result = cli.invoke(
+            app,
+            ["two-stage", "--run", "synthetic", "--step", step, "--review"],
+            catch_exceptions=False,
+        )
+        assert result.exit_code == 0
+        return json.loads(result.stdout)
+
+    def save(key, value):
+        (folder / f"{key}.json").write_text(json.dumps(value))
+
+    def read(key):
+        return json.loads((folder / f"{key}.json").read_text())
+
+    guide = sha256(layer_review.QUESTION_GUIDE.read_bytes()).hexdigest()
+    save(
+        "plan",
+        {
+            "assignment": {
+                "guide_sha256": guide,
+                "revision": "trial",
+                "seed": 17,
+                "reviewers": ["a", "b"],
+                "adjudicator": "c",
+                "languages": {key: ["ind"] for key in "abc"},
+            },
+            "sources": {
+                "indolem": {
+                    "authorization": "private authorization",
+                    "expires": "2099-01-01",
+                    "groups": 2,
+                    "question_mark_groups": 1,
+                }
+            },
+        },
+    )
+    Path("results").rename("unavailable")
+    with pytest.raises(ValueError, match="Review plan present"):
+        two_stage.run("synthetic", "prepare")
+    assert run("sample") == {"sampled": 2}
+    clearance = read("sample/worksheet")
+    clearance.update(
+        coordinator="coordinator", decisions=dict.fromkeys(clearance["decisions"], "safe")
+    )
+    save("clearance", clearance)
+    assert run("packets")["reviewable"] == 2
+    for slot in "AB":
+        votes = read(f"packets/worksheet-{slot}")
+        for item in read(f"packets/packet-{slot}")["items"]:
+            marked = "?" in item["text"]
+            votes["answers"][item["id"]].update(
+                reason="private evidence",
+                sentiment="neutral" if marked else "positive",
+                function="information_request" if marked else "praise",
+                form="genuine" if marked else "absent",
+                context="sufficient",
+            )
+        save(f"answers-{slot}", votes)
+    assert run("compare")["adjudication_required"] == 0
+    save("resolution", read("compare/worksheet"))
+    prepared = run("prepare")
+    spec = read("prepared/spec")
+    assert spec["review"]["guide_sha256"] == guide
+    assert spec["review"]["sampling"]["indolem"]["question_mark_groups"] == 1
+    with pytest.raises(ValueError, match="frozen"):
+        two_stage.run("synthetic", "sample")
+    Path("unavailable").rename("results")
+    output = run("score")
+    assert output["spec_sha256"] == prepared["spec_sha256"]
+    scores = read("scored/scores")
+    report = Path(output["report"]).read_text()
+    for secret in ("private evidence", "private authorization", "private-ind-", "Ini nggak"):
+        assert secret not in report + json.dumps([spec, scores])
+    assert "ind:question_mark:present" in report
+    assert scores["runs"][ref.BASELINE]["review"] is None
+    for protocol in ("official", "controlled"):
+        result = scores["runs"][f"reference-v0-{protocol}-indolem"]
+        original = result["original"]["unrestricted"]["scores"]["pooled"]["cardiff"]
+        assert original["accuracy"] == 0 and "neutral" not in original["gold_counts"]
+        review = result["review"]
+        assert review["slices"]["all"]["models"]["cardiff"]["accuracy"] == 0.5
+        assert review["by_marker"]["ind:question_mark:present"]["sentiments"] == {"neutral": 1}
+    assert run("score") == output
+    (folder / "resolved").rename(folder / "removed")
+    with pytest.raises(ValueError, match="resolved"):
+        two_stage.run("synthetic", "score", review=True)
+    assert not (folder / "resolved").exists()
+    (folder / "removed").rename(folder / "resolved")
+    votes = read("answers-A")
+    next(iter(votes["answers"].values()))["reason"] = "changed"
+    save("answers-A", votes)
+    with pytest.raises(ValueError, match="Changed compare"):
+        two_stage.run("synthetic", "score", review=True)
 
 
 def test_blinded_review_and_overlay(saved_layers):
