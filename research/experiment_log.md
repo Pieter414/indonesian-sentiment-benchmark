@@ -780,6 +780,73 @@ Indonesian RoBERTa, within 1e-5. Two and one inputs respectively were clipped.
 The `torch_dtype` deprecation warning did not change the float32 setting.
 No benchmark ranking follows from synthetic inputs. These passes are spent.
 
+### Public Track A v1 · 2026-12-20
+
+**Complete, exploratory RQ3/RQ4.** The researcher selected full public Track A
+after the GPU checks. The [plan](track_a_v1.md) and
+[runner](../src/sentbench/track_a.py) were frozen at
+`19e2b39439a8c3cc85d0ed7b72733feddf1b44f1`. The server worktree
+`~/nlp-questions-v1` used the admission environment above and RTX 3060 GPU 0.
+The original patched checkout and `frozen01` stayed unchanged.
+
+**Execution.** With `HF_HUB_OFFLINE=1`, used `uv run --offline --no-sync
+python -m sentbench.track_a` with `prepare`, `run`, then `score`. Only `run`
+had CUDA visible. All eight prepared populations matched `questions-v1`,
+including marker membership. Job `public-track-a-v1` used float32, seed 42,
+batch size 8 and length 128. A02 and A06 returned 37,790 successful predictions
+with zero failures, missing rows or cache hits. The only observed warning
+concerned `torch_dtype` deprecation. A01, A04 and A05 came from v0. A03 used
+the per-ID mean of aligned A01 and A02 probabilities. No other model ran.
+The allowance is spent.
+
+**Verification.** Private `private/evaluation/track-a-v1/` digests:
+
+| Record | Canonical JSON SHA-256 |
+|---|---|
+| `prepared/spec.json` | `62783b0c8909b97d8e363e14aa6e59bca48faa6d42a4c5e7a9cd21f6270be91a` |
+| `completed/components.json` | `75489c1b6836cde5b1268d88eef495010236f3f743d69af881c8f1196a2b674e` |
+| `scored/scores.json` | `26740366439535b19c383baf32d94b6e9e5fb63423351a251340ec32296ee45e` |
+
+The [offline replay](../scripts/README.md#public-track-a-replay) at `c55ace1`
+matched the first JSON and Markdown reports byte for byte. All 12 original
+pooled comparisons retained the three reference scores, as did their NusaX
+language scores and 276 model-by-marker-side scores. The
+[table generator](../scripts/track_a_tables.py) checked all 15 pairs per
+pooled comparison, coverage and IndoLEM neutral transitions. See the
+[aggregate tables](track_a_v1_tables.md). Intervals below are individual
+95% paired connected-group bootstrap intervals, 10,000 draws, seed `20261215`,
+without multiplicity adjustment.
+
+**Model choice.** A Nuansa system had the highest pooled point estimate
+under every scoring condition. Under the reference rules, the ensemble led
+SmSA, NusaX and PRDECT-ID on both protocols. Its lead over the runner-up was
+within sampling noise in each case. Nuansa Large led the ensemble on
+unrestricted IndoLEM: official +0.0245 [0.0066, 0.0424], controlled +0.0199
+[0.0014, 0.0382]. Under polarity-only scoring, the official ensemble lead
+was within noise (+0.0020 [−0.0108, 0.0153]). The apparent change in leader
+does not establish that the ensemble is better under forced polarity.
+
+**Question marks.** On the 182 official marked rows, forcing polarity raised
+Nuansa Large macro-F1 by 0.1886 versus 0.1645 on the 829 unmarked rows.
+RoBERTa went against the expected pattern: +0.0672 versus +0.1188.
+Of the neutral outputs, 56/69 and 26/43 respectively agreed with the binary
+label after forcing polarity. These are descriptive changes.
+
+For the exploratory Nuansa Large minus RoBERTa comparison, the unrestricted
+gap was +0.0075 with `?` versus +0.1193 without. In `markers` →
+`ind:question_mark` → `comparisons`, the marked-minus-unmarked change was
+−0.1118 [−0.2057, −0.0150]. The polarity-only change was within noise
+(−0.0360 [−0.1173, 0.0482]). All draws were valid for both comparisons.
+These intervals describe changes across subsets within a scoring rule.
+They do not test the difference between rules.
+
+**Limits.** On pooled NusaX, RoBERTa changed order against both Nuansa
+components across protocols. The controlled differences were within noise,
+with only three positive groups and 9,594 valid pooled draws. Official and
+controlled examples overlap. Nuansa reports exposure to all four sources,
+and RoBERTa reports SmSA fine-tuning. Keep the reference scoring rule,
+independent review of intent and the Stage 5 primary comparison unchanged.
+
 ## Before the run
 
 ```text

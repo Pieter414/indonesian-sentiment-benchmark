@@ -65,7 +65,8 @@ and `python -m sentbench.release0 --track-a --shuffled` through
 ## Experiment matrix
 
 The [public Track A plan](../../research/track_a_v1.md) covers the first
-six-system comparison and its separate execution allowance.
+six-system comparison. [A1 results](../../research/track_a_v1_tables.md)
+are complete for the frozen inputs. The inference allowance is spent.
 
 | ID | Evaluation | Output |
 | --- | --- | --- |

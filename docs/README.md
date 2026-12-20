@@ -18,6 +18,11 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 [Two-stage evaluation](stages/04-two-stage.md) freezes question markers and optional independent readings before comparing scoring rules on saved probabilities. The [automatic replay](../research/experiment_log.md#two-stage-replay--2026-12-20) matched the previous analysis. Independent review still requires permission and reviewers.
 
+**[Public Track A comparison complete](../research/experiment_log.md#public-track-a-v1--2026-12-20).**
+The [six-system tables](../research/track_a_v1_tables.md) cover both protocols,
+NusaX languages and the IndoLEM question-mark analysis. The independent
+comparison and Track B training remain pending.
+
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 
 **Developer workflows:** [Stage 4 synthetic adapters](stages/04-extensions.md) · [Stage 5 coordinator instructions](stages/05-fieldwork.md) · [Offline Indonesian sentiment form](stages/05-review-id.html). Use invented inputs until the relevant permissions and freezes are in place.

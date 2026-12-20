@@ -380,6 +380,22 @@ For question forms and label-space compatibility, see the [two-stage workflow](.
 It writes to `private/evaluation/<run>/` and leaves both earlier layers untouched.
 Use `uv run --offline --no-sync sentbench model-roster` for the local inventory.
 
+## Public Track A replay
+
+The [six-system run](../research/track_a_v1.md) is complete. Use the isolated
+server worktree `~/nlp-questions-v1` with its original private inputs and
+execution records. The following commands only score and render results:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-questions-v1 --offline --no-sync python -m sentbench.track_a score
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-questions-v1 --offline --no-sync python scripts/track_a_tables.py
+```
+
+Compare the digest with the [experiment log](../research/experiment_log.md#public-track-a-v1--2026-12-20).
+The table renderer reads aggregate JSON only. Preserve the completed run,
+execution reservation, and original prediction files.
+
 ## Stage 5 coordinator workflow
 
 Use the [offline fieldwork instructions](../docs/stages/05-fieldwork.md) for `sentbench stage5-schemas`, `sentbench stage5`, and the separate reviewer form. These commands do not analyze P05a, freeze gold, or run models.
