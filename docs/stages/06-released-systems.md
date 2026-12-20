@@ -64,6 +64,9 @@ and `python -m sentbench.release0 --track-a --shuffled` through
 
 ## Experiment matrix
 
+The [public Track A plan](../../research/track_a_v1.md) covers the first
+six-system comparison and its separate execution allowance.
+
 | ID | Evaluation | Output |
 | --- | --- | --- |
 | A1 | Public datasets | Official and overlap-controlled reference tables with exposure status |

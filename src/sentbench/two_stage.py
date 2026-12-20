@@ -99,6 +99,10 @@ def _score(spec, models, populations, fingerprint):
         if saved[0].dataset != pop.manifest:
             raise ValueError("Saved dataset differs from the prepared evaluation")
         verified[name] = saved
+    return analyze_verified(verified, populations, fingerprint)
+
+
+def analyze_verified(verified, populations, fingerprint):
     reports = {}
     for name, (manifest, gold, systems) in verified.items():
         pop = populations[name]

@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from sentbench import inference, layer_review, public_layers, two_stage
+from sentbench import inference, layer_review, public_layers, track_a, two_stage
 from sentbench import reference_v0 as ref
+from sentbench.adapters.base import Output
 from sentbench.artifacts import digest, fingerprint, run_dir, save_run
 from sentbench.benchmark import Sizes, experiments, suite
 from sentbench.cli import app
@@ -416,6 +417,68 @@ def test_two_stage_missing_saved_run_never_publishes_partial_scores(saved_layers
     with pytest.raises(FileNotFoundError):
         two_stage.run("synthetic", "score")
     assert not (evaluation_files / "scored").exists()
+
+
+def test_expansion_freezes_reuses_and_blocks_repeated_inference(
+    saved_layers, evaluation_files, monkeypatch, reference
+):
+    _, _, save, _ = reference
+    for name, ds in saved_layers.items():
+        ds.examples[-1] = ds.examples[-1].model_copy(update={"text": f"fixture {name}"})
+        save(name, name)
+    two_stage.run("synthetic", "prepare")
+    replay = two_stage.run("synthetic", "score")
+    monkeypatch.setattr(track_a, "REFERENCE", evaluation_files / "scored/scores.json")
+    monkeypatch.setattr(track_a, "REFERENCE_SHA", replay["sha256"])
+    budget = 2 * sum(len(d.examples) for d in saved_layers.values())
+    monkeypatch.setattr(track_a, "BUDGET", budget)
+    calls = []
+
+    class Adapter:
+        def __init__(self, model, settings):
+            self.name = model.name
+
+        def predict(self, batch):
+            calls.extend([self.name] * len(batch))
+            return {x.example_id: Output([0.8, 0.1, 0.1], 7, False) for x in batch}
+
+    monkeypatch.setattr(inference, "load_adapter", Adapter)
+    monkeypatch.setattr(inference, "environment", lambda *_: {"code_revision": "test"})
+    monkeypatch.setattr(track_a.subprocess, "check_output", lambda *_args, **_kwargs: b"")
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    with pytest.raises(ValueError, match="prepared"):
+        track_a.run("run")
+    status = track_a.run("prepare")
+    assert status["requests"] == budget and not calls
+    with pytest.raises(ValueError, match="Missing Track A execution"):
+        track_a.run("score")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    with monkeypatch.context() as collision:
+        collision.setattr(inference, "cache_key", lambda *_: "same")
+        with pytest.raises(ValueError, match="prediction cache"):
+            track_a.run("run")
+        assert not calls and not (track_a.ROOT / "execution").exists()
+    first = track_a.run("run")
+    assert first["spec_sha256"] == status["spec_sha256"]
+    assert len(calls) == budget and set(calls) == {"nuansa_large", "indonesian_roberta"}
+    with pytest.raises(ValueError, match="already started"):
+        track_a.run("run")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    scored = track_a.run("score")
+    scores = json.loads((track_a.ROOT / "scored/scores.json").read_bytes())
+    assert digest(scores) == scored["sha256"] and scored == track_a.run("score")
+    assert len(calls) == budget and len(scores["runs"]) == 8
+    for run in scores["runs"].values():
+        for report in run["original"].values():
+            assert len(report["comparisons"]["pairs"]) == 15
+            pooled = report["scores"]["pooled"]
+            assert len(pooled) == 6
+            assert pooled["nuansa_ensemble"]["confusion"] == pooled["nuansa_large"]["confusion"]
+            assert pooled["indonesian_roberta"]["confusion"] != pooled["nuansa_large"]["confusion"]
+    (run_dir("track-a-v1-official-smsa") / "predictions.parquet").unlink()
+    with pytest.raises(FileNotFoundError):
+        track_a.run("score")
+    assert len(calls) == budget
 
 
 def test_blinded_question_review_is_frozen_before_replay(saved_layers, evaluation_files):

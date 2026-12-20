@@ -15,6 +15,8 @@ from ..datasets.loaders import prepare
 from ..preprocessing import preprocess
 from ..registry import resolve
 from ..schemas import (
+    Dataset,
+    ExperimentConfig,
     InferenceSettings,
     Model,
     ModelInput,
@@ -143,8 +145,27 @@ def predict_system(
 
 
 def predict(experiment: str, run_id: str) -> RunManifest:
+    return predict_resolved(run_id, *resolve(experiment))
+
+
+def cache_key(input_hash, model, settings, env):
+    return digest(
+        {
+            "inputs": input_hash,
+            "model": model.model_dump(mode="json"),
+            "settings": settings.model_dump(),
+            "runtime": {k: v for k, v in env.items() if k != "code_revision"},
+        }
+    )
+
+
+def predict_resolved(
+    run_id: str, config: ExperimentConfig, dataset: Dataset, models: tuple[Model, ...]
+) -> RunManifest:
+    """Run the already validated population without resolving its inputs a second time."""
+    if config.dataset != dataset.manifest.name or config.models != tuple(m.name for m in models):
+        raise ValueError("Dataset or classifiers differ from the resolved experiment")
     folder = run_dir(run_id)
-    config, dataset, models = resolve(experiment)
     inputs, gold = prepare(dataset)
     input_hash = digest([x.model_dump() for x in inputs])
     if config.inference.shuffle_seed is not None:
@@ -154,14 +175,7 @@ def predict(experiment: str, run_id: str) -> RunManifest:
     keys = {}
     counts = {}
     for model in models:
-        key = digest(
-            {
-                "inputs": input_hash,
-                "model": model.model_dump(mode="json"),
-                "settings": config.inference.model_dump(),
-                "runtime": {k: v for k, v in env.items() if k != "code_revision"},
-            }
-        )
+        key = cache_key(input_hash, model, config.inference, env)
         keys[model.name] = key
         rows, hits = predict_system(model, inputs, config.inference, folder.parent / ".cache" / key)
         systems[model.name] = rows
