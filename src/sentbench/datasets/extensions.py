@@ -77,10 +77,10 @@ class Staging(Contract, strict=True):
         indices = set()
         originals = set()
         for row in self.rows:
-            key = row.source, row.source_id
-            if key in originals:
+            source_identity = row.source, row.source_id
+            if source_identity in originals:
                 raise ValueError("Expected one original per source item")
-            originals.add(key)
+            originals.add(source_identity)
             if isinstance(row, Deadpan):
                 roles[row.pair_id].append(row.role)
             if isinstance(row, Ecomm):
