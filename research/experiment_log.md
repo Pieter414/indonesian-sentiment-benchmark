@@ -1191,6 +1191,17 @@ public inference.
 | `checks/completed.json` | `8e7a79e64cbd94ac3f9b931baecc7c6f9b391d46f9a68c9fb41e6ebcda094611` |
 | `prepared/spec.json` | `5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca` |
 
+### Track B public evaluation · authorization 2026-12-20
+
+The researcher approved **0.9 aggregate GPU-hours** for one execution
+of [the prepared comparison](#track-b-public-readiness--results-2026-12-20),
+followed by offline scoring, verification and aggregate reporting. Use
+`track-b-public-v1` at `31b2722` in `~/nlp-public-b-v1` with specification
+`5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca`.
+Both RTX 3060s share a 1,610-second deadline. No retries. Preserve the
+[frozen analysis](track_b_public_v1.md), including all seeds and both scoring
+rules. No changes to supervision, independent evaluation or C1–C3.
+
 ## Before the run
 
 ```text
