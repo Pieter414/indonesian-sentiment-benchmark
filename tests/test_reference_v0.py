@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from sentbench import inference, layer_review, public_layers, track_a, two_stage
+from sentbench import inference, layer_review, public_layers, track_a, track_b, two_stage
 from sentbench import reference_v0 as ref
 from sentbench.adapters.base import Output
 from sentbench.artifacts import digest, fingerprint, run_dir, save_run
@@ -127,6 +127,103 @@ def reference(monkeypatch):
     save(ref.BASELINE, ref.BASELINE)
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
     return spec, models, save, datasets
+
+
+class ToyModel:
+    def predict(self, rows):
+        return {r.example_id: Output([0.25, 0.5, 0.25], 3, False) for r in rows}
+
+
+def synthetic_queue(index, plan, inputs, stop):
+    for name in plan["budget"]["queues"][index]:
+        track_b.snapshot(name, ToyModel(), inputs, index, digest(plan))
+
+
+def test_track_b_public_full_synthetic_replay(reference, monkeypatch):
+    import shutil
+
+    from sentbench.artifacts import write_json
+    from sentbench.public_layers import Rules
+
+    root = Path(__file__).resolve().parents[1]
+    roster = Path("manifests/public/stage1-candidates.toml")
+    roster.parent.mkdir(parents=True)
+    shutil.copyfile(root / roster, roster)
+    spec, _, _, datasets = reference
+    configs = ref.experiments(spec)
+    monkeypatch.setattr(track_b.benchmark, "suite", lambda: spec)
+    monkeypatch.setattr(track_b.benchmark, "experiments", lambda _: configs)
+    monkeypatch.setattr(track_b.benchmark, "resolve_reference", lambda k: (configs[k], datasets[k]))
+    rules = load_config("benchmarks", "public-layers", Rules)
+    previous = {
+        "marker_rules": rules.model_dump(),
+        "runs": {
+            k: {
+                **two_stage._population(k, ds, rules, {}).specification(),
+                "scoring": configs[k].scoring.model_dump(),
+            }
+            for k, ds in datasets.items()
+        },
+    }
+    track_b.QUESTIONS.parent.mkdir(parents=True)
+    write_json(track_b.QUESTIONS, previous)
+    monkeypatch.setattr(track_b, "QUESTIONS_SHA", digest(previous))
+    track_b.ROOT.mkdir()
+    checks = {
+        n: {
+            "setup_seconds": 1,
+            "validation_seconds": 1,
+            "stress_seconds": 1,
+            "validation": 50,
+            "stress_rows": 50,
+        }
+        for code, names in track_b.check.families().items()
+        if len(names) == 3
+        for n in names
+    }
+    monkeypatch.setattr(
+        track_b,
+        "readiness",
+        lambda: (
+            {"length": 256, "micro_batch": 8},
+            checks,
+            {"policy": track_b.check.config(), "checkpoints": dict.fromkeys(checks, "toy")},
+        ),
+    )
+    monkeypatch.setattr(track_b, "Classical", lambda *args: ToyModel())
+    monkeypatch.setattr(track_b, "gpu_queue", synthetic_queue)
+    status = track_b.run("prepare")
+    assert status["logical_predictions"] == status["physical_predictions"] * 2
+    assert status["populations"] == 8 and status["checkpoints"] == 21
+    spec = status["spec"]
+    hours = status["budget"]["recommended_hours"]
+    with pytest.raises(ValueError, match="approval"):
+        track_b.run("run", "different", hours)
+    with pytest.raises(ValueError, match="approval"):
+        track_b.run("run", spec, hours + 1)
+    assert not track_b.EXECUTION.exists()
+    track_b.run("run", spec, hours)
+    with pytest.raises(ValueError, match="reserved"):
+        track_b.run("run", spec, hours)
+    monkeypatch.setattr(track_b, "readiness", lambda: pytest.fail("accessed weights"))
+    assert track_b.run("score") == track_b.run("verify")
+    monkeypatch.syspath_prepend(str(root / "scripts"))
+    import track_b_public_audit
+
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    track_b_public_audit.audit("scored")
+    scored = track_b.read(track_b.ROOT / "scored/scores.json")
+    assert scored["track"] == "B"
+    languages = scored["runs"]["controlled-nusax"]["original"]["argmax"]
+    assert languages["jav"]["comparisons"] == languages["ind"]["comparisons"]
+    assert len(languages["equal_language_macro_f1"]) == 9
+    assert set(languages["pooled"]["encoder_ranks"]["mean"].values()) == {1}
+    assert "private-" not in json.dumps(scored)
+    path = track_b.EXECUTION / "B02-13/smsa.json"
+    rows = track_b.read(path)
+    write_json(path, rows[:-1] + rows[:1])
+    with pytest.raises(ValueError, match="coverage"):
+        track_b.run("verify")
 
 
 def test_completion_and_offline_replay(reference, monkeypatch, capsys):
