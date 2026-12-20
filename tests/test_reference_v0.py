@@ -420,7 +420,7 @@ def test_two_stage_missing_saved_run_never_publishes_partial_scores(saved_layers
 
 
 def test_expansion_freezes_reuses_and_blocks_repeated_inference(
-    saved_layers, evaluation_files, monkeypatch, reference
+    saved_layers, evaluation_files, monkeypatch, reference, capsys
 ):
     _, _, save, _ = reference
     for name, ds in saved_layers.items():
@@ -475,6 +475,17 @@ def test_expansion_freezes_reuses_and_blocks_repeated_inference(
             assert len(pooled) == 6
             assert pooled["nuansa_ensemble"]["confusion"] == pooled["nuansa_large"]["confusion"]
             assert pooled["indonesian_roberta"]["confusion"] != pooled["nuansa_large"]["confusion"]
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import track_a_tables
+
+    monkeypatch.setattr(track_a_tables, "suite", lambda: reference[0])
+    track_a_tables.render(scores)
+    text = capsys.readouterr().out
+    assert "Pooled macro-F1" in text and "official with ? A06" in text
+    assert "private-ind-" not in text
+    scores["runs"]["track-a-v1-controlled-smsa"]["original"]["argmax"]["comparisons"]["pairs"].pop()
+    with pytest.raises(ValueError, match="missing or duplicate pair"):
+        track_a_tables.render(scores)
     (run_dir("track-a-v1-official-smsa") / "predictions.parquet").unlink()
     with pytest.raises(FileNotFoundError):
         track_a.run("score")
