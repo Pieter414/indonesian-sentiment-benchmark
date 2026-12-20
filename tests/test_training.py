@@ -240,6 +240,20 @@ def test_synthetic_profile_repeats_with_seed_and_retains_lengths(plan):
     assert all(r[0] == 2 and min(r[1:]) >= 5 and max(r) < 100 for r in ids)
 
 
+def test_independent_development_audit_checks_argmax_ties_and_scores(splits, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from track_b_audit import check_epoch
+
+    gold = splits["validation"].examples
+    probabilities = [[0.5, 0.5, 0], [0, 1, 0], [0.6, 0, 0.4]]
+    rows = {r.example_id: p for r, p in zip(gold, probabilities, strict=True)}
+    entry = {"metrics": pilots.score(gold, rows)}
+    check_epoch(gold, rows, entry)
+    entry["metrics"]["macro_f1"] = 1
+    with pytest.raises(ValueError, match="macro-F1 mismatch"):
+        check_epoch(gold, rows, entry)
+
+
 def test_synthetic_multiepoch_search_replays_and_detects_corruption(plan, splits, tmp_path):
     torch = pytest.importorskip("torch")
     hf = pytest.importorskip("transformers")

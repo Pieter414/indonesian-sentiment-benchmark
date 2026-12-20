@@ -398,7 +398,7 @@ training inputs and tests the GPU on synthetic examples only. Preserve the
 records under `private/training/track-b-search-v1/checks/`. Reuse the
 existing checks when reviewing the budget.
 
-**Search requires separate researcher approval.** The `trial` subcommand
+**The 21 development trials were authorized on 2026-12-20.** The `trial` subcommand
 accepts one exact queue entry, `--approved-budget` with the reviewed digest
 and `--hours` with the approved total GPU-hour allowance. It verifies the
 minimum allowance at admission. Monitor actual elapsed GPU-hours across
@@ -407,6 +407,25 @@ verified code revision, one free GPU per worker, private job logs, offline
 mode and `OMP_NUM_THREADS=2`. Stop dispatching on failure or insufficient
 remaining allowance. Once all trials pass, `select` replays validation with
 CUDA hidden and writes the winning settings. It does not train final seeds.
+
+### Track B search verification
+
+The [dispatcher](track_b_dispatch.py) uses the approved queues and budget
+digest with a common deadline. The isolated checkout stays at `cb37bce`.
+Preserve `dispatch/`, `trials/` and `selection.json` under the private
+search directory. Do not repeat completed or interrupted trials.
+
+After `select` has completed, run this read-only audit from the local
+repository. The helper sends the audit source to the locked environment
+and returns only the aggregate table. The audit checks the reservation,
+device, coverage, training steps, validation fingerprints, checkpoint and
+completion hashes for each trial. It independently rebuilds each confusion
+matrix and macro-F1 and verifies all seven selected settings and GPU costs.
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-search-v1 --offline --no-sync python -c "$(<scripts/track_b_audit.py)"
+```
 
 ## Track B development replay
 
