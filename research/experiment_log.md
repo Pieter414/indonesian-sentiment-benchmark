@@ -1074,6 +1074,39 @@ tests. The prepared record in `~/nlp-final-v1` has canonical SHA-256
 `0e3f8549e69ffa7b25774360cfad36ae2f61a03a29764a26f9509a079ff37882`.
 Job `track-b-final-v1` uses two queues with a shared 5,030-second deadline.
 
+### Track B final seeds · results 2026-12-20
+
+**All 21 fixed-endpoint runs completed.** The [authorized matrix](#track-b-final-seeds--planned-2026-12-20)
+ran as `track-b-final-v1` at `9946c53` in `~/nlp-final-v1`. The two RTX 3060s
+used the locked search environment with the Hub offline. GPU 0 completed
+11 runs and GPU 1 completed 10. The [aggregate results](track_b_final_v1.md)
+record 1.7771 of 2.8 approved GPU-hours and 54.15 minutes elapsed. No
+failures, retries, test inference or further tuning. The allowance is spent.
+
+The [runner](../src/sentbench/training/final.py) initialized a new head and
+loaded the original pinned weights for each seed. Each run followed the
+selected endpoint on the full 1,645-step schedule, including 165 warmup
+updates. Training loss fell from the first to last 32 updates in all runs.
+Peak reserved PyTorch memory reached 7.02 GiB. B02 emitted the expected
+unused pooler warning. B06–B08 reported the Triton 3.9 default of enabled
+floating-point fusion and a planned default change in 3.10. Keep the
+locked environment for reproduction.
+
+**Verification.** The 21 distinct checkpoints reloaded with zero change in
+validation probabilities. Each run scored all 1,252 validation rows with
+zero exclusions or failures. [Offline replay](../scripts/README.md#track-b-final-seeds)
+matched the saved summary and verified the frozen supervision, selected
+settings, seed, step counts, tokenization, checkpoint hashes and per-run
+probability fingerprints. The [independent audit](../scripts/track_b_final_audit.py)
+rebuilt confusion matrices, macro-F1 and the summaries from saved outputs.
+
+**Interpretation.** As anticipated, the highest validation score changed
+hands: IndoBERTweet for seed 13, NusaBERT for 37 and XLM-R for 71.
+IndoBERTweet minus XLM-R averaged +0.0004 macro-F1 with a paired seed SD
+of 0.0084. Treat the gap as noise. Only three seeds were measured, and this
+validation split was used for tuning. Keep all checkpoints for the separate
+evaluation. No independent generalization claim or change to C1–C3 follows.
+
 ## Before the run
 
 ```text

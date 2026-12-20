@@ -139,6 +139,11 @@ horizon intact. The majority and lexical references remain separate.
 
 ## Final seeds · 2026-12-20
 
+**[All 21 runs completed](../../research/experiment_log.md#track-b-final-seeds--results-2026-12-20).**
+The [validation table](../../research/track_b_final_v1.md) reports all
+three seeds per encoder. Use [offline replay](../../scripts/README.md#track-b-final-seeds)
+to verify them. The training allowance is spent.
+
 The [final configuration](../../configs/benchmarks/track-b-final.toml)
 pins the search settings, all trial reports and the exact validation
 selection. The [runner](../../src/sentbench/training/final.py) reproduces

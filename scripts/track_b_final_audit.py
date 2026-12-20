@@ -71,6 +71,18 @@ def audit():
     print("| Encoder | Rate | Epoch | Seed 13 | Seed 37 | Seed 71 | Mean | SD |")
     print("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     print("\n".join(rows))
+    scores = summary["scores"]
+    leaders = [max(scores, key=lambda k: scores[k]["values"][i]) for i in range(3)]
+    gaps = [x - y for x, y in zip(scores["B03"]["values"], scores["B05"]["values"], strict=True)]
+    print(
+        "\nHighest observed scores for seeds 13, 37 and 71 respectively: "
+        + ", ".join(leaders)
+        + "."
+    )
+    print(
+        f"IndoBERTweet minus XLM-R: mean paired difference {statistics.mean(gaps):+.4f}, "
+        f"sample SD {statistics.stdev(gaps):.4f}."
+    )
     print("\n## Verification\n")
     print(f"{len(checkpoints)} distinct checkpoint hashes, {steps:,} optimizer updates.")
     print(f"Maximum absolute probability change after reload: {max(deltas):.8g}.\n")
