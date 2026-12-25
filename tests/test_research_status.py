@@ -1,0 +1,142 @@
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+from shutil import copyfile
+
+import pytest
+
+TODAY = date(2026, 12, 23)
+RECORDS = {"research/decisions.md": "## D1 · Guide\nApproved\n"}
+
+
+@pytest.fixture
+def status(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import research_status
+
+    return research_status
+
+
+@pytest.fixture
+def checkpoint(status):
+    return f"""# Stage 5 · Example
+
+Reviewed: 2026-12-23
+{status.evidence(RECORDS)}
+
+## Question
+Which system generalizes?
+## Progress
+[Guide approved](decisions.md#d1--guide).
+## Evidence
+Simulation only.
+## Step back
+Capacity is unknown.
+## Next step
+Confirm hours.
+## Agent
+Compare workloads.
+## Your review
+Decide scope.
+## Reflection
+Consider the alternative.
+## Open decisions
+Allocate time?
+## Experiments
+Mock trial completed.
+## Milestones
+- 2026-12-16 · Earlier week.
+- 2026-12-17 · First day.
+- 2026-12-23 · Last day.
+"""
+
+
+@pytest.mark.parametrize(
+    ("view", "included", "excluded"),
+    [
+        ("brief", "Capacity is unknown.", "Consider the alternative."),
+        ("deep", "Consider the alternative.", "Earlier week."),
+        ("decisions", "Allocate time?", "Mock trial completed."),
+        ("experiments", "Mock trial completed.", "Allocate time?"),
+        ("week", "First day.", "Earlier week."),
+    ],
+)
+def test_each_view_keeps_a_single_handoff(status, checkpoint, view, included, excluded):
+    text = status.render(checkpoint, RECORDS, view, TODAY)
+    assert included in text and excluded not in text
+    assert text.count("Confirm hours.") == 1
+    assert "**Agent:** Compare workloads." in text
+    assert "**Your review:** Decide scope." in text
+    if view == "brief":
+        assert "(research/decisions.md#d1--guide)" in text
+    if view == "week":
+        assert "Last day." in text
+
+
+def test_week_does_not_recycle_old_milestones(status, checkpoint):
+    text = status.render(checkpoint, RECORDS, "week", date(2027, 1, 1))
+    assert "No milestones recorded" in text
+    assert "Last day." not in text
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement"),
+    [
+        ("## Agent", "## Next step"),
+        ("## Question", "## Unknown"),
+        ("Confirm hours.", ""),
+        ("d1--guide", "missing"),
+        ("decisions.md#", "../unlisted.md#"),
+        ("Reviewed: 2026-12-23", "Reviewed: 2026-12-24"),
+        ("2026-12-23 · Last", "2026-12-24 · Last"),
+    ],
+)
+def test_invalid_checkpoint_fails_even_in_other_views(status, checkpoint, original, replacement):
+    with pytest.raises(ValueError):
+        status.render(checkpoint.replace(original, replacement), RECORDS, "week", TODAY)
+
+
+def test_cli_withholds_stale_or_missing_records(tmp_path, status, checkpoint):
+    root = tmp_path / "project"
+    script = root / "scripts/research_status.py"
+    script.parent.mkdir(parents=True)
+    copyfile(status.__file__, script)
+    for name in status.RECORDS:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(RECORDS.get(name, "Synthetic record\n"))
+
+    def invoke(*args):
+        return subprocess.run(
+            [sys.executable, "-B", str(script), *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    marker = invoke("--evidence")
+    assert marker.returncode == 0
+    current = root / "research/current.md"
+    assert not current.exists()
+    initial = checkpoint.replace(status.evidence(RECORDS), marker.stdout.strip())
+    current.write_text(initial.replace("2026-12-", "2020-12-"))
+    before = current.read_bytes()
+    assert "Confirm hours." in invoke().stdout
+    assert invoke("unknown").returncode == 2
+    record = root / "research/decisions.md"
+    record.write_text("## D1 · Guide\nChanged in place\n")
+    stale = invoke()
+    assert stale.returncode == 1 and stale.stdout == ""
+    assert "research/decisions.md" in stale.stderr
+    record.unlink()
+    missing = invoke("deep")
+    assert missing.returncode == 1 and missing.stdout == ""
+    assert current.read_bytes() == before
+
+
+def test_read_refuses_symlinked_record_directory(tmp_path, status):
+    (tmp_path / "research").symlink_to(tmp_path / "elsewhere", target_is_directory=True)
+    with pytest.raises(ValueError, match="symlink"):
+        status.read_record(tmp_path, "research/decisions.md")
