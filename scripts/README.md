@@ -398,7 +398,7 @@ training inputs and tests the GPU on synthetic examples only. Preserve the
 records under `private/training/track-b-search-v1/checks/`. Reuse the
 existing checks when reviewing the budget.
 
-**Search requires separate researcher approval.** The `trial` subcommand
+**The 21 development trials were authorized on 2026-12-20.** The `trial` subcommand
 accepts one exact queue entry, `--approved-budget` with the reviewed digest
 and `--hours` with the approved total GPU-hour allowance. It verifies the
 minimum allowance at admission. Monitor actual elapsed GPU-hours across
@@ -407,6 +407,115 @@ verified code revision, one free GPU per worker, private job logs, offline
 mode and `OMP_NUM_THREADS=2`. Stop dispatching on failure or insufficient
 remaining allowance. Once all trials pass, `select` replays validation with
 CUDA hidden and writes the winning settings. It does not train final seeds.
+
+### Track B search verification
+
+The [dispatcher](track_b_dispatch.py) uses the approved queues and budget
+digest with a common deadline. The isolated checkout stays at `cb37bce`.
+Preserve `dispatch/`, `trials/` and `selection.json` under the private
+search directory. Do not repeat completed or interrupted trials.
+
+After `select` has completed, run this read-only audit from the local
+repository. The helper sends the audit source to the locked environment
+and returns only the aggregate table. The audit checks the reservation,
+device, coverage, training steps, validation fingerprints, checkpoint and
+completion hashes for each trial. It independently rebuilds each confusion
+matrix and macro-F1 and verifies all seven selected settings and GPU costs.
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-search-v1 --offline --no-sync python -c "$(<scripts/track_b_audit.py)"
+```
+
+## Track B final seeds
+
+Use the isolated `~/nlp-final-v1` checkout with the locked HF environment
+and the original search and freeze linked under `private/`. The
+[final runner](../src/sentbench/training/final.py) writes only under
+`private/training/track-b-final-v1/`. Run `bash scripts/remote.sh status`
+first and verify the committed revision, both GPUs and the training budget.
+
+`python -m sentbench.training.final prepare` verifies search settings,
+reports, winners, environment and supervision. It writes an exclusive
+prepared record and returns its digest, queue assignments and estimates.
+After separate budget approval, run `dispatch --spec DIGEST --hours HOURS`
+once through the remote helper from the same clean revision, with CUDA
+hidden in the parent and `HF_HUB_OFFLINE=1`. The dispatcher assigns each
+child one GPU, enforces a shared deadline and records every reservation.
+Do not invoke the internal worker directly or remove an existing run.
+
+After completion, verify the saved checkpoints and validation metrics
+without loading models:
+
+```bash
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-final-v1 --offline --no-sync python -m sentbench.training.final replay
+```
+
+The [independent final-seed audit](track_b_final_audit.py) also checks the
+seven search selections, unique checkpoint hashes, per-example argmax
+decisions against the aggregate confusion matrices, per-seed scores and
+sample standard deviations. Run this command locally to send only the audit
+source to the isolated checkout and return the aggregate Markdown table:
+
+```bash
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-final-v1 --offline --no-sync python -c "import sys; sys.path.insert(0, 'scripts')
+$(<scripts/track_b_final_audit.py)"
+```
+
+## Track B public evaluation
+
+Read the [public protocol](../research/track_b_public_v1.md). Use
+`bash scripts/remote.sh status` first. The isolated `~/nlp-public-b-v1`
+worktree references the original `private/stage4/runs/frozen01`,
+`private/training/track-b-final-v1` and
+`private/evaluation/questions-v1/prepared/spec.json`. Preserve these inputs
+and `private/evaluation/track-b-public-v1` in place. Never pull over the
+patched server checkout.
+
+The readiness revision uses `uv sync --offline --frozen --extra hf` in
+the isolated environment, then `uv pip install --no-deps -r scripts/track-b-classical.txt`
+and `uv pip check`. The four additional packages are pinned separately
+because the original training specification includes the root `uv.lock`
+hash. Keep `--no-sync` for every subsequent invocation. Run local synthetic
+tests with `uv run --no-sync --with-requirements scripts/track-b-classical.txt python -m pytest -q tests`.
+
+**Completed once.** The [inference allowance is closed](../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20).
+Keep the server at `31b2722`. The `fit`, `validate`, `prepare` and `run`
+steps are complete. The `prepared` audit requires an unspent reservation.
+Do not remove any records or relaunch inference. For model-free replay and
+an independent check of the pooled confusion matrices, both binary rules
+and family statistics, run from the local repository:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python -m sentbench.track_b verify
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python scripts/track_b_public_audit.py scored
+```
+
+`verify` requires byte-identical reports. Both commands should return the
+same aggregate digest as the [verified tables](../research/track_b_public_v1_tables.md#provenance).
+Keep row outputs and small cells private. Retrieve reviewed aggregates only.
+
+### Track B public tables
+
+After the audit, use the [aggregate renderer](track_b_public_tables.py) from
+the local repository. It sends the reporting code to the pinned worktree,
+where it checks the run identities, paired contrasts and neutral transitions.
+It reads the prepared specification, completed summary and aggregate scores
+only. Compare its output with the committed tables:
+
+```bash
+bash scripts/remote.sh status
+bash scripts/remote.sh run env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 uv run --directory ../nlp-public-b-v1 --offline --no-sync python -c "import sys; sys.path.insert(0, 'scripts')
+$(<scripts/track_b_public_tables.py)" | cmp - research/track_b_public_v1_tables.md
+```
+
+The export applies conservative display rules to exploratory subsets:
+at least 20 rows and five contributing groups per class on each side
+of a marker comparison, or five examples per class in a truncation
+subset. Correctness among forced choices requires at least five correct
+and five incorrect choices. These display rules leave the prepared
+membership, primary tables, NusaX languages and resampling unchanged.
 
 ## Track B development replay
 
@@ -520,9 +629,47 @@ uv run --locked --offline sentbench simulate-stage5 --config stage5-linked-smoke
 
 The smoke test checks wiring only. Selection requires a joint report covering the requested contrasts with null and effect scenarios, at least 2,000 replicates and 10,000 draws. For each budget, the planner reports zero-based design indices and the feasible option with the lowest worst-case mean hours across effort scenarios. `null` means no selection. Separate natural and diagnostic runs cannot establish joint feasibility. Inspect Monte Carlo uncertainty before making any decision.
 
+### Reproduce the F3 design screen
+
+The [P05f plan](../research/f3_plan.md) fixes three candidate designs,
+four joint scenarios and two workload projections. The
+[sampling report](../docs/stages/05-f3-design.md) explains the staffing
+assumptions. The commands use only synthetic arrays and recorded timing
+parameters. They never load the trial, test sets or models.
+
+Run from the repository root in the pinned environment. Use an approved
+CPU session for the full screen. The first command creates a fresh output
+directory. Keep the same shell for subsequent commands.
+
+```bash
+out=$(mktemp -d)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+uv run --offline --no-sync sentbench simulate-stage5 --config stage5-f3 > "$out/precision.json"
+uv run --offline --no-sync sentbench assess-capacity --config capacity-f3 < "$out/precision.json" > "$out/hours.json"
+uv run --offline --no-sync python scripts/stage5_report.py --capacity capacity-f3 < "$out/precision.json" > "$out/report.html"
+```
+
+The serial command uses the same `planning.simulate` call and independent
+`[generator_seed, design_index, scenario_index]` streams as the parallel
+screen. The [offline tables](../docs/stages/05-f3-precision.html) show
+Monte Carlo uncertainty. The capacity report includes hours by task,
+failed criteria, and example budgets. The example budgets are unconfirmed.
+The 100-replicate screen cannot select a design.
+
+For the [P05g follow-up](../research/experiment_log.md#p05g--lower-cost-reference-candidate--2026-12-22),
+repeat the commands in a fresh output directory with `--config stage5-f3-minimum`
+on `simulate-stage5` only. Keep `capacity-f3` for the workload and HTML.
+Compare the output with the [lower-cost tables](../docs/stages/05-f3-minimum.html).
+
+For a selection run, first record real capacity, authorized frames, support
+assumptions and approved targets. Version a new joint configuration with
+at least 2,000 studies per cell and 10,000 draws. Preserve the original
+screen. Review the least-cost result, uncertainty and actual role assignments
+before deciding whether to freeze F3.
+
 ## Stage 5 guide trial analysis
 
-Wait for both final exports. Run this offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:
+Wait for both final exports. Follow the [F2 coordinator checklist](../docs/stages/05-f2-review.md) offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:
 
 ```text
 manifest.json
@@ -538,11 +685,21 @@ git hash-object src/sentbench/trial.py
 uv run --offline --no-sync sentbench analyze-trial
 ```
 
-The command checks guide v0.1, the 60-item inventory, each assigned packet, exact response coverage and required evidence. It matches the two different presentation orders by item ID. If validation fails, resolve the problem privately before comparing answers. Never fill missing answers yourself.
+The command checks that all three files exist before reading any of them. It validates the manifest's guide v0.1 identity, the 60-item inventory, each assigned packet, exact response coverage and required evidence. It matches the two different presentation orders by item ID. If validation fails, resolve the problem privately before comparing answers. Never fill missing answers yourself. Preserve any pre-existing analysis with its original code revision. Do not replace a locked report to change versions.
 
 The terminal prints aggregates only. Under `private/prep-p05a/analysis/`, `inputs.json` binds the original file hashes, `summary.json` records pre-adjudication statistics and `paired.json` aligns all responses for checking evidence, including agreements. Repeating the command checks the originals and preserves your worksheet.
 
 Read the matrix with A as rows and B as columns. Unweighted Cohen's kappa and raw agreement include all four outcomes. A `null` kappa means expected agreement is one. The explicitness denominator includes only pairs where both reviewers chose a polarity. Category rates describe these constructed items. Flag counts can overlap. Mean seconds per item divides each form's total active time by 60.
+
+`directions.A_negative` counts A negative with B neutral. `B_negative` reverses those roles. Each `rate` uses all 60 pairs. Each `implicit_rate` uses only the cases in that direction and is `null` for an empty denominator.
+
+### Record the evidence review
+
+After recording agreement, open `analysis/review.json` alongside `analysis/paired.json` privately. Keep `inputs`, both reviewer keys and all opaque IDs intact. Replace the `null` values as follows:
+
+- For each judgment under `implicit.A` and `implicit.B`, enter `[]` after checking it if no issue applies, or list distinct issue codes. Check agreements too. Record `unsupported_stance` for a quote that fails to support the author's attitude, `weak_rationale` for a missing logical connection, `invented_fact` or `missing_target` for unsupported assumptions, `keyword_only` or `event_only` for reliance on one cue or the event alone, and `neutral_plausible` for an equally plausible neutral reading.
+- For each ID under `explicitness_notes`, explain the explicit versus implicit disagreement in a nonempty private note. Do not change either label.
+- Record active time separately in `evidence_seconds` and `adjudication_seconds` as nonnegative whole seconds, without double counting. Use zero for a task with no cases. Leave pending work incomplete.
 
 ### Adjudicate after recording agreement
 
@@ -562,9 +719,10 @@ Choose `negative`, `neutral`, `positive` or `indeterminate`. Use `explicit` or `
 
 ```bash
 uv run --offline --no-sync sentbench analyze-trial --verify
+uv run --offline --no-sync sentbench verify-trial-review
 ```
 
-The first successful check records `adjudicated.json` separately. It rejects later changes to the worksheet. The unresolved count includes both agreed indeterminate responses and indeterminate adjudications. Report only the aggregate output and code revision. Keep the entire trial out of the benchmark.
+The first command records `adjudicated.json` separately. The unresolved count includes both agreed indeterminate responses and indeterminate adjudications. The second command checks the original analysis and verified decisions, then checks coverage of all implicit judgments and explicitness disagreements. It binds `reviewed.json` to both completed worksheets. Each command rejects later edits to its verified worksheet. Keep the records private, including notes and small cells. Only share approved aggregates and the code revision. Complete the [guide decision](../docs/stages/05-f2-review.md#record-a-guide-decision) separately. Keep the entire trial out of the benchmark.
 
 ### Optional P05a comparison with GPT-6.3 Astra and GPT-6.2 Sol
 

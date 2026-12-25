@@ -107,8 +107,9 @@ cannot establish a ranking or choose a model for the independent comparison.
 ## Seven-encoder search protocol · 2026-12-20
 
 [Readiness checks passed](../../research/experiment_log.md#track-b-search-readiness--results-2026-12-20).
-No search trial has run. Review the [GPU budget](../../scripts/README.md#track-b-search-readiness)
-before authorizing training.
+The [search results](../../research/track_b_search_v1.md) cover all 105
+development evaluations. The search allowance is spent. Use [offline
+verification](../../scripts/README.md#track-b-search-verification) for replay.
 
 The [search settings](../../configs/benchmarks/track-b-search.toml) extend
 the pilot settings. Keep the same `frozen01` fingerprints, raw text, 256-token
@@ -136,11 +137,62 @@ enters selection. A separate decision is required for final seeds 13, 37
 and 71. Use each encoder's selected epoch with the five-epoch scheduler
 horizon intact. The majority and lexical references remain separate.
 
+## Final seeds · 2026-12-20
+
+**[All 21 runs completed](../../research/experiment_log.md#track-b-final-seeds--results-2026-12-20).**
+The [validation table](../../research/track_b_final_v1.md) reports all
+three seeds per encoder. Use [offline replay](../../scripts/README.md#track-b-final-seeds)
+to verify them. The training allowance is spent.
+
+The [final configuration](../../configs/benchmarks/track-b-final.toml)
+pins the search settings, all trial reports and the exact validation
+selection. The [runner](../../src/sentbench/training/final.py) reproduces
+the seven choices, then pairs each with seeds 13, 37 and 71. Each run starts
+from the verified pretrained weights and a fresh head. Seed controls head
+initialization, dropout and the shared shuffle of sorted training IDs.
+Retain the search optimizer, 1,645-step horizon and 165-step warmup even
+when training ends early. Each epoch consumes all 10,520 training examples.
+
+| Encoder | Rate | Stop epoch | Updates per seed |
+| --- | ---: | ---: | ---: |
+| B02 IndoBERT | 5e-5 | 4 | 1,316 |
+| B03 IndoBERTweet | 5e-5 | 3 | 987 |
+| B04 NusaBERT | 5e-5 | 2 | 658 |
+| B05 XLM-R | 2e-5 | 5 | 1,645 |
+| B06 ModernBERT | 5e-5 | 3 | 987 |
+| B07 mmBERT | 5e-5 | 4 | 1,316 |
+| B08 SEA-LION ModernBERT | 5e-5 | 3 | 987 |
+
+Score validation once per run at the fixed endpoint. Strictly reload the
+checkpoint, require identical decisions and maximum absolute probability
+change ≤1e-6, then replay from saved probabilities. Preserve every seed and
+report mean and sample standard deviation of validation macro-F1. No seed,
+epoch or rate can be reselected. These results describe training variation
+on the development split already used for tuning. Test inference, classical
+baselines and the independent comparison remain separate.
+
+For each package, scale the median observed search trial duration by the
+selected epoch divided by five. Balance the two queues using the analogous
+maximum durations. Allow 25% headroom on the longer queue, round the
+combined allowance up to tenths of a GPU-hour and reserve ten seconds per
+GPU for shutdown. This approximation scales startup and validation costs
+with the epoch count. Stop dispatch on error, preserve partial records and
+never retry an interrupted attempt automatically.
+
+## Public evaluation
+
+The [frozen public comparison](../../research/track_b_public_v1.md) covered
+two fitted references and all 21 encoder checkpoints. The [results and audit](../../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20)
+account for all 184 classifier–population combinations. The inference
+allowance is closed. Use [offline replay](../../scripts/README.md#track-b-public-evaluation)
+to verify saved outputs. Preserve all private records.
+
 ## Release 1 checklist
 
-- [ ] Every model uses identical eligible examples and a documented training budget.
-- [ ] Development-only selection and search history recorded.
-- [ ] Both classical baselines and all final encoder seeds accounted for.
-- [ ] Costs, warnings, and failed trials visible in the run records.
-- [ ] Separate Track A and Track B tables reproduce from frozen outputs.
+- [x] Every model uses identical eligible examples and a documented training budget.
+- [x] Development-only selection and search history recorded.
+- [x] Both classical baselines and all final encoder seeds accounted for.
+- [x] Costs, warnings, and failed trials visible in the run records.
+- [x] Separate public [Track A](../../research/track_a_v1_tables.md) and [Track B](../../research/track_b_public_v1_tables.md) tables reproduce from frozen outputs.
+- [ ] Complete the independent pilot and matched diagnostics before testing C1–C3.
 - [ ] Record which hypotheses survive and which follow-ups require a fresh holdout.

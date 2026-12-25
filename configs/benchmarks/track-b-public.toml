@@ -1,0 +1,14 @@
+name = "track-b-public-v1"
+final_spec = "0e3f8549e69ffa7b25774360cfad36ae2f61a03a29764a26f9509a079ff37882"
+final_reports = "9625e457de922a227004b661e725789dd9f67a5fba062c780076d5c639cf3996"
+reload_atol = 1e-6
+synthetic_batches = 32
+reserve_fraction = 0.25
+
+[lexical]
+word = [1, 2]
+char_wb = [3, 5]
+min_df = 2
+strengths = [0.1, 1.0, 10.0]
+max_iter = 1000
+seed = 42

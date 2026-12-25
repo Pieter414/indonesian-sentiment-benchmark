@@ -29,11 +29,11 @@ The candidate manifest records Hub revision IDs for every standalone [Track A](.
 
 ## Fieldwork
 
-On 2026-12-16 the researcher reported laboratory approval for the [60-comment guide trial](../stages/05-independent-benchmark.md#independent-guide-trial). Two annotators accepted. The researcher will adjudicate disagreements after the independent reviews and agreement analysis. Permission to collect natural comments remains open.
+On 2026-12-16 the researcher reported laboratory approval for the [60-comment guide trial](../stages/05-independent-benchmark.md#independent-guide-trial). The [trial closed on 2026-12-22](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval). Permission to collect natural comments remains open.
 
 | New annotation | Current capacity | Stage 5 decision |
 | --- | --- | --- |
-| Indonesian | Two independent trial annotators; researcher as adjudicator | Test the provisional guide before the main round. |
+| Indonesian | Both independent annotators and the researcher as adjudicator are available for the main round | Guide v0.1 approved. Confirm each person's hours at F3. |
 | Indonesian–Javanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 | Indonesian–Sundanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 
@@ -41,7 +41,7 @@ Confirm coverage for each language in newly annotated material, including reanno
 
 **No independent natural source is approved yet.** Screen [published corpus revisions](../stages/05-natural-acquisition.md#screen-a-corpus-revision) first. Verify written research and reannotation rights before obtaining comments. New partner exports or platform samples remain deferred. Record the authorized use, collection window, retention period and redistribution terms privately.
 
-Trial approval and staffing apply to the guide trial. Confirm institutional support, two independent reviewers, a separate adjudicator and available hours for the benchmark round. [Diagnostic validators](../stages/05-diagnostic-construction.md#validate-in-two-passes) must be independent of authorship. Budget both validation passes and possible family losses in the [capacity review](../stages/05-quality-statistics.md#choose-a-feasible-design).
+Confirm institutional support for the benchmark round separately from trial approval. The [diagnostic validators and adjudicator](../stages/05-diagnostic-construction.md#validate-in-two-passes) must be independent of authorship. Confirm a separate writer and compare each participant's available hours against the [F3 workload projections](../stages/05-f3-design.md#hours-to-confirm).
 
 If permission or coverage falls short, continue the public benchmark and mark unsupported claims unavailable. Speaker-authored diagnostics can test style but cannot stand in for a natural population.
 

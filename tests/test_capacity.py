@@ -1,4 +1,6 @@
 import json
+import runpy
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -15,6 +17,56 @@ from sentbench.registry import load_config
 @pytest.fixture
 def capacity():
     return load_config("simulations", "capacity", Capacity)
+
+
+@pytest.mark.parametrize("name", ["stage5-f3", "stage5-f3-minimum"])
+def test_f3_charges_both_readers_and_keeps_the_screen_provisional(name, capsys):
+    plan = load_config("simulations", name, Plan)
+    capacity = load_config("simulations", "capacity-f3", Capacity)
+    result = run(plan.model_copy(update={"draws": 30, "replicates": 2}))
+    report = assess(capacity, result)
+    assert not report["full_simulation_resolution"]
+    assert all(b["least_cost_index"] is None for b in report["budgets"].values())
+    for design, row in zip(plan.designs, report["designs"], strict=True):
+        assert design.controls > 0 and design.controls % 2 == 0
+        tasks = row["workload"]["trial"]["mean_task_hours"]
+        for role, seconds in zip(
+            ("reviewer_a", "reviewer_b"), plan.seconds_per_review, strict=True
+        ):
+            assert tasks[role]["first_pass"] == pytest.approx(design.texts * seconds / 3600)
+            assert tasks[role]["validation"] > 0
+        assert tasks["author"]["writing"] > 0
+        assert (
+            row["submitted_texts"] == 5 * design.per_domain + 6 * design.families + design.controls
+        )
+    render = runpy.run_path(str(Path(__file__).parents[1] / "scripts/stage5_report.py"))["render"]
+    render(result, capacity)
+    html = capsys.readouterr().out
+    assert "Preliminary screen" in html
+    assert "<th>P90 total</th>" in html
+    assert "P90 covers at least 90% of simulated workloads" in html
+    for row in report["designs"]:
+        for effort in row["workload"].values():
+            mean = effort["mean_person_hours"]
+            budget = effort["marginal_budget_quantile_hours"]["total"]
+            assert f"<td>{mean:.1f}</td><td>{budget:.1f}</td></tr>" in html
+
+
+@pytest.mark.parametrize(("probability", "label"), [(0.5, "50"), (0.975, "97.5")])
+def test_staffing_uses_configured_percentile(capacity, probability, label, capsys):
+    plan = load_config("simulations", "stage5-smoke", Plan)
+    result = run(plan.model_copy(update={"draws": 30, "replicates": 2}))
+    config = capacity.model_copy(update={"min_joint_budget_probability": probability})
+    render = runpy.run_path(str(Path(__file__).parents[1] / "scripts/stage5_report.py"))["render"]
+    render(result, config)
+    html = capsys.readouterr().out
+    assert f"<th>P{label} total</th>" in html
+    assert f"P{label} covers at least {label}% of simulated workloads" in html
+    assert "P90" not in html
+    for row in assess(config, result)["designs"]:
+        for effort in row["workload"].values():
+            budget = effort["marginal_budget_quantile_hours"]["total"]
+            assert f"<td>{budget:.1f}</td></tr>" in html
 
 
 def test_linked_simulation_through_capacity_cli():

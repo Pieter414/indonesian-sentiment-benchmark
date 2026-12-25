@@ -2,11 +2,25 @@
 
 [Previous: public datasets](04-public-datasets.md) · [Roadmap](../roadmap.md) · [Next: released systems](06-released-systems.md)
 
-**Methodology recorded · 2026-12-16 · [D15](../../research/decisions.md#2026-12-16--d15--stage-5-methodology).** [F1](#freeze-sequence) covers the design. The final guide, source approvals, sample sizes and benchmark inventory remain open.
+**[F3 sampling design in progress](05-f3-design.md).** [F1](../../research/decisions.md#2026-12-16--d15--stage-5-methodology) defines the methodology. Source approvals, available hours, sample sizes and benchmark inventory remain open.
 
-**Independent guide trial in progress.** [Annotation Protocol v0.1](#annotation-protocol-v01) is provisional. The [Indonesian reviewer guide](05-annotation-id.md) is the handout. Wait for both final submissions before [analyzing agreement and adjudicating](../../scripts/README.md#stage-5-guide-trial-analysis).
+**F2 complete for Indonesian · 2026-12-22.** [D21](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval) freezes the [Indonesian reviewer guide v0.1](05-annotation-id.md) unchanged after the [verified trial](../../research/experiment_log.md#p05a--f2-closeout--2026-12-22). Both annotators are available and the researcher continues as adjudicator. Keep the [coordinator checklist](05-f2-review.md) separate from the handout.
 
-**Public datasets first.** Use the [public reference benchmark](04-public-datasets.md) before curating new natural comments. Public scores remain separate from the independent benchmark. SmSA is a supervision source, not an independent C1 test. Keep C1 pending until an eligible natural sample exists under the [evaluation protocol](../research/protocol.md#planned-analysis).
+## Priorities after the public comparisons
+
+**Coordinator guidance, 2026-12-20.** The [joint review](09-publication.md#what-the-public-results-support) informs work order and quality checks. [C1–C3](../research/hypotheses.md) remain the sole proposed confirmatory family. Keep public findings and construction notes out of reviewer packets.
+
+1. **Confirm main-round capacity (F3).** Record the hours each annotator, the adjudicator and a separate diagnostic writer can commit over the same period. Check institutional coverage and independent diagnostic validator availability. Compare commitments with the [hours by role](05-f3-design.md#hours-to-confirm). Exclude every trial family.
+2. **Resolve C1 eligibility in parallel.** No independent natural source has cleared the [source screen](05-source-eligibility.md). Start with the [buyer-interaction documentation request](05-source-eligibility.md#documentation-request-for-the-depositor). Verify that verbatim buyer messages, roles and conversation keys survive. Require authorization before access and check independence against all four frozen public sources. Preserve random sampling within all five domains, including factual statements and questions. Never enrich the primary sample by punctuation, polarity or prediction. Withhold C1 if any domain, class or required support is missing.
+3. **Protect complete C2 and C3 families.** Budget both validation passes and genuine praise controls before optional reviews. The [writing rehearsal](../../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19) used `?` only for implicit complaints. Informal challenge texts also shortened more consistently than explicit complaints. Before prediction, check whether punctuation or length gives away the condition across registers. Record residual differences without imposing a punctuation quota. Require the same six validated cells for both interactions. Independently authorized diagnostics may proceed while C1 is pending.
+
+At F3, use [precision simulations](05-quality-statistics.md#plan-sample-size) and expected losses to choose feasible counts. Keep the [analysis rules](../research/protocol.md#planned-analysis): equal domain weights for C1, whole scenarios for C2 and C3, and Holm adjustment across all three contrasts. Complete F5 and F6 before either track predicts on the independent benchmark.
+
+The primary endpoint remains three-class macro-F1 on adjudicated natural comments. C1 compares the equal mean of NusaBERT, mmBERT and SEA-LION against IndoBERTweet. C2 and C3 each measure how much more negative recall drops in informal than in formal wording, relative to literal explicit complaints. C2 tests sarcasm and C3 tests implicit dissatisfaction. Keep all seven encoders and all three seeds in both interactions.
+
+If capacity remains, prioritize the separate [question review](04-two-stage.md#optional-independent-review) over new variants or regional expansion. It requires source-specific clearance and independent readers. Preserve the existing trial, sampling rules and matched conditions even if the review cannot proceed.
+
+## Coordinator protocols
 
 | Coordinator protocol | Decision it supports |
 | --- | --- |
@@ -65,8 +79,8 @@ The earlier 1,580-text illustration is not a quota. Choose submitted counts from
 
 ## Annotation workflow
 
-1. Use the [provisional guide](05-annotation-id.md) for the [independent trial](#independent-guide-trial).
-2. Apply the [guide review criteria](05-quality-statistics.md#decide-whether-the-guide-is-ready). Freeze the reviewed guide and complete F3 and F4 before benchmark annotation.
+1. Use the [approved guide v0.1](05-annotation-id.md) for Indonesian. Apply the [guide review criteria](05-quality-statistics.md#decide-whether-the-guide-is-ready) to any proposed changes.
+2. Complete F3 and F4 before benchmark annotation.
 3. Assign each item independently to two annotators who understand its languages. Hide model predictions and the other annotator's label.
 4. Record [agreement and evidence quality](05-quality-statistics.md#review-independent-annotations) before adjudication. Preserve all initial decisions, including agreed indeterminate responses.
 5. Adjudicate disagreements. Record the final label, eligibility, flags, exclusion reasons, and adjudication rate.
@@ -100,8 +114,8 @@ Keep source decisions, item losses and family losses in separate totals. Reconci
 | Freeze | Required record | Status |
 | --- | --- | --- |
 | F1 · Methodology | [D15](../../research/decisions.md#2026-12-16--d15--stage-5-methodology), acquisition, construction, review, sizing and exclusion rules | Specified before trial analysis |
-| F2 · Annotation protocol | Both trial submissions, pre-adjudication report, adjudication, guide decision, necessary retest, frozen guide and qualified reviewers by language | Await trial review and staffing |
-| F3 · Sampling design | Authorized frames, support and precision requirements, allocation, capacity, seeds, reserve order rule, stopping limits and simulation record | Await feasibility |
+| F2 · Annotation protocol | Both trial submissions, pre-adjudication report, adjudication, guide decision, necessary retest, frozen guide and qualified reviewers by language | Complete for Indonesian, [D21](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval) |
+| F3 · Sampling design | Authorized frames, support and precision requirements, allocation, capacity, seeds, reserve order rule, stopping limits and simulation record | In progress |
 | F4 · Inventory | Selected texts, controls, opaque IDs, source and family links, reserve use, packet orders and private fingerprints | Before benchmark annotation |
 | F5 · Gold benchmark | Original judgments, adjudications, validation, exclusions, support report, overlap checks and verified private fingerprints | Before any benchmark prediction |
 | F6 · Confirmatory evaluation | [Experimental protocol](../research/protocol.md#freeze-checklist), model revisions, training settings, seeds, comparisons and scoring rules for both tracks | Stages 6–7, before test results |
@@ -147,7 +161,7 @@ Validate both labels, naturalness, and the intended relation independently. Keep
 ## Completion checklist
 
 - [x] F1 methodology specified independently of annotation answers.
-- [ ] F2 trial reviewed, guide frozen and benchmark reviewers confirmed.
+- [x] F2 trial reviewed, Indonesian guide frozen and benchmark reviewers confirmed.
 - [ ] F3 permissions, de-identification, precision, staffing and sampling decisions recorded.
 - [ ] F4 inventory verified, with trial families excluded and connected groups isolated.
 - [ ] F5 independent annotations, agreement, adjudication, exclusions and validated families reconciled. Private freeze verified against the Stage 4 reference and supervision IDs.

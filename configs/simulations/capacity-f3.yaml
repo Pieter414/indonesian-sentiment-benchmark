@@ -1,0 +1,41 @@
+name: capacity-f3
+status: synthetic_unapproved
+assumptions: >-
+  The trial scenario uses P05a mean reading times, 477 seconds per six adjudications,
+  and 160 seconds of evidence and explicitness review per 60 pairs spread across
+  32 implicit checks. Rates transfer only as a workload illustration. Writing,
+  validation, breaks and administration use the lighter capacity.yaml assumptions.
+  The heavier scenario and all example budgets come from capacity.yaml. No hours
+  are confirmed. One author writes all submitted attempts. Both annotators also
+  validate construction. The researcher handles evidence, adjudication and admin.
+workload_seed: 20261226
+workload_replicates: 10000
+min_joint_budget_probability: 0.90
+required_contrasts: [C1, C2, C3]
+efforts:
+  - name: trial
+    reviewer_a: {seconds_per_text: 20.530267, validation_minutes_per_family: 4, validation_minutes_per_control: 0.5}
+    reviewer_b: {seconds_per_text: 27.934333, validation_minutes_per_family: 5, validation_minutes_per_control: 0.75}
+    author_minutes_per_family: 15
+    author_minutes_per_control: 2
+    evidence_fraction_of_judgments: 0.26666666666666666
+    evidence_minutes_per_judgment: 0.08333333333333333
+    adjudication_fraction_of_texts: 0.10
+    adjudication_minutes_per_text: 1.325
+    administration_hours: 1
+    break_fraction_of_active_time: 0.10
+  - name: heavier
+    reviewer_a: {seconds_per_text: 45, validation_minutes_per_family: 6, validation_minutes_per_control: 1}
+    reviewer_b: {seconds_per_text: 60, validation_minutes_per_family: 8, validation_minutes_per_control: 1.5}
+    author_minutes_per_family: 25
+    author_minutes_per_control: 4
+    evidence_fraction_of_judgments: 0.35
+    evidence_minutes_per_judgment: 2
+    adjudication_fraction_of_texts: 0.25
+    adjudication_minutes_per_text: 4
+    administration_hours: 2
+    break_fraction_of_active_time: 0.20
+budgets:
+  - {name: minimum, reviewer_a: 2, reviewer_b: 2, author: 3, evidence: 1, adjudicator: 1, administration: 3, total: 10}
+  - {name: preferred, reviewer_a: 6, reviewer_b: 6, author: 8, evidence: 5, adjudicator: 4, administration: 3, total: 30}
+  - {name: expanded, reviewer_a: 20, reviewer_b: 20, author: 30, evidence: 20, adjudicator: 16, administration: 4, total: 100}

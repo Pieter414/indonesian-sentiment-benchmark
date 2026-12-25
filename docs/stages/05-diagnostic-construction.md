@@ -28,7 +28,7 @@ Report positive recall and the proportion predicted negative among accepted posi
 
 ## Validate in two passes
 
-Use two independent speakers who understand the relevant language varieties. Neither may validate their own writing. Confirm a separate adjudicator and record assignments privately. The same qualified speakers may do both passes in order.
+Use two independent speakers who understand the relevant language varieties and a separate adjudicator. The [construction check](../../src/sentbench/diagnostic.py#L236-L248) requires all three to be independent of authorship across the inventory. Confirm a separate writer and record assignments privately. The same qualified speakers may do both passes in order.
 
 1. **Individual sentiment.** Shuffle each packet independently, separate related texts and hide construction notes, related items, peer answers and model outputs. Apply the frozen guide to each text alone. Preserve original decisions, explicitness, evidence and flags. Record [pre-adjudication agreement](05-quality-statistics.md#review-independent-annotations) before resolving sentiment disagreements.
 2. **Construction checks.** Lock individual responses before revealing relationships. Each speaker independently records naturalness, perceived register, sarcasm and whether the author's evaluation is explicit or implicit for each item. Then show the related texts together. Check target, event, outcome, stance and factual equivalence. Record a reason for each failed or uncertain check. Compare the independent judgments with the intended cells only after both reviews are saved.

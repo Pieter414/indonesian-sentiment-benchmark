@@ -4,6 +4,39 @@
 
 Use the [frozen protocol](../research/protocol.md) to decide which claims the evidence supports. Report uncertainty for model differences directly.
 
+## What the public results support
+
+**Proposed paper question, 2026-12-20:** When does the treatment of neutral predictions change which Indonesian sentiment model a benchmark favors?
+
+On IndoLEM fold 0, the gold labels allow only positive or negative. The primary rule counts neutral predictions as errors. The sensitivity analysis chooses the higher polarity score. Replaying the same probabilities on the same comments isolates the effect of the decision rule on model choice.
+
+The table shows **first model minus second model** in macro-F1 on the official split. Brackets give descriptive 95% paired group intervals. Each row compares systems within one track.
+
+| Evidence | Unrestricted | Polarity only | Interpretation |
+| --- | ---: | ---: | --- |
+| [Track A: Nuansa ensemble minus Nuansa Large](../../research/track_a_v1_tables.md#ensemble-gaps) | −0.0245 [−0.0424, −0.0066] | +0.0020 [−0.0108, +0.0153] | Large led under the primary rule. The apparent ensemble lead under forced polarity is noise. |
+| [Track B: IndoBERTweet minus NusaBERT](../../research/track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert) | −0.0231 [−0.0440, −0.0027] | +0.0501 [+0.0316, +0.0693] | The order reversed for every seed in both overlapping protocols. The paired seed SD was 0.0026 and 0.0389, respectively. |
+
+The most informative difference is **what happens to neutral decisions**. On official IndoLEM, [IndoBERTweet returned neutral](../../research/track_b_public_v1_tables.md#binary-label-space) more often than NusaBERT (36.56% versus 31.06%). When forced, it matched binary gold more often among those decisions (75.47% versus 67.83%). Each model chose its own subset. These rates explain the score changes without telling us which neutral readings a human would endorse.
+
+### What questions can tell us
+
+On IndoLEM, the model gap differed between comments with and without `?`. For [Nuansa Large minus Indonesian RoBERTa](../../research/experiment_log.md#public-track-a-v1--2026-12-20), the marked-minus-unmarked gap was −0.1118 under unrestricted scoring and −0.0360 under forced polarity. For [IndoBERTweet minus NusaBERT](../../research/track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert), it was −0.0719 and −0.0039. In both comparisons the forced contrast was within sampling noise. These are different pairs on shared comments.
+
+The [Track B counterexamples](../../research/track_b_public_v1_tables.md#indonesian-surface-cues) narrow the claim. Neutral predictions were more common with `?` on IndoLEM and less common with `?` on PRDECT-ID. Indonesian question words also showed the opposite pattern to punctuation on IndoLEM. The gold class mix differed across subsets. PRDECT-ID showed no comparable reversal for the same encoder pair.
+
+An [authorized, blinded review](04-two-stage.md#optional-independent-review) could distinguish three explanations. When a model predicts neutral, a reader who finds a neutral request supports a mismatch with the binary task. A reader who identifies a negative complaint points to missed sentiment. A reader who needs more context leaves the case unresolved. Judge sentiment and communicative function independently: a genuine question can also express dissatisfaction.
+
+Sample marked and unmarked groups without using predictions. Keep original and reviewed labels separate. Compare on identical eligible rows and report unresolved cases. The existing review covers Nuansa Base, Cardiff and mdhugol. Examining the highlighted pairs would require a separate plan. Reviewing public examples cannot supply independent C1 evidence.
+
+### Limits on the paper claim
+
+- Track A describes released systems with different exposure histories. Nuansa reports exposure to all four source families. Track B holds SmSA supervision fixed across encoder packages. Keep the score tables separate. The two tracks share evaluation items, and Track A results informed the Track B plan.
+- The encoder pair was selected after inspecting ranks. The intervals above estimate each gap separately. To quantify the change directly, calculate `gap(polarity only) − gap(unrestricted)` within each shared group draw, then summarize the distribution. Keep all seeds paired. Any such public analysis remains exploratory. Confirmation requires a fresh, compatible holdout and a separate prespecified comparison.
+- [Other Track B leads](../../research/track_b_public_v1_tables.md#observed-first-and-second-encoders) were within sampling or seed noise. Keep RQ3's [language comparisons](../../research/track_b_public_v1_tables.md#nusax-macro-f1) descriptive. Controlled NusaX has only 33 groups, including three positive groups. Translated examples cannot establish natural code-mixing performance.
+
+The [prior-work review](../research/literature/comparison.md) documents precedents for benchmark aggregation and domain transfer. The strongest potential contribution combines a reproducible account of **when model choice changes** with [independent evidence](05-independent-benchmark.md#priorities-after-the-public-comparisons) about the sentiment judgments models miss. A priority claim would require a targeted literature check. If independent evidence remains unavailable, limit the paper to public evaluation sensitivity.
+
 ## Statistical analysis
 
 | Question | Analysis |

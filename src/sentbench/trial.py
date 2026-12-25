@@ -5,9 +5,9 @@ import json
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Literal
+from typing import Literal, get_args
 
-from pydantic import Field, ValidationError
+from pydantic import Field, NonNegativeInt, ValidationError
 
 from .artifacts import digest, write_json
 from .schemas import LABELS, Contract, Label, Text
@@ -117,6 +117,25 @@ class Response(Judgment):
     id: Text
 
 
+Issue = Literal[
+    "unsupported_stance",
+    "weak_rationale",
+    "invented_fact",
+    "missing_target",
+    "keyword_only",
+    "event_only",
+    "neutral_plausible",
+]
+
+
+class EvidenceReview(Contract):
+    inputs: str
+    implicit: dict[str, dict[str, list[Issue]]]
+    explicitness_notes: dict[str, Text]
+    evidence_seconds: NonNegativeInt
+    adjudication_seconds: NonNegativeInt
+
+
 class Submission(Contract):
     trial: Literal["P05a"]
     reviewer: Literal["A", "B"]
@@ -168,6 +187,24 @@ def agreement(pairs: list[tuple[Response, Response]]) -> dict:
     }
 
 
+def neutral_negative_directions(pairs: list[tuple[Response, Response]]) -> dict:
+    result = {}
+    for i, reviewer in enumerate(("A", "B")):
+        negatives = [
+            pair[i]
+            for pair in pairs
+            if pair[i].label == "negative" and pair[1 - i].label == "neutral"
+        ]
+        implicit = sum(r.explicitness == "implicit" for r in negatives)
+        result[f"{reviewer}_negative"] = {
+            "count": len(negatives),
+            "rate": len(negatives) / len(pairs),
+            "implicit": implicit,
+            "implicit_rate": implicit / len(negatives) if negatives else None,
+        }
+    return result
+
+
 def analyze(manifest: Manifest, submissions: dict[str, Submission]) -> tuple[dict, list[dict]]:
     a, b = (submissions[k].align(manifest, k) for k in ("A", "B"))
     pairs = [(a[i.id], b[i.id]) for i in manifest.items]
@@ -206,6 +243,7 @@ def analyze(manifest: Manifest, submissions: dict[str, Submission]) -> tuple[dic
         "trial": manifest.trial,
         "phase": "before_adjudication",
         **agreement(pairs),
+        "directions": neutral_negative_directions(pairs),
         "explicitness_both_polar": {
             "agreements": matches,
             "paired": len(polar),
@@ -224,12 +262,17 @@ def read_private(path: Path) -> bytes:
 
 
 def analyze_trial(*, verify: bool = False) -> dict:
-    if any(p.is_symlink() for p in (ROOT.parent, ROOT, ROOT / "analysis")):
+    folder = ROOT / "analysis"
+    if any(p.is_symlink() for p in (ROOT.parent, ROOT, folder)):
         raise ValueError("Expected a private P05a directory without symlinks")
-    raw = {
-        name: read_private(ROOT / name)
-        for name in ("manifest.json", "jawaban-P05a-A.json", "jawaban-P05a-B.json")
-    }
+    if verify and not folder.is_dir():
+        raise ValueError("Record pre-adjudication agreement first")
+    paths = [
+        ROOT / name for name in ("manifest.json", "jawaban-P05a-A.json", "jawaban-P05a-B.json")
+    ]
+    if any(path.is_symlink() or not path.is_file() for path in paths):
+        raise ValueError("Wait for the original manifest and both final P05a submissions")
+    raw = {path.name: read_private(path) for path in paths}
     try:
         manifest = Manifest.model_validate_json(raw["manifest.json"], strict=True)
         manifest.check()
@@ -242,7 +285,6 @@ def analyze_trial(*, verify: bool = False) -> dict:
     summary, paired = analyze(manifest, submissions)
     cases = [row for row in paired if row["A"]["label"] != row["B"]["label"]]
     fingerprints = {name: hashlib.sha256(content).hexdigest() for name, content in raw.items()}
-    folder = ROOT / "analysis"
     if not folder.exists() and not verify:
         blank = {"label": "", "explicitness": None, "quotes": [], "rationale": "", "flags": []}
         with TemporaryDirectory(dir=ROOT) as tmp:
@@ -250,6 +292,7 @@ def analyze_trial(*, verify: bool = False) -> dict:
             write_json(Path(tmp) / "summary.json", summary)
             write_json(Path(tmp) / "paired.json", paired)
             write_json(Path(tmp) / "adjudication.json", [{**c, "decision": blank} for c in cases])
+            write_json(Path(tmp) / "review.json", review_template(fingerprints, paired))
             Path(tmp).rename(folder)
     if (
         json.loads(read_private(folder / "inputs.json")) != fingerprints
@@ -270,6 +313,7 @@ def verify_adjudication(folder: Path, cases: list[dict], summary: dict) -> dict:
         raise ValueError("Adjudication must cover every disagreement exactly once")
     matrix = summary["matrix_A_rows_B_columns"]
     counts = {label: matrix[label][label] for label in OUTCOMES}
+    agreed_indeterminate = counts["indeterminate"]
     for position, (row, case) in enumerate(zip(worksheet, cases, strict=True), 1):
         if not isinstance(row, dict) or row != {**case, "decision": row.get("decision")}:
             raise ValueError("Only edit decision fields in the original adjudication worksheet")
@@ -288,13 +332,92 @@ def verify_adjudication(folder: Path, cases: list[dict], summary: dict) -> dict:
         "adjudicated": len(cases),
         "adjudication_rate": len(cases) / SIZE,
         "outcomes": counts,
+        "agreed_indeterminate": agreed_indeterminate,
+        "adjudicated_indeterminate": counts["indeterminate"] - agreed_indeterminate,
         "unresolved": counts["indeterminate"],
+        "unresolved_rate": counts["indeterminate"] / SIZE,
     }
     final = folder / "adjudicated.json"
     record = {"worksheet": digest(worksheet), "summary": result}
-    if final.exists():
+    if final.exists() or final.is_symlink():
         if json.loads(read_private(final)) != record:
             raise ValueError("Adjudication changed after verification")
     else:
         write_json(final, record)
     return result
+
+
+def review_template(fingerprints: dict, paired: list[dict]) -> dict:
+    return {
+        "inputs": digest(fingerprints),
+        "implicit": {
+            role: {r["id"]: None for r in paired if r[role]["explicitness"] == "implicit"}
+            for role in ("A", "B")
+        },
+        "explicitness_notes": {
+            r["id"]: None
+            for r in paired
+            if {r["A"]["explicitness"], r["B"]["explicitness"]} == {"explicit", "implicit"}
+        },
+        "evidence_seconds": None,
+        "adjudication_seconds": None,
+    }
+
+
+def verify_trial_review() -> dict:
+    """Check evidence coverage without changing the human sentiment decisions."""
+    folder = ROOT / "analysis"
+    if not (folder / "adjudicated.json").is_file():
+        raise ValueError("Verify human adjudication before checking the evidence review")
+    analyze_trial(verify=True)
+    template = review_template(
+        json.loads(read_private(folder / "inputs.json")),
+        json.loads(read_private(folder / "paired.json")),
+    )
+    try:
+        review = EvidenceReview.model_validate_json(
+            read_private(folder / "review.json"), strict=True
+        )
+    except ValidationError:
+        raise ValueError(
+            "Complete the evidence codes, explicitness notes and times in review.json"
+        ) from None
+    if (
+        review.inputs != template["inputs"]
+        or review.implicit.keys() != template["implicit"].keys()
+        or any(review.implicit[k].keys() != rows.keys() for k, rows in template["implicit"].items())
+        or review.explicitness_notes.keys() != template["explicitness_notes"].keys()
+    ):
+        raise ValueError("Evidence review does not match the original paired judgments")
+    inspected = [codes for rows in review.implicit.values() for codes in rows.values()]
+    if any(len(set(codes)) != len(codes) for codes in inspected):
+        raise ValueError("Do not repeat an issue code within one judgment")
+    issues = Counter(code for codes in inspected for code in codes)
+    summary = {
+        "trial": "P05a",
+        "phase": "evidence_review",
+        "implicit_inspected": len(inspected),
+        "with_issues": sum(bool(codes) for codes in inspected),
+        "issues": {
+            code: {
+                "count": issues[code],
+                "rate": issues[code] / len(inspected) if inspected else None,
+            }
+            for code in get_args(Issue)
+        },
+        "explicitness_disagreements_reviewed": len(review.explicitness_notes),
+        "evidence_seconds": review.evidence_seconds,
+        "adjudication_seconds": review.adjudication_seconds,
+    }
+    record = {
+        "review": digest(review.model_dump()),
+        "adjudication": digest(json.loads(read_private(folder / "adjudicated.json"))),
+        "summary": summary,
+    }
+    final = folder / "reviewed.json"
+    if final.exists() or final.is_symlink():
+        if json.loads(read_private(final)) != record:
+            raise ValueError("Evidence review changed after verification")
+    else:
+        write_json(final, record)
+    return summary

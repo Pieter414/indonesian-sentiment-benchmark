@@ -8,7 +8,7 @@ from ..schemas import Gold, Label, ScoringSettings, Task, labels_for
 from .metrics import confusion, metrics
 
 
-def contrast(groups, partition, systems, decisions, task, settings):
+def contrast(groups, partition, systems, decisions, task, settings, *, compare=None):
     """Score a predeclared split without reconnecting groups after filtering."""
     scores = []
     for side in (0, 1):
@@ -18,7 +18,7 @@ def contrast(groups, partition, systems, decisions, task, settings):
             models[model] = metrics(rows, labels, task)
             models[model]["truncated"] = sum(systems[model][r.example_id].truncated for r in rows)
         scores.append({"rows": len(rows), "models": models})
-    comparisons = changes(groups, partition, decisions, task, settings, scores)
+    comparisons = (compare or changes)(groups, partition, decisions, task, settings, scores)
     return {"selected": scores[0], "reference": scores[1], "comparisons": comparisons}
 
 

@@ -1,6 +1,6 @@
 # Indonesian Sentiment Benchmark
 
-Start with [docs/README.md](docs/README.md) and the [roadmap](docs/roadmap.md). Check the current protocol status before interpreting any result.
+Start with the [research checkpoint](research/current.md), [documentation index](docs/README.md) and [roadmap](docs/roadmap.md). Follow the [checkpoint workflow](docs/harness.md) when resuming or handing off work. Check the current protocol status before interpreting any result.
 
 ## Working agreement
 
@@ -9,7 +9,7 @@ Start with [docs/README.md](docs/README.md) and the [roadmap](docs/roadmap.md). 
 - Give at most three prioritized next actions. Separate essentials from desirable improvements and optional extensions. Defer extended experiments, regional expansion, more linkage work and unnecessary tooling.
 - Keep benchmark sizes provisional until annotation capacity and statistical requirements are known. The existing 60-comment guide trial is separate from the benchmark.
 
-Current priorities: resolve Stage 4 permissions and verify the eligible freeze; prepare the existing guide trial; identify institutional support, reviewers and authorized natural sources. Review unresolved permissions on 2026-12-23. A deadline grants no permission. Escalate any proposed change to the four-source requirement before changing the protocol or freeze checks.
+Use the checkpoint for current priorities. The Stage 4 four-source freeze and the independent benchmark have separate permission requirements. A deadline grants no permission. Escalate any proposed change to the four-source requirement before changing the protocol or freeze checks.
 
 ## Research safeguards
 

@@ -157,7 +157,15 @@ def test_c1_pools_domain_normalized_counts_before_f1_and_resamples_groups():
 
 
 @pytest.mark.parametrize(
-    "name", ["stage5-smoke", "stage5-v0", "stage5-natural", "stage5-diagnostics"]
+    "name",
+    [
+        "stage5-smoke",
+        "stage5-v0",
+        "stage5-natural",
+        "stage5-diagnostics",
+        "stage5-f3",
+        "stage5-f3-minimum",
+    ],
 )
 def test_population_effects_and_accounting(name):
     plan = load_config("simulations", name, Plan)

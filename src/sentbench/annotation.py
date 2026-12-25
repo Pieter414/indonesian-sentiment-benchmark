@@ -2,7 +2,6 @@
 
 import heapq
 from collections import Counter, defaultdict
-from typing import Literal
 
 import numpy as np
 from pydantic import Field, NonNegativeInt
@@ -10,7 +9,7 @@ from pydantic import Field, NonNegativeInt
 from .artifacts import digest
 from .sampling import DOMAINS, Fingerprint
 from .schemas import LABELS, Contract, Label, Name, Text
-from .trial import Judgment, Response, agreement
+from .trial import Issue, Judgment, Response, agreement, neutral_negative_directions
 
 
 class Item(Contract):
@@ -124,16 +123,6 @@ def compare(items: list[Item], plan: Assignment, submissions: list[Submission]) 
         if x.label != y.label or x.explicitness != y.explicitness or x.flags or y.flags
     ]
     polar = [(x, y) for x, y in pairs if x.explicitness and y.explicitness]
-    directions = {}
-    for key, ordered in (("A_negative", pairs), ("B_negative", [(b, a) for a, b in pairs])):
-        negatives = [x for x, y in ordered if (x.label, y.label) == ("negative", "neutral")]
-        implicit = sum(x.explicitness == "implicit" for x in negatives)
-        directions[key] = {
-            "count": len(negatives),
-            "rate": len(negatives) / len(items),
-            "implicit": implicit,
-            "implicit_rate": implicit / len(negatives) if negatives else None,
-        }
     slices = defaultdict(list)
     for item in items:
         slices[f"stratum:{item.stratum}"].append(paired[item.id])
@@ -142,7 +131,7 @@ def compare(items: list[Item], plan: Assignment, submissions: list[Submission]) 
     summary = dict(
         **agreement(pairs),
         reviewers=reviewers,
-        directions=directions,
+        directions=neutral_negative_directions(pairs),
         explicitness={
             "paired": len(polar),
             "agreements": same,
@@ -158,17 +147,6 @@ def compare(items: list[Item], plan: Assignment, submissions: list[Submission]) 
         ]
     )
     return Comparison(lock=lock, summary=summary, paired=paired, adjudicate=check)
-
-
-Issue = Literal[
-    "unsupported_stance",
-    "weak_rationale",
-    "invented_fact",
-    "missing_target",
-    "keyword_only",
-    "event_only",
-    "neutral_plausible",
-]
 
 
 class Resolution(Contract):

@@ -4,11 +4,13 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
+For a short briefing, use `/status` in OpenCode or read the [current research checkpoint](../research/current.md). The [handoff guide](harness.md) explains the views and how to check the evidence.
+
 **[Stage 4 complete](stages/04-public-datasets.md).** The [four-source audit](../research/experiment_log.md#p04e--public02-verified--2026-12-16) and [private Track B supervision freeze](../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
-**[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The [first-pass workload estimate](../research/experiment_log.md#p05c--first-pass-workload-sensitivity--2026-12-19) uses one form timer. The final guide and allocation await independent review and capacity checks. See [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md).
+**[Stage 5 · F3 sampling design in progress](stages/05-f3-design.md).** The [guide trial closed on 2026-12-22](../research/experiment_log.md#p05a--f2-closeout--2026-12-22). The researcher approved Indonesian guide v0.1 and confirmed both annotators and adjudication. The [design comparison](stages/05-f3-design.md#what-the-simulations-found) identifies 5,600 submissions as a conditional planning target. Confirm available hours, a separate diagnostic writer, permissions and [precision requirements](stages/05-quality-statistics.md#choose-a-feasible-design) before setting sample sizes.
 
-**[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both buyer-interaction leads.
+**[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [ranked acquisition plan](stages/05-buyer-acquisition.md) covers buyer interactions and customer-service chats. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both Zenodo deposits.
 
 **[C2 and C3 writing rehearsal](../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19).** Use the [Indonesian author worksheet](stages/05-diagnostic-author-id.md) for fresh scenarios. Keep it separate from reviewer packets. The rehearsal texts are excluded from evaluation.
 
@@ -25,8 +27,20 @@ NusaX languages and the IndoLEM question-mark analysis.
 **[Track B development pilots complete](../research/experiment_log.md#track-b-development-pilots--results-2026-12-20).**
 IndoBERT and ModernBERT passed the one-epoch training, checkpoint and replay
 checks on controlled SmSA. [All seven encoders passed synthetic checks](../research/experiment_log.md#track-b-search-readiness--results-2026-12-20).
-The 21-trial search awaits a GPU budget decision. The independent comparison
-remains pending.
+The [21-trial development search](../research/track_b_search_v1.md) is complete.
+All [21 final-seed runs](../research/track_b_final_v1.md) passed validation
+replay. Both classical baselines are fitted.
+
+**[Public Track B evaluation complete](../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20).**
+The [verified tables](../research/track_b_public_v1_tables.md) cover seven encoders
+and two baselines. On IndoLEM, the ordering of NusaBERT and IndoBERTweet
+reversed under forced polarity in every seed. The [protocol](../research/track_b_public_v1.md)
+keeps unrestricted scoring primary. The independent comparison remains pending.
+
+The [joint interpretation](stages/09-publication.md#what-the-public-results-support)
+distinguishes a loss of a clear lead in Track A from a reversal in Track B.
+See the [independent benchmark priorities](stages/05-independent-benchmark.md#priorities-after-the-public-comparisons)
+for the guide trial, source eligibility and matched scenarios.
 
 The [Stage 5E report](stages/05-precision.html) shows the precision limits of hypothetical independent studies. It contains no model results.
 
@@ -54,7 +68,7 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Complete: CLI, validated manifests, prediction cache, and offline replay |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Complete: human review, three-classifier smoke runs and offline replay |
 | 1 | [4. Public datasets](stages/04-public-datasets.md) | Complete: verified official and controlled splits, frozen SmSA training and validation IDs |
-| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | [Provisional annotation protocol](stages/05-independent-benchmark.md#annotation-protocol-v01) and [Indonesian reviewer guide](stages/05-annotation-id.md) |
+| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | F2 complete: [Indonesian guide v0.1](stages/05-annotation-id.md) approved. F3 sampling design in progress. |
 | 1 | [6. Released systems](stages/06-released-systems.md) | Track A comparison |
 | 1 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | Track B comparison |
 | 2 | [8. Extended experiments](stages/08-extensions.md) | Transfer, robustness, and efficiency studies |

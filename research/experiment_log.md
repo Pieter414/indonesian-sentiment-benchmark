@@ -274,6 +274,62 @@ Working tree based on `d080d837c810502d50971be52f4fd4cfc3dd265e`. Git blob IDs a
 | `trial.py` | `ead15df3ced315e4ec3004b998b901ed8aa2c953` |
 | `cli.py` | `64b76d628802a825cf55e033a0aef0a52980c0df` |
 
+**F2 preparation · 2026-12-20.** After the public Track A and B analyses,
+reviewed [guide v0.1](../docs/stages/05-annotation-id.md) and prepared the
+[coordinator checklist](../docs/stages/05-f2-review.md). No human answers,
+provisional labels or AI votes were opened for this preparation. The handout
+still matches `54beac1`. The request rule may obscure an evaluation in a
+genuine question. Review both directions of the neutral–negative boundary
+and separate missing context from equally supported interpretations.
+These are concerns about wording, not observed annotation errors.
+
+The [offline workflow](../scripts/README.md#stage-5-guide-trial-analysis)
+now records directional counts, separates agreed and adjudicated unresolved
+cases, and checks implicit evidence and explicitness notes independently
+of the sentiment worksheet. Tested with invented submissions only. Keep
+both human exports and the pre-adjudication results intact. Guide changes,
+any necessary fresh retest and the F2 decision remain pending.
+
+### P05a · F2 closeout · 2026-12-22
+
+Both final human exports validated against the original manifest and guide
+v0.1. The [offline analysis](../scripts/README.md#stage-5-guide-trial-analysis)
+at `71c41b42f3bba50563faac8229e71dce536fdc2e` (analyzer Git blob
+`9e747fa9e3f5e54df16c2009042474cca6298abf`) preserved all 60 paired
+judgments, including `indeterminate`, before adjudication. The researcher
+adjudicated disagreements with reviewer answers hidden until decisions
+were locked. The researcher knew the original trial expectations.
+
+Both verified worksheets reconciled with the original report: all label
+disagreements, implicit judgments including agreements, and differences in
+explicitness were covered. No issue code recurred across distinct scenarios
+and no evidence issue was flagged on matching labels. This check does not
+establish how often these issues occur in natural comments. The private
+analysis retains the agreement table, times, adjudication and evidence
+records. The provisional AI snapshot played no role in this decision.
+
+[D21](decisions.md#2026-12-22--d21--indonesian-guide-approval) records
+human approval and staffing. Keep trial examples and related scenarios
+outside the benchmark. Main-round hours and allocation remain open.
+
+### P05a · F3 staffing evidence · 2026-12-22
+
+After human verification, an offline exploratory comparison checked the two
+frozen AI exports against the adjudicated responses. The two judges agreed
+on nearly all items, including shared errors. Disagreement between the models
+failed to identify the human disagreements. A retrospective shortcut that
+skipped the second reader on three-way agreement depended on which human
+read first. The trial cannot establish the risk of that shortcut on natural
+comments. The researcher retained two independent human readings for F3.
+No projected AI savings enter the capacity model.
+
+The [workload configuration](../configs/simulations/capacity-f3.yaml) replaces
+the single-timer sensitivity calculation in P05c for planning. It uses
+the original two form timers and the separate evidence and adjudication
+timers. These describe the constructed guide trial. The evidence timer
+covers both implicit judgments and explicitness notes. Treat it as a rough
+lower-cost scenario and check the heavier assumptions separately.
+
 ## P05b · Public natural-source screen · 2026-12-16
 
 The [eligibility matrix](../docs/stages/05-source-eligibility.md) records a documentation review under [D15](decisions.md#2026-12-16--d15--stage-5-methodology) after Stage 4 closeout at `d080d83`. No source qualified for the C1 draw. The buyer-interaction deposits need evidence that they preserve individual exchanges. The product portion of the mixed-domain ASTE release explicitly derives from PRDECT-ID.
@@ -286,6 +342,16 @@ conversation keys unresolved. The Berrybenka study documents a relevant channel
 but does not establish a reusable original export. Exclude the generated MINT-E
 dialogues and the translated Indonesian MICCS test sets from C1. The coordinator
 has a draft request for documentation. No contact, download or sampling occurred.
+
+**Buyer and customer-service acquisition plan · 2026-12-20.** Under
+[D19](decisions.md#2026-12-20--d19--additional-source-review), the
+[ranked plan](../docs/stages/05-buyer-acquisition.md) puts Marketplace
+Comment first among the deposits because it reports text. Discussion
+coverage remains unknown. KASKUS has a possible partner licensing route.
+For support conversations, the Berrybenka study documents Indonesian
+chats before normalization. No reuse authorization for the original chats
+was established. No contact, dataset download, or overlap check occurred.
+F3 and C1 remain pending.
 
 ## P05c · First-pass workload sensitivity · 2026-12-19
 
@@ -1005,6 +1071,409 @@ search and final-seed allowances remain unapproved.
 | Search settings, pins and environment lock | `89e97c6a4ba963d8e8a406bb594284058ffe87b813036d082933c20fc2cfa88f` |
 | Seven readiness records | `47f88d2bdd1e32edd013f9003f907707678d1abfc15bb0f4da3c716aa94f6b7f` |
 | Budget and suggested queues | `ea0130bef78c4377226d241cbac161781006acc686e79318d407cfdd8d453ee6` |
+
+### Track B learning-rate search · authorized 2026-12-20
+
+The researcher approved the [verified budget](#track-b-search-readiness--results-2026-12-20)
+of 3.8 total GPU-hours for the 21 development trials only. No final seeds,
+test inference or retries. Use the two suggested queues at the verified
+revision `cb37bce` in `~/nlp-search-v1`. The [dispatcher](../scripts/track_b_dispatch.py)
+sets a shared deadline of 6,830 seconds from simultaneous dispatch, leaving
+ten seconds per GPU for shutdown. It includes process startup, training,
+validation and replay. Halt new dispatch on failure.
+
+Follow the [locked selection protocol](../docs/stages/07-controlled-adaptation.md#seven-encoder-search-protocol--2026-12-20).
+Seed 42, five epochs per rate. Expect the preferred rate or epoch to vary
+across packages because the tokenizers and pretrained weights differ.
+The shared optimizer schedule might instead favor one setting consistently.
+Use development scores only to select settings. Retain all 105 evaluations
+and inspect no test outcomes. The registered hypotheses remain unchanged.
+
+### Track B learning-rate search · results 2026-12-20
+
+**Complete.** [All 105 validation scores](track_b_search_v1.md) passed
+[offline verification](../scripts/README.md#track-b-search-verification).
+The [authorized search](#track-b-learning-rate-search--authorized-2026-12-20)
+ran in `~/nlp-search-v1` at `cb37bce` using dispatcher `3be6856` and job
+`track-b-search-v1`. Both RTX 3060 GPUs used the readiness environment,
+Hub offline, seed 42. GPU 0 completed 11 trials and GPU 1 completed 10.
+Together they used 2.9791 of 3.8 GPU-hours in 89.69 minutes, including
+startup and per-trial verification. No failures, interruptions or retries.
+The three B02 runs reported the expected unused pooler weights.
+
+Each trial completed 1,645 optimizer updates across five epochs. All
+evaluations scored 1,252 validation examples without exclusions or failures.
+All 72 new-best checkpoint reloads reproduced probabilities exactly.
+With CUDA hidden, `python -m sentbench.training.search select` reproduced
+metrics from saved probabilities. The [audit](../scripts/track_b_audit.py)
+at `819dbf9` independently rebuilt all confusion matrices and macro-F1 scores,
+checked all 21 retained checkpoint hashes, and confirmed the seven choices.
+The aggregate table records the selection and trial report digests.
+
+Six encoders selected 5e-5. XLM-R selected 2e-5. Selected epochs ranged
+from two to five. IndoBERTweet had the highest selected validation score
+(0.9344). These scores reflect selection on one seed. They cannot establish
+seed stability, test rankings or independent generalization. Preserve the
+five-epoch scheduler horizon for any later final runs. No final seeds or
+test inference were run. The original freeze and C1–C3 remain unchanged.
+
+### Track B final seeds · planned 2026-12-20
+
+How stable are the selected settings across fresh seeds? Expect small
+development gaps among the leading encoders to change order across seeds:
+head initialization, dropout and training order all vary. Consistent
+differences in pretraining or tokenization could instead preserve the
+ordering. Describe each seed, mean and sample SD. Treat differences smaller
+than measured seed variation as noise. Preserve C1–C3 and the four-source
+freeze. No test inference or additional tuning.
+
+Follow the [fixed endpoint protocol](../docs/stages/07-controlled-adaptation.md#final-seeds--2026-12-20)
+and [pinned settings](../configs/benchmarks/track-b-final.toml). Exactly
+seven encoders × seeds 13, 37 and 71; 72 total training epochs. The
+search timings project 2.06 GPU-hours. The proposed separate ceiling is
+2.8 GPU-hours. The prior search allowance is spent.
+
+**Approved 2026-12-20.** The researcher authorized 2.8 GPU-hours for the
+21 final runs and validation replay only. No retries or test inference.
+Revision `9946c53494a458038ccc0705ccb84fb3bb44ab44` passed all 242 server
+tests. The prepared record in `~/nlp-final-v1` has canonical SHA-256
+`0e3f8549e69ffa7b25774360cfad36ae2f61a03a29764a26f9509a079ff37882`.
+Job `track-b-final-v1` uses two queues with a shared 5,030-second deadline.
+
+### Track B final seeds · results 2026-12-20
+
+**All 21 fixed-endpoint runs completed.** The [authorized matrix](#track-b-final-seeds--planned-2026-12-20)
+ran as `track-b-final-v1` at `9946c53` in `~/nlp-final-v1`. The two RTX 3060s
+used the locked search environment with the Hub offline. GPU 0 completed
+11 runs and GPU 1 completed 10. The [aggregate results](track_b_final_v1.md)
+record 1.7771 of 2.8 approved GPU-hours and 54.15 minutes elapsed. No
+failures, retries, test inference or further tuning. The allowance is spent.
+
+The [runner](../src/sentbench/training/final.py) initialized a new head and
+loaded the original pinned weights for each seed. Each run followed the
+selected endpoint on the full 1,645-step schedule, including 165 warmup
+updates. Training loss fell from the first to last 32 updates in all runs.
+Peak reserved PyTorch memory reached 7.02 GiB. B02 emitted the expected
+unused pooler warning. B06–B08 reported the Triton 3.9 default of enabled
+floating-point fusion and a planned default change in 3.10. Keep the
+locked environment for reproduction.
+
+**Verification.** The 21 distinct checkpoints reloaded with zero change in
+validation probabilities. Each run scored all 1,252 validation rows with
+zero exclusions or failures. [Offline replay](../scripts/README.md#track-b-final-seeds)
+matched the saved summary and verified the frozen supervision, selected
+settings, seed, step counts, tokenization, checkpoint hashes and per-run
+probability fingerprints. The [independent audit](../scripts/track_b_final_audit.py)
+rebuilt confusion matrices, macro-F1 and the summaries from saved outputs.
+
+**Interpretation.** As anticipated, the highest validation score changed
+hands: IndoBERTweet for seed 13, NusaBERT for 37 and XLM-R for 71.
+IndoBERTweet minus XLM-R averaged +0.0004 macro-F1 with a paired seed SD
+of 0.0084. Treat the gap as noise. Only three seeds were measured, and this
+validation split was used for tuning. Keep all checkpoints for the separate
+evaluation. No independent generalization claim or change to C1–C3 follows.
+
+### Track B public readiness · protocol 2026-12-20
+
+Before any public inference, test whether a train-only lexical model improves
+on the training prior on controlled SmSA validation. Repeated polarity terms
+could favor the lexical model; sparsity and context-dependent labels could
+limit its advantage. Use `frozen01`, the [public settings](../configs/benchmarks/track-b-public.toml)
+and the committed `training.public_check` revision recorded by `fit`.
+Fit B00 and B01 once using the 10,520 training examples. B00 returns training
+class frequencies. B01 concatenates separate L2-normalized word (1–2) and
+within-word character (3–5) TF-IDF features, lowercased, minimum DF two,
+sublinear TF, smoothed IDF. Use unweighted multinomial logistic regression
+with L2, LBFGS, seed 42, C in 0.1, 1, 10. Maximize validation macro-F1
+on 1,252 examples; exact ties favor smaller C. Preserve the fitted weights.
+
+Check all final seeds (13, 37, 71) against the saved validation probabilities,
+decisions and metrics. Require identical decisions and absolute error ≤1e-6.
+Time strict loading, full FP32 validation at batch eight and 32 warmed batches
+of synthetic 256-token inputs per checkpoint. Balance two queues using the
+slower per-row profile plus loading time. Add 25% to the longer queue and
+ten seconds per device for shutdown; round up to tenths of a GPU-hour.
+The estimate excludes CPU baseline work and offline scoring. No test
+inference, model reselection or changes to C1–C3.
+
+### Track B public readiness · results 2026-12-20
+
+**Ready for a budget decision.** No public Track B predictions, scores or
+execution reservation. Follow the [frozen protocol](track_b_public_v1.md)
+and [operator instructions](../scripts/README.md#track-b-public-evaluation).
+The server worktree `~/nlp-public-b-v1` is detached at
+`31b2722fa46b50acc66ef61a9c2d560a34620ab2`. Preserve that revision for
+the prepared comparison. The earlier training allowances are closed.
+
+**Baselines.** Under the [readiness protocol](#track-b-public-readiness--protocol-2026-12-20),
+`python -m sentbench.training.public_check fit` ran at `3997d2f` with CUDA
+hidden. The isolated environment added the [four pinned dependencies](../scripts/track-b-classical.txt)
+to the frozen HF environment, keeping the root lock unchanged. The 84,501
+features came from training alone. All three fits converged. Selection
+used unrounded validation macro-F1. B01 improved over the class prior as
+expected. The best C was at the grid boundary; retain it without extending
+the search. Reloading the numeric state reproduced both probability
+matrices exactly. Fitting, selection and reload took 8.01 seconds on CPU.
+
+| Model | C | LBFGS iterations | SmSA validation macro-F1 |
+| --- | ---: | ---: | ---: |
+| B00 majority | — | — | 0.2462 |
+| B01 TF-IDF | 0.1 | 28 | 0.7268 |
+| B01 TF-IDF | 1 | 62 | 0.8371 |
+| B01 TF-IDF | **10** | 66 | **0.8477** |
+
+**Encoders.** At `3997d2f` job `track-b-public-check-v1` ran
+`python -m sentbench.training.public_check validate` on RTX 3060 GPU 0,
+Hub offline, two OpenMP threads. The 21 distinct checkpoints matched
+the final reports. Across 26,292 validation predictions the maximum
+absolute probability change was zero. All decisions and metrics matched.
+Peak reserved PyTorch memory in the validation and synthetic profiles
+was 1.27 GiB.
+
+**Preparation.** At `31b2722` all 247 server tests passed. Synthetic tests
+exercised both queues, replay, missing or changed records, budget checks
+and the paired bootstrap against direct group resampling. With CUDA hidden,
+the updated scorer also reproduced the prior Track A aggregate digest
+`26740366439535b19c383baf32d94b6e9e5fb63423351a251340ec32296ee45e`
+and identical Markdown from saved predictions. `sentbench.track_b prepare`
+matched all eight `questions-v1` populations and their scoring and marker
+fingerprints. All 7,184 controlled inputs matched official source, ID and
+text. Score all 434,585 entries using 269,353 physical predictions, of
+which 245,931 require a GPU. No independent interpretation or test results
+enter preparation.
+
+**Cost projection.** The [audit](../scripts/track_b_public_audit.py)
+independently reproduced the unspent matrix and estimates. Using validation
+timings gives 0.2419 GPU-hours (437.87 and 433.06 seconds per queue).
+Using the slower of validation and synthetic full-length rates per fit
+gives 0.6306 GPU-hours (1,114.75 and 1,155.40 seconds). Recommend **0.9
+aggregate GPU-hours** for both GPUs, with a shared 1,610-second deadline
+before shutdown. Actual token lengths, startup, competing resources and
+output writes may change elapsed time. No allowance has been spent on
+public inference.
+
+| Private record | Canonical SHA-256 |
+| --- | --- |
+| `checks/completed.json` | `8e7a79e64cbd94ac3f9b931baecc7c6f9b391d46f9a68c9fb41e6ebcda094611` |
+| `prepared/spec.json` | `5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca` |
+
+### Track B public evaluation · authorization 2026-12-20
+
+The researcher approved **0.9 aggregate GPU-hours** for one execution
+of [the prepared comparison](#track-b-public-readiness--results-2026-12-20),
+followed by offline scoring, verification and aggregate reporting. Use
+`track-b-public-v1` at `31b2722` in `~/nlp-public-b-v1` with specification
+`5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca`.
+Both RTX 3060s share a 1,610-second deadline. No retries. Preserve the
+[frozen analysis](track_b_public_v1.md), including all seeds and both scoring
+rules. No changes to supervision, independent evaluation or C1–C3.
+
+### Track B public evaluation · results 2026-12-20
+
+**Complete.** [Aggregate tables](track_b_public_v1_tables.md) ·
+[Frozen protocol](track_b_public_v1.md) · [Offline verification](../scripts/README.md#track-b-public-evaluation).
+The strongest observed change in model choice came from the treatment of
+neutral predictions on IndoLEM. The same saved probabilities favored
+NusaBERT under the primary rule and IndoBERTweet under forced polarity.
+These public comparisons are exploratory. The Track A results were known
+when this protocol was written.
+
+**Execution and cost.** Job `track-b-public-v1` used the authorized
+specification at `31b2722fa46b50acc66ef61a9c2d560a34620ab2` in the
+isolated server checkout `~/nlp-public-b-v1`. After the prepared audit,
+the remote helper launched `uv run --offline --no-sync python -m
+sentbench.track_b run --approved-spec 5f01b5bbc729758de24dd230ccf78a1c60fbdd9f02b5f5c8b2b5bda92c7b2dca
+--hours 0.9` there with the Hub offline, CUDA hidden in the parent,
+one OpenBLAS thread and two OpenMP threads. The CPU baselines ran first.
+GPU 0 ran ten checkpoints and GPU 1 ran eleven. Both used FP32, batch
+eight, length 256 and the original tokenizers. Seeds were 13, 37 and 71.
+No refitting or retries. **The one-run allowance is closed.**
+
+The two RTX 3060 workers finished after 415.21 and 410.03 seconds from
+the common start. The sum was **0.2292 of 0.9 GPU-hours**, close to the
+0.2419 validation projection. The 6.92 minutes of GPU elapsed time include
+worker startup and writing outputs. CPU baselines and offline statistics
+are separate. The log showed three expected unused BERT pooler notices
+during initialization and two Triton 3.9 fusion default warnings. Strict
+restoration of the hashed final checkpoints passed. Preserve this environment.
+
+**Verification.** Inference and `track-b-public-replay-v1` both exited 0.
+All 92 model–source files passed ID, fingerprint, probability, argmax,
+token count and truncation checks. All 269,353 requested predictions
+succeeded, with zero missing or failed. The 23 fits covered all eight
+populations (184 combinations). Exact input reuse yielded 434,585 scored
+entries under the primary rules. Controlled rows retain their own labels
+and connected groups. The protocols overlap.
+
+With CUDA hidden, `score` followed by `verify` reproduced the private JSON
+and Markdown byte for byte. The [independent audit](../scripts/track_b_public_audit.py)
+recomputed pooled confusion matrices, macro-F1 and seed summaries from
+saved predictions for all primary and polarity-only panels. Each NusaX
+confusion matrix equaled the sum across languages. The
+[table script](../scripts/track_b_public_tables.py) reconciled paired
+differences and neutral transitions. Separate exports reproduced the
+Track A and Track B tables byte for byte. Only aggregates leave the server.
+
+| Private record | Canonical SHA-256 |
+| --- | --- |
+| `completed/summary.json` | `c2aa75073a8984020cf8cd2ee999ee22ee61db875cf226068c0916f348f2fb65` |
+| `scored/scores.json` | `612d613daa8b011b2bf32a0beb336de6d0e72981d1b8075665d8a78933cb51de` |
+
+#### Model choice across sources
+
+The highest mean changed across sources as expected. The same encoder
+led both protocols within each source. Scores are mean macro-F1 across
+three seeds; TF-IDF has a single fit. Each row uses the source's primary rule.
+
+| Source | Highest observed mean | Official | Controlled | TF-IDF official | TF-IDF controlled |
+| --- | --- | ---: | ---: | ---: | ---: |
+| SmSA | IndoBERTweet | 0.9120 | 0.9116 | 0.7429 | 0.7457 |
+| NusaX pooled | XLM-R | 0.7372 | 0.6584 | 0.6953 | 0.5336 |
+| IndoLEM fold 0 | NusaBERT | 0.6089 | 0.6206 | 0.5858 | 0.5939 |
+| PRDECT-ID full corpus | NusaBERT | 0.9482 | 0.9478 | 0.8315 | 0.8308 |
+
+On official SmSA, NusaX, IndoLEM and PRDECT-ID, the same three encoders
+occupied the top three by mean: IndoBERTweet, NusaBERT and XLM-R.
+Controlled NusaX replaced NusaBERT with SEA-LION. Four of 21 pairwise
+orders reversed on NusaX after filtering; none reversed elsewhere.
+ModernBERT ranked seventh by mean in every population and trailed TF-IDF
+on all eight. TF-IDF nearly matched IndoBERTweet on official IndoLEM
+(0.5858 versus 0.5859). The public results give no basis for selecting
+one package across all tasks.
+
+The [leading gaps](track_b_public_v1_tables.md#observed-first-and-second-encoders)
+on SmSA and PRDECT-ID are noise under the frozen rules. XLM-R ranked
+first on NusaX in every seed, but its official lead over NusaBERT
+(+0.0190) was smaller than the paired seed SD (0.0205), despite a
+positive group interval. Treat this lead as noise too. All intervals
+use paired connected-group resampling with seed `20261215`, conditional
+on the observed fits, without adjustment for selection or multiple tests.
+
+#### Binary rules and question form
+
+On official IndoLEM, the [IndoBERTweet minus NusaBERT gap](track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert)
+was −0.0231 (95% interval −0.0440 to −0.0027; paired seed SD 0.0026)
+under unrestricted scoring and +0.0501 (+0.0316 to +0.0693; SD 0.0389)
+under polarity-only scoring. The sign flipped for each seed under both
+protocols. This pair was selected after observing the ranks. The intervals
+estimate the gap within each rule; they do not test the change between rules.
+
+IndoBERTweet returned neutral more often (36.56% versus 31.06%). When
+forced to choose between negative and positive, it recovered 837 decisions
+and missed 272 across the three fits. NusaBERT recovered 639 and missed
+303. This explains why their macro-F1 values moved from 0.5859 and
+0.6089 to 0.7811 and 0.7310, respectively. Keep unrestricted scoring
+primary. PRDECT-ID showed no comparable reversal.
+
+The [surface cues](track_b_public_v1_tables.md#indonesian-surface-cues)
+partly matched the expectation. Averaging seven encoders on official
+IndoLEM, inputs with `?` drew 47.72% neutral versus 31.19% without.
+Their macro-F1 was 0.4255 versus 0.5822. Forced polarity narrowed the
+gap (0.6273 versus 0.7076). The IndoBERTweet minus NusaBERT gap was
+0.0719 lower with `?` under unrestricted scoring; under forced polarity
+the difference of −0.0039 was noise. The gold mix also differed: 56.04%
+negative with `?` versus 73.70% without. Indonesian question words
+showed the opposite neutral pattern (27.78% versus 34.52%), as did
+question marks on official PRDECT-ID (3.09% versus 6.09%).
+These associations cannot identify intent or isolate a punctuation effect.
+No NusaX language met both display thresholds for the question-mark split.
+
+The exploratory contrast markers also varied by source. Official IndoLEM
+macro-F1 was higher with these markers (0.6561 versus 0.5284), while
+PRDECT-ID showed lower scores (0.8449 versus 0.8991). On PRDECT-ID the
+short–long difference persisted among rows untruncated for every model
+(0.8588 versus 0.9065). Class composition and topic remain alternatives.
+The [display limits](../scripts/README.md#track-b-public-tables) apply only
+to the export. Small diagnostic cells remain private.
+
+#### RQ3 and limits
+
+The three planned [NusaX comparisons](track_b_public_v1_tables.md#nusax-contrasts-gap-95-interval--paired-seed-sd)
+gave mixed evidence. On official pooled NusaX, NusaBERT exceeded IndoBERT
+by 0.0634, mmBERT trailed XLM-R by 0.0423, and SEA-LION trailed
+IndoBERTweet by 0.0547 (paired SD 0.0515). NusaBERT's gap over IndoBERT
+was +0.1844 in Buginese and −0.0040 in Indonesian, the latter consistent
+with noise. XLM-R also had the highest equal-language mean (0.7324).
+The controlled comparison retained 33 groups including three positive
+groups. Only 9,594 of 10,000 draws supported macro-F1, and all three pooled
+contrast intervals covered zero. Filtering changes the mix of linked
+content. Shared translations cannot establish performance on natural
+code mixing or attribute differences to pretraining alone.
+
+**Decision.** Retain all fits, both rules and the separate Track A
+report. No further tuning on these public results. C1 still requires
+independently sampled three-class comments; C2 and C3 require matched,
+speaker-validated families. All three remain untested. Any confirmatory
+claim about the observed reversal or question intent needs a fresh
+authorized holdout, a prespecified comparison and independent judgments.
+
+## P05f · Joint sampling design screen · 2026-12-22
+
+The [pre-run plan](f3_plan.md) has Git blob
+`ee30faa2794f12d0b18348c0a1158d6ac1aaf69a`. It records the predictions,
+alternatives, design grid, precision screens, workload assumptions, seeds
+and input revisions. The guide trial contributes timing and effort inputs
+only. No participant budget or annotation inventory has been approved.
+
+**Workload check.** The trial-paced estimates for the three options are
+36.9, 252.1 and 530.7 person-hours. The [hours by role](../docs/stages/05-f3-design.md#hours-to-confirm)
+include an independent writer. Each mean in both workload scenarios was
+within 0.1 person-hour of its analytical expectation, computed by replacing
+the two binomial counts with `2T × evidence_fraction` and
+`T × adjudication_fraction` for `T` submissions. The overhead assumptions
+still need field validation.
+
+**Joint screen.** All 12 cells completed with NumPy 2.5.5. The
+[bootstrap report](../docs/stages/05-f3-precision.html) covers 100 studies
+per cell with 10,000 group draws per study. The 600-text pilot had
+10%, 20% and 17% power in the reference effect scenario. The 5,600-text
+design had 97%, 94% and 94%, respectively. As predicted, C1 was sensitive
+to linked groups and losses. In the adverse scenario its power fell to 32%
+and only 1% achieved support with the target precision. The larger design
+raised adverse C1 power to 85% but produced six family-wise false rejections
+in 100 adverse null studies. The 95% Wilson interval of 2.8% to 12.5%
+includes the 5% target. No option cleared every screen. Aggregate digest
+`bda617bd280e05f2901927cdbad71a18e9502cfe292a862fa07ad67968fec642`
+from `assess-capacity`. No draw or protocol change.
+
+## P05g · Lower-cost reference candidate · 2026-12-22
+
+**Exploratory follow-up after P05f, before this run.** Can a smaller
+candidate approach 80% power under the reference assumptions? Use the
+5,600-text design's mean half-widths in `reference_effect` to size a
+single follow-up. With standard normal quantiles `z`, take the target
+half-width `h = z(.975) × effect / (z(1 − .05/6) + z(.80))`. This uses
+the strict first Holm cutoff for planning. Scale the current per-domain
+or scenario count by `(mean_half_width / h)²`. Round natural submissions
+up to the next multiple of 50 per domain. Take the larger C2/C3 scenario
+count and round up to tens. Keep one control per scenario. These operations
+yield 550 per domain, 240 attempts and 240 controls, or 4,430 submissions.
+
+Expect this option to meet the reference precision targets while remaining
+vulnerable to C1 under adverse assumptions. Discreteness, attrition or
+departures from square-root scaling could make it inadequate even under
+reference assumptions. Use the [follow-up config](../configs/simulations/stage5-f3-minimum.yaml)
+at Git blob `bfa06bd46cbf81b9cc3c4e100e49edf1864f521a`, generator seed
+`20261227`, four single-threaded CPU workers and a 15-minute limit.
+Keep P05f's four scenarios, middle support floors, bootstrap,
+replicate count, effort model and thresholds. No automatic selection or
+further tuning from this screen.
+
+**Result.** All four cells completed with NumPy 2.5.5. The
+[follow-up tables](../docs/stages/05-f3-minimum.html) show 88%, 86% and
+87% reference power, consistent with the prediction. All three comparisons
+met the proposed precision limits in every reference effect study. Power
+under adverse assumptions was 29%, 83% and 73%. The loss of C3 power
+adds a second concern alongside C1. Seven of 100 adverse null studies had
+at least one false rejection. The Wilson interval was 3.4% to 13.7%.
+The trial-paced mean was 201.0 person-hours. The heavier mean was 588.5.
+Aggregate digest `9958fa22b4b624f2823bff56e945ff5f45ca40e0ab4ecb25bdd19357c7a90b52`.
+
+Use the [5,600-text option for conditional budgeting](../docs/stages/05-f3-design.md).
+Neither screen establishes a statistical minimum. No automatic selection,
+source approval, F3 freeze or human assignment followed. Reproduce both
+with the [same calculator](../scripts/README.md#reproduce-the-f3-design-screen)
+and report generator `791867defa63606fa192e22090ac6b8cd2bdab79`.
 
 ## Before the run
 

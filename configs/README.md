@@ -9,6 +9,7 @@ The [runtime schemas](../src/sentbench/schemas.py) validate YAML files. Use file
 | `preprocessing/` | Reserved for external profiles. Current profiles are inline in model manifests. |
 | `training/` | Reserved for adaptation recipes in Stage 7 |
 | `experiments/` | References to one dataset, one or more compatible models, and inference and scoring settings |
+| `simulations/` | [F3 joint precision scenarios](simulations/stage5-f3.yaml) and [two-reader workload assumptions](simulations/capacity-f3.yaml) |
 
 ## Register an experiment
 

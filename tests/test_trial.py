@@ -9,7 +9,14 @@ from typer.testing import CliRunner
 from sentbench import trial_ai, trial_provisional
 from sentbench.artifacts import digest
 from sentbench.cli import app
-from sentbench.trial import DESIGN, GUIDE_REVISION, GUIDE_SHA256, ROOT, analyze_trial
+from sentbench.trial import (
+    DESIGN,
+    GUIDE_REVISION,
+    GUIDE_SHA256,
+    ROOT,
+    analyze_trial,
+    verify_trial_review,
+)
 
 OUTPUT = ROOT / "analysis"
 A = ROOT / "jawaban-P05a-A.json"
@@ -288,6 +295,15 @@ def test_provisional_refuses_invalid_inputs(provisional_inputs):
     assert not provisional_inputs.exists()
 
 
+@pytest.mark.parametrize("missing", [A, B])
+def test_missing_submission_blocks_both_reads(packets, missing, monkeypatch):
+    missing.unlink()
+    monkeypatch.setattr(Path, "read_bytes", lambda path: pytest.fail(f"Opened {path}"))
+    with pytest.raises(ValueError, match="both final"):
+        analyze_trial()
+    assert not OUTPUT.exists()
+
+
 def test_aggregate_agreement_and_separate_adjudication(packets):
     originals = {p: p.read_bytes() for p in (A, B)}
     cli = CliRunner()
@@ -332,7 +348,11 @@ def test_aggregate_agreement_and_separate_adjudication(packets):
     path.write_text(json.dumps(cases))
     assert analyze_trial() == summary
     verified = cli.invoke(app, ["analyze-trial", "--verify"], catch_exceptions=False)
-    assert json.loads(verified.output)["unresolved"] == 15
+    result = json.loads(verified.output)
+    assert result["agreed_indeterminate"] == 14
+    assert result["adjudicated_indeterminate"] == 1
+    assert result["unresolved"] == 15
+    assert result["unresolved_rate"] == 15 / 60
     assert json.loads((OUTPUT / "summary.json").read_bytes()) == summary
     assert all(path.read_bytes() == raw for path, raw in originals.items())
     cases[0]["decision"]["label"] = "negative"
@@ -355,7 +375,76 @@ def test_all_neutral_does_not_invent_kappa_or_explicitness_agreement(packets):
     summary = analyze_trial()
     assert summary["cohen_kappa"] is None and summary["raw_agreement"] == 1
     assert summary["explicitness_both_polar"]["raw_agreement"] is None
+    assert summary["directions"]["A_negative"]["implicit_rate"] is None
     assert analyze_trial(verify=True)["adjudicated"] == 0
+    review = OUTPUT / "review.json"
+    review.write_text(
+        json.dumps(
+            dict(json.loads(review.read_bytes()), evidence_seconds=0, adjudication_seconds=0)
+        )
+    )
+    result = verify_trial_review()
+    assert result["implicit_inspected"] == 0
+    assert result["issues"]["event_only"] == {"count": 0, "rate": None}
+
+
+def test_evidence_review_includes_agreements_without_relabeling(packets):
+    b = json.loads(B.read_bytes())
+    for row in b["responses"]:
+        if row["id"] in {"trial-15", "trial-3"}:
+            row.update(explicitness="implicit", quotes=["Synthetic"], rationale="Private")
+    B.write_text(json.dumps(b))
+    with pytest.raises(ValueError, match="agreement first"):
+        analyze_trial(verify=True)
+    result = analyze_trial()
+    assert result["directions"] == {
+        "A_negative": {"count": 1, "rate": 1 / 60, "implicit": 0, "implicit_rate": 0},
+        "B_negative": {"count": 1, "rate": 1 / 60, "implicit": 1, "implicit_rate": 1},
+    }
+    path = OUTPUT / "review.json"
+    review = json.loads(path.read_bytes())
+    assert review["implicit"] == {"A": {"trial-2": None}, "B": {"trial-3": None, "trial-15": None}}
+    assert review["explicitness_notes"] == {"trial-2": None, "trial-3": None}
+    with pytest.raises(ValueError, match="Verify human adjudication"):
+        verify_trial_review()
+    worksheet = OUTPUT / "adjudication.json"
+    cases = json.loads(worksheet.read_bytes())
+    assert all(c["id"] not in review["explicitness_notes"] for c in cases)
+    for case in cases:
+        case["decision"] = dict(judgment("neutral"), quotes=["Synthetic"], rationale="Test")
+    worksheet.write_text(json.dumps(cases))
+    analyze_trial(verify=True)
+    sealed = (OUTPUT / "adjudicated.json").read_bytes()
+    with pytest.raises(ValueError, match="Complete the evidence"):
+        verify_trial_review()
+    review.update(evidence_seconds=120, adjudication_seconds=90)
+    review["explicitness_notes"] = dict.fromkeys(review["explicitness_notes"], "Private note")
+    review["implicit"]["B"] = {"trial-15": [], "trial-3": ["event_only", "weak_rationale"]}
+    review["implicit"]["A"] = {}
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="original paired"):
+        verify_trial_review()
+    review["implicit"]["A"]["trial-2"] = ["event_only", "event_only"]
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="repeat"):
+        verify_trial_review()
+    assert not (OUTPUT / "reviewed.json").exists()
+    review["implicit"]["A"]["trial-2"] = ["event_only"]
+    path.write_text(json.dumps(review))
+    assert analyze_trial() == result
+    verified = CliRunner().invoke(app, ["verify-trial-review"], catch_exceptions=False)
+    assert verified.exit_code == 0
+    assert all(s not in verified.output for s in ("trial-", "Synthetic", "Private"))
+    report = json.loads(verified.output)
+    assert report["implicit_inspected"] == 3 and report["with_issues"] == 2
+    assert report["issues"]["event_only"] == {"count": 2, "rate": 2 / 3}
+    assert report["explicitness_disagreements_reviewed"] == 2
+    assert verify_trial_review() == report
+    assert (OUTPUT / "adjudicated.json").read_bytes() == sealed
+    review["explicitness_notes"]["trial-2"] = "Edited"
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="changed after verification"):
+        verify_trial_review()
 
 
 @pytest.mark.parametrize(

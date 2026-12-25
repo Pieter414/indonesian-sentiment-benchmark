@@ -137,6 +137,8 @@ def diagnostics(
     settings: ScoringSettings,
     partitions: Partitions,
     tags: dict[str, dict[str, str]],
+    *,
+    compare_slices=contrast,
 ) -> dict:
     """Compare canonical predictions on the same IDs under each compatible rule."""
     ids = {r.example_id for r in gold}
@@ -174,7 +176,7 @@ def diagnostics(
         if not partition.keys() <= ids or not set(partition.values()) <= {0, 1}:
             raise ValueError("Invalid marker partition")
         scores = {
-            rule: contrast(groups, partition, systems, labels, task, settings)
+            rule: compare_slices(groups, partition, systems, labels, task, settings)
             for rule, labels in rules.items()
         }
         for i, side in enumerate(("selected", "reference")):
