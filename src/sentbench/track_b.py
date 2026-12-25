@@ -286,17 +286,17 @@ def dispatch(plan, inputs, approval, hours):
 
 def completion(plan, inputs, *, create=False):
     spec = digest(plan)
-    auth = read(EXECUTION / "authorization.json")
+    budget_approval = read(EXECUTION / "authorization.json")
     timing = read(EXECUTION / "timing.json")
     times = timing["completed_seconds"]
     if (
-        auth != {"spec": spec, "hours": plan["budget"]["recommended_hours"]}
+        budget_approval != {"spec": spec, "hours": plan["budget"]["recommended_hours"]}
         or set(times) != {"0", "1"}
         or not 0
         < min(times.values())
         <= max(times.values())
         <= timing["elapsed"]
-        <= auth["hours"] * 1800
+        <= budget_approval["hours"] * 1800
     ):
         raise ValueError("Incomplete or over-budget execution")
     devices = {"B00": "cpu", "B01": "cpu"}
