@@ -2,7 +2,7 @@
 
 [Freeze sequence](05-independent-benchmark.md#freeze-sequence) · [Permissions](05-source-eligibility.md) · [Capacity](../../scripts/README.md#assess-staffing-and-precision-together)
 
-**Status: synthetic verification only.** F2–F5 remain open. The commands prepare evidence for a coordinator. They cannot grant permission, establish reviewer independence, decide whether masking preserves meaning, or approve a freeze. Keep the [guide trial](../../scripts/README.md#stage-5-guide-trial-analysis) and writing rehearsal separate.
+**Fieldwork commands: synthetic verification only.** [F2 closed for Indonesian](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval). F3–F5 remain open. The commands prepare evidence for a coordinator. They cannot grant permission, establish reviewer independence, decide whether masking preserves meaning, or approve a freeze. Keep the [guide trial](../../scripts/README.md#stage-5-guide-trial-analysis) and writing rehearsal separate.
 
 ## Rehearse without private material
 

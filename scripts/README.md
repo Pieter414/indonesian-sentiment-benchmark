@@ -629,6 +629,44 @@ uv run --locked --offline sentbench simulate-stage5 --config stage5-linked-smoke
 
 The smoke test checks wiring only. Selection requires a joint report covering the requested contrasts with null and effect scenarios, at least 2,000 replicates and 10,000 draws. For each budget, the planner reports zero-based design indices and the feasible option with the lowest worst-case mean hours across effort scenarios. `null` means no selection. Separate natural and diagnostic runs cannot establish joint feasibility. Inspect Monte Carlo uncertainty before making any decision.
 
+### Reproduce the F3 design screen
+
+The [P05f plan](../research/f3_plan.md) fixes three candidate designs,
+four joint scenarios and two workload projections. The
+[sampling report](../docs/stages/05-f3-design.md) explains the staffing
+assumptions. The commands use only synthetic arrays and recorded timing
+parameters. They never load the trial, test sets or models.
+
+Run from the repository root in the pinned environment. Use an approved
+CPU session for the full screen. The first command creates a fresh output
+directory. Keep the same shell for subsequent commands.
+
+```bash
+out=$(mktemp -d)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+uv run --offline --no-sync sentbench simulate-stage5 --config stage5-f3 > "$out/precision.json"
+uv run --offline --no-sync sentbench assess-capacity --config capacity-f3 < "$out/precision.json" > "$out/hours.json"
+uv run --offline --no-sync python scripts/stage5_report.py --capacity capacity-f3 < "$out/precision.json" > "$out/report.html"
+```
+
+The serial command uses the same `planning.simulate` call and independent
+`[generator_seed, design_index, scenario_index]` streams as the parallel
+screen. The [offline tables](../docs/stages/05-f3-precision.html) show
+Monte Carlo uncertainty. The capacity report includes hours by task,
+failed criteria, and example budgets. The example budgets are unconfirmed.
+The 100-replicate screen cannot select a design.
+
+For the [P05g follow-up](../research/experiment_log.md#p05g--lower-cost-reference-candidate--2026-12-22),
+repeat the commands in a fresh output directory with `--config stage5-f3-minimum`
+on `simulate-stage5` only. Keep `capacity-f3` for the workload and HTML.
+Compare the output with the [lower-cost tables](../docs/stages/05-f3-minimum.html).
+
+For a selection run, first record real capacity, authorized frames, support
+assumptions and approved targets. Version a new joint configuration with
+at least 2,000 studies per cell and 10,000 draws. Preserve the original
+screen. Review the least-cost result, uncertainty and actual role assignments
+before deciding whether to freeze F3.
+
 ## Stage 5 guide trial analysis
 
 Wait for both final exports. Follow the [F2 coordinator checklist](../docs/stages/05-f2-review.md) offline on the authorized coordinator device with the [original P05a manifest](../docs/stages/05-independent-benchmark.md#independent-guide-trial). This CPU-only check uses no models. Preserve the three original files together under `private/prep-p05a/`:

@@ -1,6 +1,6 @@
 # F2 coordinator checklist for the P05a guide trial
 
-**Preparation only, 2026-12-20.** Keep this page out of reviewer packets. The
+**[F2 closed for Indonesian on 2026-12-22](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval).** This checklist was prepared on 2026-12-20. Keep it out of reviewer packets. The
 [distributed Indonesian guide v0.1](05-annotation-id.md) governs the entire
 trial. The ambiguities below come from reading the guide. They are questions
 for the coordinator to investigate after submission. They supply no expected

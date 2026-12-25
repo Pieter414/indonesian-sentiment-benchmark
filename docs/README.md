@@ -4,13 +4,11 @@
 
 The benchmark asks whether the model you would choose on a familiar dataset is still the model you would choose on independent Indonesian comments. Nuansa is one of the released systems under study.
 
+For a short briefing, use `/status` in OpenCode or read the [current research checkpoint](../research/current.md). The [handoff guide](harness.md) explains the views and how to check the evidence.
+
 **[Stage 4 complete](stages/04-public-datasets.md).** The [four-source audit](../research/experiment_log.md#p04e--public02-verified--2026-12-16) and [private Track B supervision freeze](../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
-**[Stage 5 guide trial in progress](stages/05-independent-benchmark.md#independent-guide-trial).** The [first-pass workload estimate](../research/experiment_log.md#p05c--first-pass-workload-sensitivity--2026-12-19) uses one form timer. The final guide and allocation await independent review and capacity checks. See [natural acquisition](stages/05-natural-acquisition.md), [matched diagnostics](stages/05-diagnostic-construction.md) and [quality and sample size](stages/05-quality-statistics.md).
-
-The [F2 coordinator checklist](stages/05-f2-review.md) covers agreement,
-evidence review, adjudication and the guide decision. Keep it separate
-from the distributed handout. Wait for both final human exports.
+**[Stage 5 · F3 sampling design in progress](stages/05-f3-design.md).** The [guide trial closed on 2026-12-22](../research/experiment_log.md#p05a--f2-closeout--2026-12-22). The researcher approved Indonesian guide v0.1 and confirmed both annotators and adjudication. The [design comparison](stages/05-f3-design.md#what-the-simulations-found) identifies 5,600 submissions as a conditional planning target. Confirm available hours, a separate diagnostic writer, permissions and [precision requirements](stages/05-quality-statistics.md#choose-a-feasible-design) before setting sample sizes.
 
 **[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [ranked acquisition plan](stages/05-buyer-acquisition.md) covers buyer interactions and customer-service chats. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both Zenodo deposits.
 
@@ -70,7 +68,7 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Complete: CLI, validated manifests, prediction cache, and offline replay |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Complete: human review, three-classifier smoke runs and offline replay |
 | 1 | [4. Public datasets](stages/04-public-datasets.md) | Complete: verified official and controlled splits, frozen SmSA training and validation IDs |
-| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | [Provisional annotation protocol](stages/05-independent-benchmark.md#annotation-protocol-v01) and [Indonesian reviewer guide](stages/05-annotation-id.md) |
+| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | F2 complete: [Indonesian guide v0.1](stages/05-annotation-id.md) approved. F3 sampling design in progress. |
 | 1 | [6. Released systems](stages/06-released-systems.md) | Track A comparison |
 | 1 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | Track B comparison |
 | 2 | [8. Extended experiments](stages/08-extensions.md) | Transfer, robustness, and efficiency studies |

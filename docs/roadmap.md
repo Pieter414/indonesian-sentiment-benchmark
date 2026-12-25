@@ -22,7 +22,7 @@ Allow roughly 10–15 weeks for one primary researcher with annotator support an
 
 Start annotator recruitment and permission requests in Stage 1. Run Stages 4 and 5 in parallel. Stage 7 development runs can start once Stage 4 closes. Freeze both tracks' primary comparisons before inspecting either track's test results.
 
-Stage 5 has a [pre-result design](stages/05-independent-benchmark.md#pilot-sampling-plan). Review the trial before freezing the guide. Confirm source permissions and reviewer capacity, then [choose a feasible allocation](stages/05-quality-statistics.md#choose-a-feasible-design) before drawing the inventory. Verify independence against the four-source Stage 4 freeze. If support falls short, identify unavailable contrasts explicitly.
+Stage 5 is at **[F3, sampling design](stages/05-f3-design.md)**. [F2 closed for Indonesian on 2026-12-22](../research/decisions.md#2026-12-22--d21--indonesian-guide-approval). Confirm source permissions, a separate diagnostic writer and available hours, then [choose a feasible allocation](stages/05-quality-statistics.md#choose-a-feasible-design) under the [pre-result design](stages/05-independent-benchmark.md#pilot-sampling-plan) before drawing the inventory. Verify independence against the four-source Stage 4 freeze. If support falls short, identify unavailable contrasts explicitly.
 
 ## Release criteria
 

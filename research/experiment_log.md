@@ -290,6 +290,46 @@ of the sentiment worksheet. Tested with invented submissions only. Keep
 both human exports and the pre-adjudication results intact. Guide changes,
 any necessary fresh retest and the F2 decision remain pending.
 
+### P05a · F2 closeout · 2026-12-22
+
+Both final human exports validated against the original manifest and guide
+v0.1. The [offline analysis](../scripts/README.md#stage-5-guide-trial-analysis)
+at `71c41b42f3bba50563faac8229e71dce536fdc2e` (analyzer Git blob
+`9e747fa9e3f5e54df16c2009042474cca6298abf`) preserved all 60 paired
+judgments, including `indeterminate`, before adjudication. The researcher
+adjudicated disagreements with reviewer answers hidden until decisions
+were locked. The researcher knew the original trial expectations.
+
+Both verified worksheets reconciled with the original report: all label
+disagreements, implicit judgments including agreements, and differences in
+explicitness were covered. No issue code recurred across distinct scenarios
+and no evidence issue was flagged on matching labels. This check does not
+establish how often these issues occur in natural comments. The private
+analysis retains the agreement table, times, adjudication and evidence
+records. The provisional AI snapshot played no role in this decision.
+
+[D21](decisions.md#2026-12-22--d21--indonesian-guide-approval) records
+human approval and staffing. Keep trial examples and related scenarios
+outside the benchmark. Main-round hours and allocation remain open.
+
+### P05a · F3 staffing evidence · 2026-12-22
+
+After human verification, an offline exploratory comparison checked the two
+frozen AI exports against the adjudicated responses. The two judges agreed
+on nearly all items, including shared errors. Disagreement between the models
+failed to identify the human disagreements. A retrospective shortcut that
+skipped the second reader on three-way agreement depended on which human
+read first. The trial cannot establish the risk of that shortcut on natural
+comments. The researcher retained two independent human readings for F3.
+No projected AI savings enter the capacity model.
+
+The [workload configuration](../configs/simulations/capacity-f3.yaml) replaces
+the single-timer sensitivity calculation in P05c for planning. It uses
+the original two form timers and the separate evidence and adjudication
+timers. These describe the constructed guide trial. The evidence timer
+covers both implicit judgments and explicitness notes. Treat it as a rough
+lower-cost scenario and check the heavier assumptions separately.
+
 ## P05b · Public natural-source screen · 2026-12-16
 
 The [eligibility matrix](../docs/stages/05-source-eligibility.md) records a documentation review under [D15](decisions.md#2026-12-16--d15--stage-5-methodology) after Stage 4 closeout at `d080d83`. No source qualified for the C1 draw. The buyer-interaction deposits need evidence that they preserve individual exchanges. The product portion of the mixed-domain ASTE release explicitly derives from PRDECT-ID.
@@ -1366,6 +1406,74 @@ independently sampled three-class comments; C2 and C3 require matched,
 speaker-validated families. All three remain untested. Any confirmatory
 claim about the observed reversal or question intent needs a fresh
 authorized holdout, a prespecified comparison and independent judgments.
+
+## P05f · Joint sampling design screen · 2026-12-22
+
+The [pre-run plan](f3_plan.md) has Git blob
+`ee30faa2794f12d0b18348c0a1158d6ac1aaf69a`. It records the predictions,
+alternatives, design grid, precision screens, workload assumptions, seeds
+and input revisions. The guide trial contributes timing and effort inputs
+only. No participant budget or annotation inventory has been approved.
+
+**Workload check.** The trial-paced estimates for the three options are
+36.9, 252.1 and 530.7 person-hours. The [hours by role](../docs/stages/05-f3-design.md#hours-to-confirm)
+include an independent writer. Each mean in both workload scenarios was
+within 0.1 person-hour of its analytical expectation, computed by replacing
+the two binomial counts with `2T × evidence_fraction` and
+`T × adjudication_fraction` for `T` submissions. The overhead assumptions
+still need field validation.
+
+**Joint screen.** All 12 cells completed with NumPy 2.5.5. The
+[bootstrap report](../docs/stages/05-f3-precision.html) covers 100 studies
+per cell with 10,000 group draws per study. The 600-text pilot had
+10%, 20% and 17% power in the reference effect scenario. The 5,600-text
+design had 97%, 94% and 94%, respectively. As predicted, C1 was sensitive
+to linked groups and losses. In the adverse scenario its power fell to 32%
+and only 1% achieved support with the target precision. The larger design
+raised adverse C1 power to 85% but produced six family-wise false rejections
+in 100 adverse null studies. The 95% Wilson interval of 2.8% to 12.5%
+includes the 5% target. No option cleared every screen. Aggregate digest
+`bda617bd280e05f2901927cdbad71a18e9502cfe292a862fa07ad67968fec642`
+from `assess-capacity`. No draw or protocol change.
+
+## P05g · Lower-cost reference candidate · 2026-12-22
+
+**Exploratory follow-up after P05f, before this run.** Can a smaller
+candidate approach 80% power under the reference assumptions? Use the
+5,600-text design's mean half-widths in `reference_effect` to size a
+single follow-up. With standard normal quantiles `z`, take the target
+half-width `h = z(.975) × effect / (z(1 − .05/6) + z(.80))`. This uses
+the strict first Holm cutoff for planning. Scale the current per-domain
+or scenario count by `(mean_half_width / h)²`. Round natural submissions
+up to the next multiple of 50 per domain. Take the larger C2/C3 scenario
+count and round up to tens. Keep one control per scenario. These operations
+yield 550 per domain, 240 attempts and 240 controls, or 4,430 submissions.
+
+Expect this option to meet the reference precision targets while remaining
+vulnerable to C1 under adverse assumptions. Discreteness, attrition or
+departures from square-root scaling could make it inadequate even under
+reference assumptions. Use the [follow-up config](../configs/simulations/stage5-f3-minimum.yaml)
+at Git blob `bfa06bd46cbf81b9cc3c4e100e49edf1864f521a`, generator seed
+`20261227`, four single-threaded CPU workers and a 15-minute limit.
+Keep P05f's four scenarios, middle support floors, bootstrap,
+replicate count, effort model and thresholds. No automatic selection or
+further tuning from this screen.
+
+**Result.** All four cells completed with NumPy 2.5.5. The
+[follow-up tables](../docs/stages/05-f3-minimum.html) show 88%, 86% and
+87% reference power, consistent with the prediction. All three comparisons
+met the proposed precision limits in every reference effect study. Power
+under adverse assumptions was 29%, 83% and 73%. The loss of C3 power
+adds a second concern alongside C1. Seven of 100 adverse null studies had
+at least one false rejection. The Wilson interval was 3.4% to 13.7%.
+The trial-paced mean was 201.0 person-hours. The heavier mean was 588.5.
+Aggregate digest `9958fa22b4b624f2823bff56e945ff5f45ca40e0ab4ecb25bdd19357c7a90b52`.
+
+Use the [5,600-text option for conditional budgeting](../docs/stages/05-f3-design.md).
+Neither screen establishes a statistical minimum. No automatic selection,
+source approval, F3 freeze or human assignment followed. Reproduce both
+with the [same calculator](../scripts/README.md#reproduce-the-f3-design-screen)
+and report generator `791867defa63606fa192e22090ac6b8cd2bdab79`.
 
 ## Before the run
 
