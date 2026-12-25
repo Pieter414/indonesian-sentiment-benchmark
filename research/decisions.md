@@ -139,6 +139,37 @@ separately. The roster grants no permission for inference, training or human
 review. Preserve `frozen01`, the four-source requirement, independent Stage 5
 annotation, C1–C3 and the primary endpoint in protocol v0.2.
 
+## 2026-12-22 · D21 · Indonesian guide approval
+
+The researcher approved the [Indonesian guide v0.1](../docs/stages/05-annotation-id.md)
+unchanged at `54beac125c6e4636eb92d5fd84e6802f6421f9d0`. This closes F2 for
+Indonesian under [D15](#2026-12-16--d15--stage-5-methodology). The researcher
+confirmed that both independent trial annotators are available for the main
+round. The researcher will continue as the separate adjudicator.
+
+The researcher judged the differences occasional and most explanations
+reasonable. The [verified trial](experiment_log.md#p05a--f2-closeout--2026-12-22)
+identified no recurring evidence issue requiring a rule change. Retain v0.1
+without a retest. Test any future change that could affect labeling or
+eligibility on fresh items before adoption. Exclude all trial families.
+
+F3 must establish hours, institutional and source permissions, independent
+diagnostic validation capacity, precision and allocation. Complete F4 before
+benchmark annotation. The decision leaves C1–C3 and their status unchanged.
+
+## 2026-12-22 · D22 · Two independent human readings for F3
+
+The researcher chose to budget two independent human judgments for every
+submission. The researcher will adjudicate disagreements. The
+[exploratory AI comparison](experiment_log.md#p05a--f3-staffing-evidence--2026-12-22)
+did not justify waiving the second reading. [D18](#2026-12-19--d18--provisional-p05a-labels-with-one-human-reviewer)
+remains confined to the trial. Keep model outputs out of sampling and
+review. Do not send private benchmark comments to external judges.
+
+The [P05f plan](f3_plan.md) compares candidate sizes under the existing
+protocol. Sample sizes, support floors, time commitments and permissions
+remain provisional. This decision preserves D21 and the C1–C3 family.
+
 ## Entry template
 
 ```text

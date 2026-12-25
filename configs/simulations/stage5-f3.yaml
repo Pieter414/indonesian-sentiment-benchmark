@@ -1,0 +1,21 @@
+name: stage5-f3
+generator_seed: 20261225
+replicates: 100
+draws: 10000
+# Rounded seconds per first reading from P05a. No trial labels enter the generator.
+seconds_per_review: [20.530267, 27.934333]
+half_width: [0.02, 0.05, 0.05]
+precision_probability: 0.90
+power: 0.80
+min_coverage: 0.90
+max_unsupported: 0.05
+max_invalid_draws: 0.05
+designs:
+  - {per_domain: 50, families: 50, controls: 50, min_families: 20, min_groups_per_domain: 8, min_class_rows: 10, min_class_groups: 5}
+  - {per_domain: 700, families: 300, controls: 300, min_families: 150, min_groups_per_domain: 100, min_class_rows: 200, min_class_groups: 50}
+  - {per_domain: 2400, families: 500, controls: 500, min_families: 250, min_groups_per_domain: 400, min_class_rows: 800, min_class_groups: 200}
+scenarios:
+  - {name: reference_null, effects: [0, 0, 0], rejection: 0.10, shared: 0.65, seed_spread: 0.03}
+  - {name: reference_effect, effects: [0.02, 0.05, 0.05], rejection: 0.10, shared: 0.65, seed_spread: 0.03}
+  - {name: adverse_null, effects: [0, 0, 0], rejection: 0.30, shared: 0.35, seed_spread: 0.05, cluster_size: 4, cross_domain_fraction: 0.10, class_mix: [0.70, 0.05, 0.25], losses: [0.10, 0.40, 0.20], accuracy: 0.60, recall: [0.8, 0.58, 0.65]}
+  - {name: adverse_effect, effects: [0.02, 0.05, 0.05], rejection: 0.30, shared: 0.35, seed_spread: 0.05, cluster_size: 4, cross_domain_fraction: 0.10, class_mix: [0.70, 0.05, 0.25], losses: [0.10, 0.40, 0.20], accuracy: 0.60, recall: [0.8, 0.58, 0.65]}
