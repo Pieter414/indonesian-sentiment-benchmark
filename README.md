@@ -21,6 +21,8 @@ Open `results/smoke/report.md`. The two toy classifiers and their probability av
 
 ## Project guide
 
+The [V2 proposal](docs/research/v2-roadmap.md) brings public Indonesian sentiment benchmarks together for four model comparisons. The [deferred V3 roadmap](docs/research/v3-roadmap.md) covers independent annotation, natural comments, and matched diagnostics.
+
 Open the [100-example reviewer](docs/stages/03-review.html) in a browser for offline annotation, or follow the [manual deployment guide](scripts/README.md#deploy-the-reviewer-manually).
 
 Start with the [documentation index](docs/README.md), the [nine-stage roadmap](docs/roadmap.md), or the [Stage 1 visualizer](docs/stages/01-progress.html).
