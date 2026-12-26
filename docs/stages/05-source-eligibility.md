@@ -2,7 +2,61 @@
 
 [Stage 5](05-independent-benchmark.md) · [Acquisition rules](05-natural-acquisition.md) · [Stage 4 closeout](../../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16)
 
-**2026-12-20 · Documentation review · C1 pending.** [D19](../../research/decisions.md#2026-12-20--d19--additional-source-review) records researcher approval to continue. No new source qualifies for the draw. The [ranked buyer and customer-service plan](05-buyer-acquisition.md) prioritizes Marketplace Comment because it reports individual text. The [request for the depositor](#documentation-request-for-the-depositor) also covers Live Commerce.
+**2026-12-26 · C1 pending.** The researcher confirmed [IGAR v3 authorization](../../research/decisions.md#2026-12-26--d24--igar-authorization-and-archive-verification). No source yet qualifies for the draw. The other leads and the [buyer acquisition plan](05-buyer-acquisition.md) remain on hold.
+
+## IGAR v3 review
+
+**Authorization complete per researcher. Sampling eligibility pending.** No further permission request is planned. The authorization documents and their scope stay private. The initial documentation review below used published methods and terms. The subsequent integrity check covered the supplied archive.
+
+**Integrity check, 2026-12-26.** The [publisher record](https://data.mendeley.com/public-api/datasets/7zryc6k76z?version=3) identifies DOI `10.17632/7zryc6k76z.3`. All five files matched the [version 3 manifest](https://data.mendeley.com/public-api/datasets/7zryc6k76z/files?folder_id=root&version=3). The check compared the complete set of file names and uncompressed sizes under one common parent. It streamed each ZIP member through `hashlib.file_digest(stream, "sha256")` and compared the result with `content_details.sha256_hash`. All ZIP CRC checks passed. No files were written to disk, no rows were parsed and no archive content was sent externally.
+
+| Question | Evidence checked on 2026-12-26 | What remains open |
+| --- | --- | --- |
+| What does the deposit permit? | The [DataCite record for 10.17632/7zryc6k76z.3](https://api.datacite.org/dois/10.17632/7zryc6k76z.3) lists open access and CC BY 4.0. [Section 2](https://creativecommons.org/licenses/by/4.0/legalcode.en) limits the grant to rights the licensor controls. | Preserve author credit, version, license link and changes. Apply the terms recorded for this revision to each proposed use. |
+| How were reviews obtained? | [Isnan and Pardamean, methods and Algorithm 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC13054429/) describe scraping six government apps on Google Play, newest first, Indonesian locale, without a rating filter. They report retrieval on 15 September 2025 and timestamps spanning 2012 to March 2023. | The prose specifies 100,000 reviews and the algorithm 200,000 with continuation. Clarify the effective limits, stopping rules, coverage by app, and gap between the last timestamp and retrieval. Locale alone cannot establish language. |
+| Can existing labels replace review? | The [paper](https://doi.org/10.1016/j.dib.2026.112708) describes labels based on star ratings and VADER labels based on English translations. | Neither measures independent human judgments of the Indonesian text. Exclude ratings and existing labels from sampling, model inputs and reviewer packets. Verify that original wording and punctuation survive. |
+| Can the study protect people and group related texts? | The authors report removing names, review IDs and replies. Free text can still disclose health or service details. Removal of IDs complicates grouping. | Ask how to link edits and repeated exports without identities. Document masking, restricted access, retention, withdrawal and deletion. Keep unresolved groups out of the draw. |
+| Could this establish generalization? | The source covers government apps. [Domain assignment](05-natural-acquisition.md#define-the-sampling-frame) depends on the subject of each eligible comment. | The deposit cannot establish five-domain coverage. Overlap with earlier benchmarks and model exposure remain unknown. Apply the [independence checks](#independence-against-the-four-source-freeze) only after authorization. |
+
+The [Google terms for Indonesia](https://policies.google.com/terms?hl=en&gl=ID) require permission or another lawful basis for use of others' content. The [Indonesian Play terms](https://play.google.com/intl/en_id/about/play-terms/index.html) restrict collection of personal data, including account names. These current terms alone cannot establish what governed collection in 2025. The authors' ethics statement covers their study.
+
+### Synthetic feasibility check
+
+On 2026-12-26 the [audit demonstration](05-igar-feasibility.md) passed
+[synthetic tests](../../tests/test_igar.py) for coverage by app and month,
+repeated wording, archive validation and replay. It did not parse IGAR rows.
+Before planning a real audit, verify which v3 files contain original reviews,
+the app and date fields, and any documented links between exports. Keep
+sampling eligibility and independence pending.
+
+### Request to the IGAR depositors
+
+Archived draft from before D24. Retain the methods questions for reference. No outreach is due.
+
+> **Subjek: Permohonan klarifikasi dokumentasi IGAR versi 3 untuk penelitian sentimen**
+>
+> Yth. Tim Peneliti IGAR,
+>
+> Kami sedang menilai kelayakan IGAR versi 3 (DOI 10.17632/7zryc6k76z.3) untuk penelitian sentimen dalam bahasa Indonesia. Mohon hanya mengirimkan tautan dokumentasi atau keterangan tertulis, tanpa berkas data, kutipan ulasan, atau identitas pengguna.
+>
+> 1. Apa dasar izin pengumpulan ulasan Google Play dan penggunaan ulang teks oleh peneliti lain? Apakah cakupannya mencakup penyimpanan terbatas, penyamaran identitas, pemeriksaan duplikasi, anotasi ulang oleh dua penilai dan satu penengah, evaluasi luring, serta pelaporan agregat? Apa ketentuan masa simpan dan penghapusan?
+> 2. Pengambilan dilakukan pada September 2025, tetapi rentang ulasan berakhir pada Maret 2023. Bagaimana rentang ini ditentukan? Berapa batas efektif per aplikasi, mengingat uraian metode menyebut 100.000 dan Algoritme 1 menyebut 200.000? Kapan pengambilan lanjutan dihentikan?
+> 3. Apakah ejaan, emoji, dan tanda baca asli dipertahankan? Bagaimana bahasa ulasan dipastikan? Apakah ada penyaringan atau perubahan teks sebelum rilis?
+> 4. Setelah ID ulasan dihapus, bagaimana kami dapat mengelompokkan revisi dan salinan ulasan yang sama tanpa mengidentifikasi pengguna?
+>
+> Terima kasih atas bantuannya.
+
+### Institutional review before access
+
+Archived scope summary. Check the private determination if a future use extends beyond the approved scope.
+
+> Kami mengusulkan penggunaan terbatas ulasan aplikasi pemerintah untuk menilai sentimen penulis. Teks dapat memuat informasi kesehatan atau layanan publik. Kami belum mengakses ulasan. Apakah diperlukan persetujuan etik atau peninjauan privasi sebelum akses? Mohon tetapkan dasar penggunaan, peran yang boleh mengakses teks, lokasi penyimpanan, prosedur penyamaran, masa simpan, penanganan penarikan dan penghapusan, serta batas pelaporan agregat. Kami tidak mengusulkan publikasi teks atau pengiriman teks ke layanan eksternal.
+
+Keep written responses in the private [revision register](05-natural-acquisition.md#screen-a-corpus-revision). Record each authority, evidence date, permitted operations, restrictions, retention deadline and next review. Missing or conflicting rights keep access on hold. Even documented permission only permits the specified work. A separate review must establish frame eligibility and staffing before sampling.
+
+## Five-domain coverage
+
+[D25](../../research/decisions.md#2026-12-26--d25--early-findings-for-the-blog) defers all five leads, including the IGAR review. The questions below apply when source work resumes.
 
 | C1 domain, in assignment order | Best lead for documentation follow-up | What would settle the first open question? |
 | --- | --- | --- |
@@ -67,7 +121,7 @@ Draft for the coordinator. No message has been sent.
 
 | Source and disposition | Reported origin and frame | Reannotation and privacy | Independence and prior use |
 | --- | --- | --- | --- |
-| [IGAR v3](https://api.datacite.org/dois/10.17632/7zryc6k76z.3), Isnan & Pardamean · **Pending** | [Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13054429/) report six government apps, Google Play, Indonesian locale, newest first, no rating filter. Retrieval on 15 Sep 2025, but reported reviews span 2012–Mar 2023. Confirm that window, retrieval limits, language and text preservation. | BY. Verify Play authority. Names, replies and review IDs removed. Request a defensible grouping method without identities. Free text may disclose health or public-service details. | Sentiment research corpus. The older window can intersect pretraining and public benchmark periods. No declared Stage 4 parent. Check other app compilations and review revisions. |
+| [IGAR v3](#igar-v3-review), Isnan & Pardamean · **Pending frame review** | [Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13054429/) report six government apps, Google Play, Indonesian locale, newest first, no rating filter. Retrieval on 15 Sep 2025, but reported reviews span 2012–Mar 2023. Confirm that window, retrieval limits, language and text preservation. | CC BY 4.0. Researcher confirmed authorization. Names, replies and review IDs removed. Establish grouping without identities. Free text may disclose health or public-service details. | Sentiment research corpus. The older window can intersect pretraining and public benchmark periods. No declared Stage 4 parent. Check other app compilations and review revisions. |
 | [Telegram reviews v2](https://api.datacite.org/dois/10.5281/zenodo.17556805), Sutanto et al. · **Pending** | Indonesian Google Play reviews across app versions, ratings and developer replies. Acquisition method, dates, filters and original punctuation unconfirmed. These are app reviews, not private messages. | BY. Play authority unresolved. Request a de-identified frame. Exclude usernames and developer replies from inputs. Protect times and mentions. | Check [v1](https://api.datacite.org/dois/10.5281/zenodo.16794513) as a related export and identify edits. No direct Stage 4 parent or checkpoint use established. |
 | [Multilabel mobile reviews](https://pmc.ncbi.nlm.nih.gov/articles/PMC10520292/) · **Ineligible for C1 as released** | The authors removed emoji and report translation during annotation. The documented final fields do not identify translated rows or restore those cues. | [BY-NC-ND, research only](04-extensions.md#units-and-use-restrictions). A separately authorized original frame would need fresh review. | Check common Play exports. The processed release remains a possible supplementary Stage 4 comparison. |
 | [E-wallet complaints](https://api.datacite.org/dois/10.5281/zenodo.20323824), Havenanda & Bilfaqih · **Ineligible** | Five Indonesian wallet apps, Python scraping from Play. Even the raw review frame covers only 1–3 stars. Reannotation cannot recover the missing ratings. | BY. Play authority unresolved. Financial details and timestamps remain sensitive. | Prior topic modeling with IndoBERT embeddings. Check for common Play exports if a distinct unfiltered revision emerges. No declared Stage 4 parent. |
@@ -116,7 +170,9 @@ The [verified audit](../../research/experiment_log.md#p04e--public02-verified--2
 
 ## Evidence needed next
 
-1. **Resolve the buyer unit first.** Request a dictionary and description of selection, message preservation, language, role and thread coverage for both deposits. Ask whether transaction questions and statements survive without relying on seller replies. Request documentation only.
+These checks are on hold while the early findings are under review.
+
+1. **Assess IGAR v3 coverage.** Resolve the collection window, effective retrieval limits and grouping of edits before proposing a sample. Record any unresolved limitations. Hold other outreach.
 2. **Record rights privately by revision.** For the leading sources, document the reviewer, evidence, institutional basis, restrictions and next review date. Confirm storage, de-identification, access by both independent annotators and the separate adjudicator, evaluation, aggregate reporting, withdrawal, deletion and retention. Keep text, excerpts, source links to individuals and correspondence private.
 3. **Keep F3 open.** Only authorized frames can proceed to private review. Withhold C1 if a domain, class, independence check or support requirement fails. Preserve equal domain weights. Set allocations only after [precision and capacity review](05-quality-statistics.md#choose-a-feasible-design).
 
