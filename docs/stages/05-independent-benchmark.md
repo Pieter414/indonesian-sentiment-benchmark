@@ -2,17 +2,17 @@
 
 [Previous: public datasets](04-public-datasets.md) · [Roadmap](../roadmap.md) · [Next: released systems](06-released-systems.md)
 
-**[F3 on hold](05-f3-design.md) · 2026-12-26.** No annotators are available. The researcher confirmed [IGAR authorization](../../research/decisions.md#2026-12-26--d24--igar-authorization-and-archive-verification). Sampling and annotation remain on hold.
+**[F3 sampling design in progress](05-f3-design.md).** [F1](../../research/decisions.md#2026-12-16--d15--stage-5-methodology) defines the methodology. Source approvals, available hours, sample sizes and benchmark inventory remain open.
 
-**F2 complete for Indonesian · 2026-12-22.** [D21](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval) freezes the [Indonesian reviewer guide v0.1](05-annotation-id.md) unchanged after the [verified trial](../../research/experiment_log.md#p05a--f2-closeout--2026-12-22). Keep the [coordinator checklist](05-f2-review.md) separate from the handout.
+**F2 complete for Indonesian · 2026-12-22.** [D21](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval) freezes the [Indonesian reviewer guide v0.1](05-annotation-id.md) unchanged after the [verified trial](../../research/experiment_log.md#p05a--f2-closeout--2026-12-22). Both annotators are available and the researcher continues as adjudicator. Keep the [coordinator checklist](05-f2-review.md) separate from the handout.
 
 ## Priorities after the public comparisons
 
-The [early findings blog](09-publication.md#early-findings-blog) takes priority while fieldwork is paused. [C1–C3](../research/hypotheses.md) remain the sole proposed confirmatory family. Keep public findings and construction notes out of reviewer packets.
+**Coordinator guidance, 2026-12-20.** The [joint review](09-publication.md#what-the-public-results-support) informs work order and quality checks. [C1–C3](../research/hypotheses.md) remain the sole proposed confirmatory family. Keep public findings and construction notes out of reviewer packets.
 
-1. **Deferred:** Keep [IGAR documentation questions](05-source-eligibility.md#igar-v3-review) and acquisition for the other domains on hold. No independent natural source has cleared the source screen.
-2. **When readers return:** Compare actual commitments for two readers and a separate adjudicator with the [natural component estimates](05-f3-design.md#if-only-the-two-readers-and-adjudicator-are-available). Exclude every trial family. Check independence against all four frozen public sources after authorization. Preserve random sampling within all five domains, including factual statements and questions. Never enrich the primary sample by punctuation, polarity or prediction. Withhold C1 if any domain, class or required support is missing.
-3. **When diagnostics resume:** Confirm a writer independent of both readers and the adjudicator. Budget both validation passes and genuine praise controls. The [writing rehearsal](../../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19) used `?` only for implicit complaints. Informal challenge texts also shortened more consistently than explicit complaints. Before prediction, check whether punctuation or length gives away the condition across registers. Record residual differences without imposing a punctuation quota. Require the same six validated cells for both interactions.
+1. **Confirm main-round capacity (F3).** Record the hours each annotator, the adjudicator and a separate diagnostic writer can commit over the same period. Check institutional coverage and independent diagnostic validator availability. Compare commitments with the [hours by role](05-f3-design.md#hours-to-confirm). Exclude every trial family.
+2. **Resolve C1 eligibility in parallel.** No independent natural source has cleared the [source screen](05-source-eligibility.md). Start with the [buyer-interaction documentation request](05-source-eligibility.md#documentation-request-for-the-depositor). Verify that verbatim buyer messages, roles and conversation keys survive. Require authorization before access and check independence against all four frozen public sources. Preserve random sampling within all five domains, including factual statements and questions. Never enrich the primary sample by punctuation, polarity or prediction. Withhold C1 if any domain, class or required support is missing.
+3. **Protect complete C2 and C3 families.** Budget both validation passes and genuine praise controls before optional reviews. The [writing rehearsal](../../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19) used `?` only for implicit complaints. Informal challenge texts also shortened more consistently than explicit complaints. Before prediction, check whether punctuation or length gives away the condition across registers. Record residual differences without imposing a punctuation quota. Require the same six validated cells for both interactions. Independently authorized diagnostics may proceed while C1 is pending.
 
 At F3, use [precision simulations](05-quality-statistics.md#plan-sample-size) and expected losses to choose feasible counts. Keep the [analysis rules](../research/protocol.md#planned-analysis): equal domain weights for C1, whole scenarios for C2 and C3, and Holm adjustment across all three contrasts. Complete F5 and F6 before either track predicts on the independent benchmark.
 
@@ -115,7 +115,7 @@ Keep source decisions, item losses and family losses in separate totals. Reconci
 | --- | --- | --- |
 | F1 · Methodology | [D15](../../research/decisions.md#2026-12-16--d15--stage-5-methodology), acquisition, construction, review, sizing and exclusion rules | Specified before trial analysis |
 | F2 · Annotation protocol | Both trial submissions, pre-adjudication report, adjudication, guide decision, necessary retest, frozen guide and qualified reviewers by language | Complete for Indonesian, [D21](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval) |
-| F3 · Sampling design | Authorized frames, support and precision requirements, allocation, capacity, seeds, reserve order rule, stopping limits and simulation record | On hold pending staffing and rights |
+| F3 · Sampling design | Authorized frames, support and precision requirements, allocation, capacity, seeds, reserve order rule, stopping limits and simulation record | In progress |
 | F4 · Inventory | Selected texts, controls, opaque IDs, source and family links, reserve use, packet orders and private fingerprints | Before benchmark annotation |
 | F5 · Gold benchmark | Original judgments, adjudications, validation, exclusions, support report, overlap checks and verified private fingerprints | Before any benchmark prediction |
 | F6 · Confirmatory evaluation | [Experimental protocol](../research/protocol.md#freeze-checklist), model revisions, training settings, seeds, comparisons and scoring rules for both tracks | Stages 6–7, before test results |
@@ -161,7 +161,7 @@ Validate both labels, naturalness, and the intended relation independently. Keep
 ## Completion checklist
 
 - [x] F1 methodology specified independently of annotation answers.
-- [x] F2 trial reviewed and Indonesian guide frozen.
+- [x] F2 trial reviewed, Indonesian guide frozen and benchmark reviewers confirmed.
 - [ ] F3 permissions, de-identification, precision, staffing and sampling decisions recorded.
 - [ ] F4 inventory verified, with trial families excluded and connected groups isolated.
 - [ ] F5 independent annotations, agreement, adjudication, exclusions and validated families reconciled. Private freeze verified against the Stage 4 reference and supervision IDs.

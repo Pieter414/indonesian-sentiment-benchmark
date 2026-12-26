@@ -33,13 +33,13 @@ On 2026-12-16 the researcher reported laboratory approval for the [60-comment gu
 
 | New annotation | Current capacity | Stage 5 decision |
 | --- | --- | --- |
-| Indonesian | [No annotators available as of 2026-12-26](../../research/decisions.md#2026-12-26--d23--phase-a-with-no-annotation-capacity) | Guide v0.1 approved. Pause all annotation, including rehearsals. |
+| Indonesian | Both independent annotators and the researcher as adjudicator are available for the main round | Guide v0.1 approved. Confirm each person's hours at F3. |
 | Indonesian–Javanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 | Indonesian–Sundanese | No confirmed reviewers | Defer new scored cases until independent review and adjudication are available. |
 
 Confirm coverage for each language in newly annotated material, including reannotated public comments. Existing NusaX translations follow the [public dataset audit](../stages/04-public-datasets.md).
 
-**[IGAR v3 authorization confirmed by the researcher](../../research/decisions.md#2026-12-26--d24--igar-authorization-and-archive-verification).** The [archive matches v3](../stages/05-source-eligibility.md#igar-v3-review). The sampling frame still needs review. New partner exports and platform samples remain deferred. Record the authorized use, collection window, retention period and redistribution terms privately.
+**No independent natural source is approved yet.** Screen [published corpus revisions](../stages/05-natural-acquisition.md#screen-a-corpus-revision) first. Verify written research and reannotation rights before obtaining comments. New partner exports or platform samples remain deferred. Record the authorized use, collection window, retention period and redistribution terms privately.
 
 Confirm institutional support for the benchmark round separately from trial approval. The [diagnostic validators and adjudicator](../stages/05-diagnostic-construction.md#validate-in-two-passes) must be independent of authorship. Confirm a separate writer and compare each participant's available hours against the [F3 workload projections](../stages/05-f3-design.md#hours-to-confirm).
 

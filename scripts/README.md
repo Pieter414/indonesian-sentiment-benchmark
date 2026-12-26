@@ -2,28 +2,6 @@
 
 Use this directory for thin entry points that reproduce audits, experiment grids, and report figures. Keep shared logic in [sentbench](../src/sentbench/).
 
-## Early findings blog
-
-Edit the [Markdown post](../research/public_blog.md). From the repository root, build the standalone page and chart, then check them without writing:
-
-```bash
-uv run scripts/build_public_blog.py
-uv run --offline scripts/build_public_blog.py --check
-```
-
-The script pins its Markdown and plotting dependencies. Use `--offline` for
-both commands once they are cached. It reads the post, [template](public_blog.html)
-and the existing [Track A](../research/track_a_v1_tables.md) and
-[Track B](../research/track_b_public_v1_tables.md) tables. It checks the reported
-scores, gaps, intervals, neutral counts and rates, and the direction of each
-IndoLEM seed gap. `--check` also compares the rendered files byte for byte.
-
-Open [the HTML](../research/public_blog.html) locally. The embedded chart needs
-no network connection. For a separate upload, the same chart is available as
-[PNG](../research/figures/neutral-choice.png) and [PDF](../research/figures/neutral-choice.pdf).
-Review the [publication conditions](../docs/stages/09-publication.md#early-findings-blog)
-before sharing.
-
 ## Deploy the reviewer manually
 
 For offline review, open [03-review.html](../docs/stages/03-review.html) directly in a browser. The single HTML file is also the complete application. To prepare a static site, run from the repository root:
@@ -572,10 +550,6 @@ The table renderer reads aggregate JSON only. Preserve the completed run,
 execution reservation, and original prediction files.
 
 ## Stage 5 coordinator workflow
-
-Run `uv run --locked --offline sentbench audit-igar --demo` for the
-[synthetic IGAR feasibility check](../docs/stages/05-igar-feasibility.md).
-It prints aggregate JSON and leaves source eligibility unchanged.
 
 Use the [offline fieldwork instructions](../docs/stages/05-fieldwork.md) for `sentbench stage5-schemas`, `sentbench stage5`, and the separate reviewer form. These commands do not analyze P05a, freeze gold, or run models.
 

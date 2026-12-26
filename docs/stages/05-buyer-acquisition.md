@@ -2,8 +2,6 @@
 
 [Source matrix](05-source-eligibility.md) · [Eligibility rules](05-natural-acquisition.md#screen-a-corpus-revision) · [D19 scope](../../research/decisions.md#2026-12-20--d19--additional-source-review)
 
-**On hold since 2026-12-26.** [D23](../../research/decisions.md#2026-12-26--d23--phase-a-with-no-annotation-capacity) defers outreach and acquisition for these domains.
-
 **2026-12-20. All ranked sources are pending.** No source reviewed here establishes
 both the right to use the messages for this study and a suitable sampling
 frame. This review covered catalog records, published methods, and terms.

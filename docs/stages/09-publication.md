@@ -4,42 +4,6 @@
 
 Use the [frozen protocol](../research/protocol.md) to decide which claims the evidence supports. Report uncertainty for model differences directly.
 
-## Early findings blog
-
-**Ready for author review · 26 December 2026.** [D25](../../research/decisions.md#2026-12-26--d25--early-findings-for-the-blog)
-prioritizes [What happens when a sentiment model can’t say “neutral”?](../../research/public_blog.md).
-Open the [standalone HTML](../../research/public_blog.html) locally for the chart and expandable methods.
-The [PNG](../../research/figures/neutral-choice.png) and [PDF](../../research/figures/neutral-choice.pdf)
-show the same mean scores. The example sentence and its scores are invented.
-
-| Claim | Evidence and limits |
-| --- | --- |
-| The two models changed order in every run on IndoLEM fold 0. | [Official seed gaps](../../research/track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert). The pair was selected after viewing ranks. Each interval covers one rule. |
-| IndoBERTweet said neutral more often, and more of its second choices matched binary labels. | [Neutral decisions](../../research/track_b_public_v1_tables.md#binary-label-space) pool three fits. Each model selected its own subset. No claim about human intent follows. |
-| The product reviews give no clear winner. | On full-corpus PRDECT-ID both gaps were smaller than the paired seed SD, even where the group interval excluded zero. |
-| An apparent reversal can be noise. | [Nuansa ensemble minus Large](../../research/track_a_v1_tables.md#ensemble-gaps) includes zero under forced choice. This earlier comparison informed Track B and used the same IndoLEM sentences. |
-
-The [offline build](../../scripts/README.md#early-findings-blog) checks the post against both aggregate reports.
-The [technical account](../../research/public_sensitivity.md#reproducibility-and-disclosure) records the original scripts, configurations, seeds and revisions.
-[Restricting answers has precedent](../research/literature/comparison.md). The contribution is the observed effect on model choice and a practical way to report both scores alongside the neutral rate.
-
-**Before posting:** Review the claims, credits and [permitted aggregate disclosures](04-public-datasets.md#research-use-evidence).
-If targeting a venue, check its prepublication policy. Only the post and approved chart are intended for the blog.
-No publication or broader repository release has been approved.
-
-## Public paper readiness
-
-**26 December 2026.** The [working manuscript](../../research/public_sensitivity.md) can stand alone as an exploratory analysis of scoring sensitivity. The paper and post use the existing public aggregates. Neither depends on IGAR or new annotation.
-
-| Review question | Decision |
-| --- | --- |
-| What can we report now? | Show the observed IndoLEM ordering under both rules, the PRDECT-ID counterexample and the inconclusive forced Track A gap. Include each paired interval and distinguish seed variation. |
-| What claim would exceed the evidence? | The selected pair cannot support a general winner or a formal test of the change across rules. Keep the original unrestricted result first. Omit claims about human intent, unseen comments and confirmation of C1–C3. |
-| What remains before submission? | Verify the full text of the [neutral-class precedent](https://doi.org/10.1109/ICIC60109.2023.10381911) and complete the [literature comparison](../research/literature/comparison.md). The abstract discusses handling neutral examples. Our question concerns decoding fixed predictions. A priority claim remains unsupported. |
-| What remains before public release of the manuscript? | Review claims, attribution and permitted aggregates. Replace repository-relative manuscript links with public links to the reviewed revision. The blog already uses public references. |
-
-The broader manuscript outline and Release 2 checklist below still depend on independent evidence. No new inference or human review is part of this draft.
-
 ## What the public results support
 
 **Proposed paper question, 2026-12-20:** When does the treatment of neutral predictions change which Indonesian sentiment model a benchmark favors?

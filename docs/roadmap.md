@@ -22,9 +22,7 @@ Allow roughly 10–15 weeks for one primary researcher with annotator support an
 
 Start annotator recruitment and permission requests in Stage 1. Run Stages 4 and 5 in parallel. Stage 7 development runs can start once Stage 4 closes. Freeze both tracks' primary comparisons before inspecting either track's test results.
 
-**Current order of work · 2026-12-26.** [D25](../research/decisions.md#2026-12-26--d25--early-findings-for-the-blog) prioritizes the [early findings blog](stages/09-publication.md#early-findings-blog) using completed public comparisons. Defer IGAR work and keep fieldwork paused at [F3](stages/05-f3-design.md). The post leaves the requirements for Releases 1 and 2 open.
-
-When staffing and permissions change, check independence against the four-source Stage 4 freeze. Reassess [precision and allocation](stages/05-quality-statistics.md#choose-a-feasible-design) under the [pre-result design](stages/05-independent-benchmark.md#pilot-sampling-plan) before drawing the inventory. Withhold unsupported contrasts.
+Stage 5 is at **[F3, sampling design](stages/05-f3-design.md)**. [F2 closed for Indonesian on 2026-12-22](../research/decisions.md#2026-12-22--d21--indonesian-guide-approval). Confirm source permissions, a separate diagnostic writer and available hours, then [choose a feasible allocation](stages/05-quality-statistics.md#choose-a-feasible-design) under the [pre-result design](stages/05-independent-benchmark.md#pilot-sampling-plan) before drawing the inventory. Verify independence against the four-source Stage 4 freeze. If support falls short, identify unavailable contrasts explicitly.
 
 ## Release criteria
 

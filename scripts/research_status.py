@@ -15,13 +15,9 @@ RECORDS = (
     "docs/stages/05-independent-benchmark.md",
     "docs/stages/05-f3-design.md",
     "docs/stages/05-source-eligibility.md",
-    "docs/stages/09-publication.md",
     "research/decisions.md",
     "research/experiment_log.md",
     "research/f3_plan.md",
-    "research/public_blog.md",
-    "research/track_a_v1_tables.md",
-    "research/track_b_public_v1_tables.md",
 )
 BRIEF = ("Question", "Progress", "Evidence", "Step back")
 VIEWS = {

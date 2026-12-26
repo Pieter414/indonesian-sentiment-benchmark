@@ -97,26 +97,15 @@ def test_invalid_checkpoint_fails_even_in_other_views(status, checkpoint, origin
         status.render(checkpoint.replace(original, replacement), RECORDS, "week", TODAY)
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "research/decisions.md",
-        "docs/stages/05-source-eligibility.md",
-        "docs/stages/09-publication.md",
-        "research/public_blog.md",
-        "research/track_a_v1_tables.md",
-        "research/track_b_public_v1_tables.md",
-    ],
-)
-def test_cli_withholds_stale_or_missing_records(tmp_path, status, checkpoint, name):
+def test_cli_withholds_stale_or_missing_records(tmp_path, status, checkpoint):
     root = tmp_path / "project"
     script = root / "scripts/research_status.py"
     script.parent.mkdir(parents=True)
     copyfile(status.__file__, script)
-    for source in status.RECORDS:
-        path = root / source
+    for name in status.RECORDS:
+        path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(RECORDS.get(source, "Synthetic record\n"))
+        path.write_text(RECORDS.get(name, "Synthetic record\n"))
 
     def invoke(*args):
         return subprocess.run(
@@ -136,11 +125,11 @@ def test_cli_withholds_stale_or_missing_records(tmp_path, status, checkpoint, na
     before = current.read_bytes()
     assert "Confirm hours." in invoke().stdout
     assert invoke("unknown").returncode == 2
-    record = root / name
+    record = root / "research/decisions.md"
     record.write_text("## D1 · Guide\nChanged in place\n")
     stale = invoke()
     assert stale.returncode == 1 and stale.stdout == ""
-    assert name in stale.stderr
+    assert "research/decisions.md" in stale.stderr
     record.unlink()
     missing = invoke("deep")
     assert missing.returncode == 1 and missing.stdout == ""

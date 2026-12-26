@@ -11,12 +11,9 @@ build/
 dist/
 
 # Credentials and private research artifacts
-.audit/
 .env
 .env.*
 data/
-/IGAR*.zip
-/IGAR*/
 private/
 checkpoints/
 predictions/

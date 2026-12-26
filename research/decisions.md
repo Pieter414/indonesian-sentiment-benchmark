@@ -170,55 +170,6 @@ The [P05f plan](f3_plan.md) compares candidate sizes under the existing
 protocol. Sample sizes, support floors, time commitments and permissions
 remain provisional. This decision preserves D21 and the C1–C3 family.
 
-## 2026-12-26 · D23 · Phase A with no annotation capacity
-
-The researcher reports that nobody is available to annotate now. Request
-**zero annotation hours**. This supersedes the availability reported in
-[D21](#2026-12-22--d21--indonesian-guide-approval). The approved guide
-and [D22](#2026-12-22--d22--two-independent-human-readings-for-f3) still apply.
-
-Phase A prioritizes the [IGAR v3 documentation review](../docs/stages/05-source-eligibility.md#igar-v3-review)
-for natural app reviews. Defer other source acquisition, scraping, new collection,
-diagnostic construction and optional human reviews. Keep writing from the
-[completed public comparisons](../docs/stages/09-publication.md#what-the-public-results-support).
-The public results and provisional sampling screens were known at this decision.
-
-This changes the order of work. The [confirmatory family](../docs/research/protocol.md#planned-analysis)
-still requires all five domains for C1 and validated scenarios for C2 and C3.
-IGAR alone cannot answer C1. Any separate app-only analysis needs its own
-proposal and approval. No source access, allocation, margins, freeze, new run
-or publication was approved. Revisit [F3](../docs/stages/05-f3-design.md)
-when staffing and permission evidence change.
-
-## 2026-12-26 · D24 · IGAR authorization and archive verification
-
-The researcher confirmed that dataset authorization is complete and supplied
-the IGAR archive. This updates the access status in [D23](#2026-12-26--d23--phase-a-with-no-annotation-capacity).
-The confirmation is researcher-reported. Keep the grant, institutional terms,
-permitted uses and retention conditions in the private revision register.
-No new permission request is planned.
-
-The [integrity check](../docs/stages/05-source-eligibility.md#igar-v3-review)
-matched all five files to the publisher's v3 manifest. No review text was
-parsed. File identity does not establish sampling coverage or independence.
-Keep IGAR out of the existing public results. C1 still requires five domains,
-and the two-reader requirement remains in force. No annotation, transfer,
-redistribution or experiment was requested.
-
-## 2026-12-26 · D25 · Early findings for the blog
-
-The researcher prioritized a personal blog post using the completed public
-results. This changes the order of work in [D23](#2026-12-26--d23--phase-a-with-no-annotation-capacity).
-Defer IGAR feasibility work and independent sampling. Preserve [D24](#2026-12-26--d24--igar-authorization-and-archive-verification)
-and the requirements for the independent benchmark.
-
-The [post](public_blog.md) describes the observed change in model order on
-IndoLEM fold 0, the small gaps on PRDECT-ID and the inconclusive Nuansa
-ensemble lead. Both tracks were known and the encoder pair was selected
-after inspection. Keep these findings exploratory. The [protocol](../docs/research/protocol.md#planned-analysis),
-C1–C3 and release criteria are unchanged. Preparing the post authorizes
-neither new experiments nor publication.
-
 ## Entry template
 
 ```text
