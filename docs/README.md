@@ -6,13 +6,15 @@ The benchmark asks whether the model you would choose on a familiar dataset is s
 
 For a short briefing, use `/status` in OpenCode or read the [current research checkpoint](../research/current.md). The [handoff guide](harness.md) explains the views and how to check the evidence.
 
+**[Early findings for the blog](stages/09-publication.md#early-findings-blog).** The [post](../research/public_blog.md) and [offline preview](../research/public_blog.html) are ready for author review. The two models switched places on IndoLEM fold 0. On PRDECT-ID both gaps were within training noise.
+
 **[Stage 4 complete](stages/04-public-datasets.md).** The [four-source audit](../research/experiment_log.md#p04e--public02-verified--2026-12-16) and [private Track B supervision freeze](../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. The [audit dashboard](stages/04-audit.html) opens with synthetic counts. [Release 0 closed on 2026-12-16](../research/experiment_log.md#release-0-closeout).
 
-**[Stage 5 · F3 sampling design in progress](stages/05-f3-design.md).** The [guide trial closed on 2026-12-22](../research/experiment_log.md#p05a--f2-closeout--2026-12-22). The researcher approved Indonesian guide v0.1 and confirmed both annotators and adjudication. The [design comparison](stages/05-f3-design.md#what-the-simulations-found) identifies 5,600 submissions as a conditional planning target. Confirm available hours, a separate diagnostic writer, permissions and [precision requirements](stages/05-quality-statistics.md#choose-a-feasible-design) before setting sample sizes.
+**[Stage 5 · F3 on hold](stages/05-f3-design.md).** No annotators are available. [D23](../research/decisions.md#2026-12-26--d23--phase-a-with-no-annotation-capacity) retains the approved guide and two independent readings. The earlier workload estimates remain provisional.
 
-**[Phase 5B source eligibility matrix](stages/05-source-eligibility.md).** No independent source is approved yet. The [ranked acquisition plan](stages/05-buyer-acquisition.md) covers buyer interactions and customer-service chats. The [Indonesian documentation request](stages/05-source-eligibility.md#documentation-request-for-the-depositor) covers both Zenodo deposits.
+**[IGAR v3 · deferred](stages/05-source-eligibility.md#igar-v3-review).** The researcher confirmed authorization. The archive matches the publisher's v3 checksums. Sampling coverage, grouping and independence remain unverified.
 
-**[C2 and C3 writing rehearsal](../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19).** Use the [Indonesian author worksheet](stages/05-diagnostic-author-id.md) for fresh scenarios. Keep it separate from reviewer packets. The rehearsal texts are excluded from evaluation.
+**[C2 and C3 writing rehearsal](../research/experiment_log.md#p05d--matched-diagnostic-rehearsal--2026-12-19).** Diagnostic construction is deferred. The rehearsal texts are excluded from evaluation.
 
 **[Reference benchmark v0 complete](../research/experiment_log.md#reference-v0--public-results--2026-12-19).** [Aggregate tables](../research/reference_v0_tables.md) cover the three classifiers, four public sources and both protocols. Pooled rankings were stable across protocols, but the highest macro-F1 changed hands in six NusaX languages. See the [analysis plan](../research/reference_v0.md) and [offline replay](../scripts/README.md#complete-reference-v0).
 
@@ -68,11 +70,11 @@ The [roadmap](roadmap.md) covers dependencies, timing, scope cuts, and release c
 | 0 | [2. Evaluation harness](stages/02-harness.md) | Complete: CLI, validated manifests, prediction cache, and offline replay |
 | 0 | [3. Correctness checks](stages/03-correctness.md) | Complete: human review, three-classifier smoke runs and offline replay |
 | 1 | [4. Public datasets](stages/04-public-datasets.md) | Complete: verified official and controlled splits, frozen SmSA training and validation IDs |
-| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | F2 complete: [Indonesian guide v0.1](stages/05-annotation-id.md) approved. F3 sampling design in progress. |
+| 1 | [5. Independent benchmark](stages/05-independent-benchmark.md) | F2 complete: [Indonesian guide v0.1](stages/05-annotation-id.md) approved. F3 on hold. |
 | 1 | [6. Released systems](stages/06-released-systems.md) | Track A comparison |
 | 1 | [7. Controlled adaptation](stages/07-controlled-adaptation.md) | Track B comparison |
 | 2 | [8. Extended experiments](stages/08-extensions.md) | Transfer, robustness, and efficiency studies |
-| 2 | [9. Analysis and publication](stages/09-publication.md) | Statistical analysis, reproducibility package, and paper |
+| 2 | [9. Analysis and publication](stages/09-publication.md) | [Blog post](../research/public_blog.md) ready for review. [Exploratory manuscript](../research/public_sensitivity.md) in progress. Independent claims pending. |
 
 ## Research records
 

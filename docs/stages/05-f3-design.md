@@ -2,13 +2,15 @@
 
 [Stage 5](05-independent-benchmark.md) · [Pre-run plan](../../research/f3_plan.md) · [Original screen](05-f3-precision.html) · [Lower-cost follow-up](05-f3-minimum.html) · [Reproduction](../../scripts/README.md#reproduce-the-f3-design-screen)
 
-**22 December 2026. F3 is open.** The researcher approved two independent
+**26 December 2026. F3 is on hold.** [D23](../../research/decisions.md#2026-12-26--d23--phase-a-with-no-annotation-capacity) sets the current annotation request to zero hours. No candidate fits, including the rehearsal. The [IGAR authorization and archive check](05-source-eligibility.md#igar-v3-review) leave this constraint unchanged. The estimates below describe the earlier screen.
+
+**22 December 2026.** The researcher approved two independent
 human readers and a separate adjudicator. Both readers judge every text.
 The [trial comparison](../../research/experiment_log.md#p05a--f3-staffing-evidence--2026-12-22)
 gave no defensible basis for replacing either reader with model votes.
 The trial and writing rehearsal contribute **zero benchmark items**.
 
-**Recommendation for budgeting: 5,600 submissions, conditional on source
+**Original budgeting estimate: 5,600 submissions, conditional on source
 quality and staff time.** This option is the smallest tested design that
 met the reference targets and kept both diagnostic power estimates above
 80% in the adverse scenario. Its natural-comment comparison was underpowered
@@ -17,7 +19,7 @@ in that scenario. Check the number of independent threads before committing.
 | Option | When to consider it |
 | --- | --- |
 | Minimum candidate: 4,430 | Lowest-cost option tested that cleared the reference point targets. It needs about 201 person-hours at trial pace. The uncertainty in diagnostic power still includes values below 80%. |
-| Recommended planning target: 5,600 | Budget about 252 person-hours if the authorized sources resemble the reference assumptions. Prioritize this option for a full precision study. |
+| Reference target: 5,600 | About 252 person-hours if the authorized sources resemble the reference assumptions. |
 | Expanded candidate: 15,500 | Consider only if the frame contains many linked comments and the team can cover about 531 person-hours. Check false-positive control first. |
 
 **No tested option qualifies for a confirmatory freeze yet.** The smaller
@@ -233,7 +235,7 @@ hours and review of the uncertainty. No scenario here authorizes sampling.
    readers can validate the required registers. If no writer is available,
    C2 and C3 stay pending. Record institutional approval separately.
 2. **Verify eligible sources.** The [five-domain source matrix](05-source-eligibility.md)
-   still has no cleared natural source. Obtain authorization before access.
+   records IGAR authorization. No frame has passed all eligibility checks.
    Screen group sizes, class support assumptions and expected losses using
    permitted, disjoint evidence. Independently authorized diagnostics can
    proceed through their own checks while C1 is pending.

@@ -2,7 +2,9 @@
 
 How well do Indonesian, Southeast Asian, and multilingual encoders handle real-world Indonesian sentiment? Which changes in domain, language style, and training data change their rankings?
 
-**[Stage 5 · F3 sampling design](docs/stages/05-f3-design.md).** The [Indonesian guide trial](research/experiment_log.md#p05a--f2-closeout--2026-12-22) is complete and v0.1 is approved. The Stage 4 four-source audit and [Track B supervision freeze](research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. Open the [dataset audit dashboard](docs/stages/04-audit.html) locally for a synthetic preview.
+**Early findings:** [What happens when a sentiment model can’t say “neutral”?](research/public_blog.md) · [Offline preview](research/public_blog.html) · [Evidence and limits](docs/stages/09-publication.md#early-findings-blog). On one Indonesian test split, changing the allowed answers reversed the order of two models in all three training runs. The product-review comparison was inconclusive.
+
+Independent annotation and IGAR work are on hold. The [Indonesian guide trial](research/experiment_log.md#p05a--f2-closeout--2026-12-22) is complete and v0.1 is approved. The Stage 4 four-source audit and [Track B supervision freeze](research/experiment_log.md#p04e--stage-4-closeout--2026-12-16) passed. Open the [dataset audit dashboard](docs/stages/04-audit.html) locally for a synthetic preview.
 
 ## Try the harness
 
