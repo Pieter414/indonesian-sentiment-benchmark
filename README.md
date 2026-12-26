@@ -19,6 +19,8 @@ Open `results/smoke/report.md`. The two toy classifiers and their probability av
 
 ## Project guide
 
+The [V2 research roadmap](docs/research/v2-roadmap.md) maps the independent benchmark, public annotation audit, and additional datasets to proposed experiments and completion checks.
+
 Open the [100-example reviewer](docs/stages/03-review.html) in a browser for offline annotation, or follow the [manual deployment guide](scripts/README.md#deploy-the-reviewer-manually).
 
 Start with the [documentation index](docs/README.md), the [nine-stage roadmap](docs/roadmap.md), or the [Stage 1 visualizer](docs/stages/01-progress.html).
