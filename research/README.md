@@ -3,6 +3,7 @@
 The [documentation index](../docs/README.md) contains the plan. Use this directory for dated records of what changed and what the experiments showed.
 
 - [Current checkpoint](current.md): Resume with one next step and the decision that needs review. Follow the [handoff guide](../docs/harness.md) after material changes.
+- [Early findings blog](public_blog.md) · [Offline preview](public_blog.html) · [Working manuscript](public_sensitivity.md): How neutral decisions affect model choice. Check [publication readiness](../docs/stages/09-publication.md#early-findings-blog) before sharing.
 - [Lessons](lessons.md): Keep confirmed, reusable lessons and the checks that protect them.
 - [Decision log](decisions.md): Record protocol changes, their reasons, and what evidence was available.
 - [Experiment log](experiment_log.md): Record predictions before runs and attach results afterward.
