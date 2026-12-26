@@ -1,157 +1,87 @@
-# V2 research roadmap
+# V2 proposal: a centralized Indonesian sentiment benchmark
 
-Would we choose the same sentiment model on independent Indonesian comments as on familiar public benchmarks?
+**Question.** Which models perform best on each public benchmark, and when does the choice change with the dataset, scoring rule, or overlap policy?
 
-**Proposal · 2026-12-26.** V2 names the next experiments after the public V1 comparisons.
-The [nine-stage roadmap](../roadmap.md#release-criteria) still defines Releases 1 and 2.
-The [decision log](../../research/decisions.md) and [evaluation protocol](protocol.md) govern the study.
-This proposal grants no permission to access sources, annotate, run experiments, or publish.
+Build one catalog and a set of comparable score tables. A reader should be able to pick a task, see which models covered the same examples, and trace each score to its source.
+Report source-specific results. The suite cannot establish a universal winner or performance on fresh comments.
 
-## Where to resume
+**Design revision `public-v2-draft-1` · 2026-12-26.** This is a proposal, not an executable configuration or a run approval.
+V2 and [deferred V3](v3-roadmap.md) organize the work. The [release criteria](../roadmap.md#release-criteria), [protocol v0.2](protocol.md), and [decisions](../../research/decisions.md) retain their existing meaning.
+Completing the public suite alone leaves the independent release criteria open.
 
-The [public comparisons](../stages/09-publication.md#what-the-public-results-support) found that the scoring rule changed the order of IndoBERTweet and NusaBERT on IndoLEM fold 0.
-Both gaps on PRDECT-ID fell within training noise. The comparison was exploratory because the ranks informed the choice of models.
-These observations motivate two separate questions: how much did the scoring rule change the gap, and what would readers call neutral?
+## Evidence already available
 
-| Work | Evidence in hand | What remains open |
+The [Track A tables](../../research/track_a_v1_tables.md) and [Track B tables](../../research/track_b_public_v1_tables.md) cover four public sources under official and overlap-controlled conditions.
+On [IndoLEM fold 0](../../research/track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert), NusaBERT led under unrestricted output. IndoBERTweet led under forced polarity in all three seeds.
+Both PRDECT-ID gaps were within seed noise. The pair was selected after inspecting ranks.
+The intervals describe individual gaps. They cannot supply an interval for the change between rules.
+
+## Catalog and frozen baselines
+
+Start with the [four-source freeze](../stages/04-public-datasets.md). Keep `public02`, `frozen01`, and the existing `public-v2` overlap policy unchanged.
+Use one catalog entry per source revision. Link mirrors, translations, and processed variants to their parent.
+
+| Source | Evaluation population | Label space and limit |
 | --- | --- | --- |
-| Public evaluation | [Four-source audit and supervision freeze](../../research/experiment_log.md#p04e--stage-4-closeout--2026-12-16), [Track A](../../research/track_a_v1_tables.md), and [Track B](../../research/track_b_public_v1_tables.md) | Estimate the change in the gap directly. The proposed independent review of public examples remains pending. |
-| Independent evaluation | [Indonesian guide v0.1 approved](../../research/decisions.md#2026-12-22--d21--indonesian-guide-approval) after the 60-comment trial | F3 remains open. No source has passed all sampling checks. No allocation is frozen. |
-| Additional datasets | [Candidate review](benchmark-expansion.md#candidate-datasets) and [synthetic adapters](../stages/04-extensions.md) | Each real import needs rights, task, and overlap checks. |
+| SmSA | IndoNLU test split | Three classes. Controlled training and validation remain separate. |
+| NusaX-Senti | Parallel test split, by language | Three classes. Keep translations linked to SmSA originals. Report pooled and equal-language summaries separately. |
+| IndoLEM | Fold 0 test only | Binary. The mixed Twitter and hotel sample cannot identify separate domain effects or a five-fold mean. |
+| PRDECT-ID | Full corpus in the evaluation role | Binary sentiment. The corpus has no designated unseen test split. |
 
-**Planning baseline, 26 December 2026.** The earlier guide trial established no commitment of hours for V2.
-With no annotators currently available, prioritize review of the early findings for the blog. Defer IGAR feasibility work, acquisition, human review, and diagnostic writing.
-When capacity changes, check the [independent benchmark requirements](#independent-benchmark) before assigning readers to the optional public audit.
-If fieldwork stays paused, limit conclusions to the public comparisons.
+For each source, retain the original valid partition and show its controlled counterpart separately.
+Compare models within track, task, population, language, and scoring rule. Never average unrelated tasks into a leaderboard.
 
-## Experiment matrix
-
-The IDs identify proposals. P0 covers the central questions, P1 covers targeted follow-ups, and P2 and P3 can wait.
-Priority does not confer approval. Only [C1, C2, and C3](hypotheses.md) belong to the proposed confirmatory family.
-
-| ID | Priority | Question and evidence required | Report |
-| --- | --- | --- | --- |
-| V2-E01 | P0 | How much does forced polarity change the model gap? Use verified V1 probabilities on identical binary examples. | Both gaps, their paired difference, and neutral rates. Exploratory. |
-| V2-E02 | P0 | How do readers interpret public examples? Requires the separate [blinded audit](#public-annotation-audit). | Original and reviewed judgments on matched rows, disagreement, and unresolved cases. Exploratory and optional. |
-| V2-E03 | P0 | Which systems transfer to [natural comments](#natural-comments)? Requires all five domains for C1. | Track A comparisons and Track B three-class macro-F1, including C1. |
-| V2-E04 | P0 | Which rankings change across compatible domains? Use the frozen natural sample. | Within-track scores, changes in paired gaps, and ranking uncertainty by domain. |
-| V2-E05 | P0 | Does informal wording amplify the sarcasm penalty? Requires [validated scenarios](#matched-diagnostics). | C2: change in the negative-recall penalty by register. |
-| V2-E06 | P0 | Does informal wording amplify the implicit complaint penalty? Use the same scenarios as E05. | C3: change in the negative-recall penalty by register. |
-| V2-E07 | P1 | Do rankings transfer to [additional public datasets](#additional-public-datasets)? | Separate results for each eligible source and task. |
-| V2-E08 | P1 | Does preprocessing explain a gap? Compare raw and documented inputs on matched rows. | Paired changes and an isolated emoji comparison where supported. |
-| V2-E09 | P1 | Does truncation explain a gap? Use each tokenizer's retained context. | Token counts, truncation rates, and scores on the shared untruncated subset. |
-| V2-E10 | P1 | Do gaps change on speaker-verified code-switching? | Separate Indonesian-English mixing, regional mixing, and translated NusaX results. |
-| V2-E11 | P2 | How much supervision does each encoder need? Requires shared nested training subsets and a new budget. | Learning curves with subset and training-seed variation. |
-| V2-E12 | P2 | What resources does each system use? Requires matched hardware and repeated measurements. | Latency, throughput, peak memory, and training cost. |
-| V2-E13 | P3 | How useful are frozen representations? Requires a separate Track C protocol. | Shared classifier results with fixed extraction and pooling rules. |
-
-Review [Stage 8](../stages/08-extensions.md) after Release 1. Drop extensions before cutting independent readings or overlap checks.
-
-## Public annotation audit
-
-**E01: scoring rules.** Keep official and controlled results separate. For IndoLEM fold 0 and PRDECT-ID, count neutral as a miss under the primary rule.
-For the sensitivity analysis, choose the higher positive or negative score from the same probabilities.
-Define the gap as the first model's macro-F1 minus the second's. Use the same model order throughout.
-
-- [ ] Freeze the pairs, populations, seeds, and scoring specification before replay. Verify saved probabilities, input identities, and coverage.
-- [ ] Compute `gap(forced polarity) - gap(unrestricted)` inside each shared group bootstrap draw. Keep seeds paired. Separate intervals for each gap cannot answer this question.
-- [ ] Report both gaps and the interval for their change. Call a reversal only when the order changes. A fresh compatible holdout is required for confirmation.
-
-**E02: human judgments.** Start with [IndoLEM](../stages/04-two-stage.md#optional-independent-review) only if both source components permit reviewer access and reannotation.
-The current review workflow covers Nuansa Base, Cardiff, and mdhugol. Reviewing the highlighted V1 pairs requires a separate comparison plan.
-
-- [ ] Document privacy clearance, two independent Indonesian readers, and a separate adjudicator. Freeze the group budget, sampling rule, seed, and marker definitions.
-- [ ] Draw one representative per sampled group. Include comments with and without `?`. Analyze question words separately. Never select by model output, disagreement, or error.
-- [ ] Hide original labels and predictions. Use the [question guide](../stages/04-question-review-id.md) to judge sentiment, communicative function, question form, and context separately.
-- [ ] Preserve both submissions. Report agreement by field and unweighted Cohen's kappa for sentiment before adjudication, including `indeterminate`. Report undefined statistics explicitly.
-- [ ] Lock reviewed judgments before replay. Cross-tabulate original labels against reviewed sentiment. Score each task on the same determinate rows and report unresolved cases separately.
-- [ ] Report marked and unmarked groups separately. A quota sample cannot establish population prevalence. Keep the original labels and the four-source freeze intact.
-
-A neutral request can expose a mismatch with binary labels. A negative complaint can expose missed sentiment. Missing context can leave the reading unresolved.
-Disagreement alone establishes neither an annotation error nor independent generalization.
-Later audits could examine mixed opinions in SmSA, contrast in PRDECT-ID, and sentiment preservation across linked NusaX translations.
-
-## Independent benchmark
-
-### Natural comments
-
-Use the [source eligibility matrix](../stages/05-source-eligibility.md) to assess these leads. Assign each comment to one domain by subject before sampling.
-
-| C1 domain | Candidate | Evidence still needed |
+| Track | Frozen roster and baseline | Reproduction record |
 | --- | --- | --- |
-| Delivery and customer service | Berrybenka or Compass | Original customer wording, authority to reuse it, and conversation grouping. |
-| Buyer interactions | Marketplace Comment, then KASKUS | Verbatim buyer turns, roles, channel, and thread or session keys. Seller replies alone are insufficient. |
-| App and service reviews | IGAR v3 | Coverage by app and date, preserved wording, links between edits or exports, privacy, and independence. |
-| Product reviews | Bittersweet by Najla v1 | Platform rights and the original filtering rules. |
-| General social media | Indonesia Lawyers Club v1 | Collection method, reply links, and permission to retain a private snapshot. |
+| A: released systems | A01 Nuansa Base is the reference for Large, their equal-weight ensemble, Cardiff, mdhugol, and Indonesian RoBERTa. Preserve documented preprocessing and exposure notes. | [Track A plan](../../research/track_a_v1.md), [reference suite](../../configs/benchmarks/reference-v0.yaml), and [run record](../../research/experiment_log.md#public-track-a-v1--2026-12-20) at `19e2b39`. Inference seed `42`. |
+| B: controlled adaptation | B01 word and character TF-IDF is the reference. Include B00 majority and all seven encoders: IndoBERT, IndoBERTweet, NusaBERT, XLM-R, ModernBERT, mmBERT, and SEA-LION ModernBERT. | [Track B plan](../../research/track_b_public_v1.md), [public config](../../configs/benchmarks/track-b-public.toml), and [run record](../../research/experiment_log.md#track-b-public-evaluation--results-2026-12-20) at `31b2722`. Controlled SmSA supervision, encoder seeds `13`, `37`, `71`, one fit per classical baseline. |
 
-The researcher confirmed IGAR authorization and the archive passed integrity checks. Sampling eligibility remains open.
-Keep ratings and translated VADER labels out of sampling, reviewer packets, and model inputs.
-An app-only study requires separate approval and cannot establish C1.
+### Adding public sources
 
-Before the draw, [check independence](../stages/05-natural-acquisition.md) against all four public sources, including rows outside the controlled splits.
-Exclude connected groups with prohibited or unresolved links. Draw randomly within each eligible domain.
-Retain factual statements and questions. Never enrich the sample by punctuation, polarity, rating, or model output.
-For C1, give each domain equal weight in the pooled confusion matrix and each row within a domain equal weight.
-Compute macro-F1 per seed, then average within each encoder. Subtract IndoBERTweet's mean from the equal mean of NusaBERT, mmBERT, and SEA-LION ModernBERT.
-Withhold C1 if a planned domain, gold class, required fit, or minimum support is missing.
+Use the [candidate review](benchmark-expansion.md#candidate-datasets) as the initial inventory. Record the search sources, terms, cutoff date, revisions, and reasons for inclusion, exclusion, or pending status.
+Search coverage beyond this inventory remains unknown. Claim coverage only for the cataloged revisions.
 
-### Matched diagnostics
+- Prioritize documented sentence-level polarity tasks. Indonglish needs reuse rights and original wording. ID-SMSA v3 needs target verification and one observation per original tweet. Keep finance separate.
+- Record how labels were obtained. Flag processed mobile reviews, rating-derived labels, and automatically assigned labels. Keep target-specific tasks and single-class challenges in separate supplementary tables. Preserve unavailable Nuansa inventories as unreplicated.
+- Before importing any candidate, verify permitted use, privacy, split origin, label mapping, and grouping. [Screen related examples](benchmark-expansion.md#duplicate-and-task-audit-against-the-four-frozen-sources) against all original partitions and candidates. Quarantine unresolved groups.
+- Add approved sources through separate evaluation-only manifests. Never expand the frozen training pool. The current [extension adapters](../stages/04-extensions.md) cover invented inputs only. Pending sources need no placeholder scores.
 
-An independent writer creates [six texts per scenario](../stages/05-diagnostic-construction.md): literal explicit complaints, sarcastic complaints, and implicit complaints in formal and informal Indonesian.
-Hold the event, target, facts, and stance fixed. Add genuine praise in both registers as separate controls.
+## Four proposed experiments
 
-- [ ] Lock blinded individual sentiment judgments first. Then have both readers independently validate naturalness, register, sarcasm, explicitness, and factual equivalence.
-- [ ] Check whether length or punctuation reveals the intended condition. Record residual differences and exclusions before prediction.
-- [ ] Require all six validated negative texts for both E05 and E06. Exclude the whole family if a cell fails. Report praise recall and negative predictions on praise separately.
+These are descriptive comparisons. The predictions below are exploratory because the V1 results are known.
+Define `gap` as the first model's macro-F1 minus the second's, in the same order throughout.
+For E2 through E4, focus on IndoBERTweet minus NusaBERT in Track B and the Nuansa ensemble minus Large in Track A. Report the complete roster in E1.
 
-For each challenge, calculate `penalty = recall(literal) - recall(challenge)` on negative examples.
-Compare `penalty(informal) - penalty(formal)` per seed and encoder. Average seeds first, then weight all seven Track B encoders equally.
-Withhold the affected contrast if any required model or seed is missing.
-Separately authorized diagnostics can proceed while C1 is pending. They cannot estimate how often these phenomena occur in natural comments.
-
-### Freeze checklist
-
-Track each collection separately in the [freeze sequence](../stages/05-independent-benchmark.md#freeze-sequence). Record the owner, date, revision, and predecessor at each step.
-
-- [x] **F1: methodology.** Define acquisition, construction, exclusion, and review rules.
-- [x] **F2: Indonesian guide.** Retain the approved guide. Exclude all guide, trial, and rehearsal families from evaluation.
-- [ ] **F3: capacity.** Confirm actual hours for [two independent human readers](../../research/decisions.md#2026-12-22--d22--two-independent-human-readings-for-f3) and a separate adjudicator. Diagnostics also need a writer outside those roles.
-- [ ] **F3: sampling design.** Verify eligible frames, institutional requirements, de-identification, group sizes, and expected losses. Justify margins and support floors. Check precision, power, and false positives before fixing counts, seeds, reserve order, and stopping limits.
-- [ ] **F4: inventory.** Verify private membership, group isolation, controls, fingerprints, and shuffled packets. Finish F3 and F4 before annotation. Never replace an item because of its judgment.
-- [ ] **F5: private gold.** Both readers independently judge each text without ratings, model outputs, or peer answers. Preserve original readings and [measure agreement](../stages/05-quality-statistics.md) before adjudicating disputes. Reconcile validation, exclusions, class counts, groups, and overlap. Keep unresolved cases outside the three-class score.
-- [ ] **F6: evaluation.** Freeze both tracks' comparisons, checkpoints, preprocessing, seeds, and analysis rules. Complete F5 and F6 before either track predicts on the independent collection.
-
-The [F3 screens](../stages/05-f3-design.md#what-the-simulations-found) tested provisional budgets. Even the 5,600-submission reference design lost C1 power under adverse assumptions.
-No design qualifies yet. If only the readers and adjudicator return, [reassess natural-only power](../stages/05-f3-design.md#if-only-the-two-readers-and-adjudicator-are-available) and leave C2 and C3 pending.
-
-## Additional public datasets
-
-Keep additions evaluation-only. Preserve `public02`, `frozen01`, the `public-v2` overlap policy, and controlled SmSA supervision.
-
-| Candidate | Intended use | Admission condition |
+| Experiment | Target and reference | Prediction and discriminating check |
 | --- | --- | --- |
-| Indonglish | Indonesian-English code-switching | Verify corpus and platform rights, original posts, actual mixing, and reviewer fluency. Link processed variants. |
-| ID-SMSA v3 | Separate finance comparison | Verify tweet reuse and the financial target. Score each original tweet once, link translations, and disclose removal of disagreements. |
-| Mobile app reviews | Supplementary app comparison | Check noncommercial terms, text processing, and emotion-based label definitions. Exclude the processed release from C1. |
-| `ecomm_sarcasm` | Negative recall if all retained examples are negative | Verify rights and membership. A count match supports reconstruction only. |
-| Nuansa historical sets and deadpan pairs | Published comparison or replication | Keep results author-reported until authorized inventories, labels, checkpoints, and scorers match. Require both pair members correct. |
-| Javanese-Indonesian mixed text and Karonese sentiment | Deferred regional extensions | Verify provenance, translation direction, labels, rights, and qualified speakers. |
+| **E1. Unified evaluation** | Report each system's macro-F1 and gap against its track baseline on each eligible split. | On SmSA, expect the ensemble to beat Base and IndoBERTweet to beat TF-IDF. Truncation could change the ordering. Compare full coverage with the common untruncated rows. A stable gap weakens that explanation. |
+| **E2. Ranking stability** | Compare unrounded ranks and `gap(PRDECT-ID) - gap(IndoLEM)` under the same unrestricted binary rule. Start with official populations. | Expect a smaller NusaBERT lead on PRDECT-ID. Class mix could explain the change. Compare within-class errors and, as a sensitivity check, recompute macro-F1 with equal gold-class weights on each source. Persistence weakens a class-mix-only account. |
+| **E3. Scoring sensitivity** | On identical binary examples and scores, compute `gap(forced polarity) - gap(unrestricted)` per source. Unrestricted output counts neutral as a miss. Forced output takes the higher polarity score. | Expect a positive shift for the encoder pair on IndoLEM. More neutral decisions alone need not help. Report neutral rates and correct versus wrong forced choices by gold class. A zero or negative shift challenges the prediction. |
+| **E4. Overlap sensitivity** | Hold fits and scoring fixed. Report `gap(controlled) - gap(official)` and the retained rows, source groups, and class counts for each source. | Expect wider intervals after heavy exclusions, especially on NusaX. A more homogeneous retained sample could offset the loss of groups. Check widths and class support. On shared rows, identical inputs, labels, and rules must reproduce the same scores. A mismatch blocks interpretation. |
 
-Apply the [source admission checks](benchmark-expansion.md#duplicate-and-task-audit-against-the-four-frozen-sources) to each revision:
+E2 and E4 compare different populations. A change in gap counts as a rank reversal only if the sign changes.
+Selection alone can move a score. E4 cannot establish the causal effect of training exposure.
+E3 isolates the scoring rule on the observed examples. It cannot explain human intent or establish annotation errors.
 
-- [ ] Record permitted uses, privacy controls, retention, task, label mapping, sampling unit, and version before import. Validate the adapter with invented fixtures.
-- [ ] Check exact and near duplicates against all four official families, other candidates, and excluded inventories. Link threads, translations, and derivatives. Quarantine unresolved groups.
-- [ ] Document supervision, prior evaluation, verified overlap, and unknown exposure separately. Freeze a private manifest and report retained classes, groups, and losses.
-- [ ] Verify complete predictions and reproduce the authorized aggregate report offline. Keep binary, three-class, target-specific, and single-class results separate.
+## Comparison and uncertainty
 
-## Evaluation and release checklist
+- Weight each eligible row equally within its population. Use fixed task labels and the [existing tie and missing-class rules](protocol.md#planned-analysis). Report coverage, support, confusion matrices, truncation, and failures. Withhold incomplete rankings and macro-F1 with a missing gold class.
+- Compute the metric per fit before averaging encoder seeds. Report each seed and the sample SD of paired seed gaps separately. With a single-fit baseline, hold that fit fixed. Use unrounded scores and equal ranks for ties.
+- For an authorized analysis, use 10,000 paired connected-group bootstrap draws with seed `20261215`. Recompute macro-F1, gaps, and changes inside each draw. Share draws across models, seeds, scoring rules, and linked translations.
+- Draw independent sources separately for E2. Preserve shared source links where present. For E4, draw entire linked groups from the union and apply each population's membership within the draw. Verify group alignment first. Never count overlapping protocols as replications.
+- Report descriptive 95% percentile intervals conditional on the fitted models, independent group counts, and invalid draws. If joint group contributions or support are unavailable, leave the interval unavailable. Separate aggregate intervals cannot recover paired uncertainty.
+- Treat gaps within measured seed variation or compatible with zero as noise. Sparse classes and wide intervals leave the comparison unresolved. A useful minimum difference and precision target for V2 remain **unset**. Make no equivalence or multiplicity-adjusted claims. Confirmation needs a prespecified comparison on fresh evidence.
 
-- [ ] Before each proposed run, record the prediction, competing explanation, configuration, seeds, and limits in the [experiment log](../../research/experiment_log.md). Obtain approval for that plan. Record results in a later revision.
-- [ ] Verify the six [Track A systems](../stages/06-released-systems.md) and the seven [Track B encoders and two baselines](../stages/07-controlled-adaptation.md). Reuse compatible frozen fits with final seeds `13`, `37`, and `71`. Keep the tracks separate.
-- [ ] Report class support, confusion matrices, per-class measures, failures, and truncation. Withhold complete rankings for incomplete coverage. Preserve unsupported contrasts as evidence gaps.
-- [ ] Follow the [analysis protocol](protocol.md#planned-analysis): 10,000 paired group bootstrap draws with seed `20261215`, whole scenarios for diagnostics, and 95% intervals. Report training-seed variation separately. Treat gaps below measured noise as indistinguishable.
-- [ ] Apply Holm correction at 0.05 across C1, C2, and C3 only. Use `p = 1` for unavailable tests solely for adjustment. Report each missing test and its reason.
-- [ ] For Release 1, verify the independent pilot, diagnostics, and both track reports. Keep public audit results separate from the primary endpoint.
-- [ ] For Release 2, address inadequate precision and reserve a fresh holdout for claims developed after seeing results. Complete the [publication checklist](../stages/09-publication.md#release-2-checklist), including prior work, limitations, and offline replay.
-- [ ] Review attribution and disclosure before sharing code, permitted manifests, the guide, aggregate tables, or private evaluation instructions. Keep raw text, identifiers, test splits, judgments, row-level predictions, and checkpoints private.
+## Resource ceiling and completion
+
+**Current ceiling:** documentation and approved aggregates only. Zero new data acquisitions, annotation hours, training runs, inference requests, evaluation jobs, retries, or GPU-hours.
+V1 allowances are spent. The V2 executable revision, search cutoff, additional eligible sources, and future compute budget remain **open**.
+Before any run, record the exact script, configuration revision, source and model versions, seeds, prediction, rival, and limits in the [experiment log](../../research/experiment_log.md).
+Require separate authorization. Stop on a mismatch, missing coverage, or budget exhaustion. Record deviations and results in a later revision.
+
+- [ ] Account for each candidate and document its label origin, allowed use, exposure, and relationship to other sources.
+- [ ] Link every E1 cell to its split, rule, track, fit, support, and reproducible aggregate. Separate verified V1 results from proposed additions.
+- [ ] Report E2 through E4 with counterexamples and uncertainty, or state precisely which comparison lacks evidence. Do not mark an unrun analysis complete.
+- [ ] Before release, verify offline replay against the [recorded procedures](../../scripts/README.md) and check attribution and permitted disclosures. Keep restricted text, identifiers, tests, predictions, and checkpoints private.
+
+New annotation, independent sampling, and matched scenarios belong to [V3](v3-roadmap.md). Additional training, efficiency studies, and Track C remain [optional extensions](../stages/08-extensions.md).
