@@ -65,6 +65,29 @@ def audit_public(
     typer.echo(folder(run) / "summary.json")
 
 
+@app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
+def audit_igar(
+    ctx: typer.Context,
+    demo: Annotated[
+        bool, typer.Option("--demo", help="Use only the built-in synthetic ZIP.")
+    ] = False,
+    run: Annotated[
+        str | None, typer.Option(help="Save or verify a named synthetic replay.")
+    ] = None,
+):
+    """Audit app coverage, dates and repeated wording on invented IGAR examples."""
+    from .datasets import igar
+
+    if not demo or ctx.args:
+        raise typer.BadParameter("Use --demo with optional --run. Real IGAR input is disabled.")
+    try:
+        report = igar.demo(run)
+    except ValueError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(json.dumps(report, indent=2, sort_keys=True, allow_nan=False))
+
+
 @app.command()
 def prepare_public(run: Annotated[str, typer.Option(help="New or existing preparation run.")]):
     """Prepare or replay only the three cached public01 sources, without a Track B freeze."""
