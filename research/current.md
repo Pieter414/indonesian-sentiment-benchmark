@@ -19,27 +19,27 @@ research/track_b_public_v1_tables.md fe92fcb580e52d53
 
 ## Question
 
-When does the treatment of neutral predictions change which Indonesian sentiment model a public benchmark favors?
+Would we pick a different Indonesian sentiment model if it had to answer positive or negative instead of neutral?
 
 ## Progress
 
-The [blog post](public_blog.md) and [chart](../docs/stages/09-publication.md#early-findings-blog) are ready for review. [D25](decisions.md#2026-12-26--d25--early-findings-for-the-blog) defers IGAR work and independent sampling.
+The [blog post](public_blog.md) and [chart](../docs/stages/09-publication.md#early-findings-blog) are ready for your review. [D25](decisions.md#2026-12-26--d25--early-findings-for-the-blog) puts IGAR work and independent sampling on hold.
 
 ## Evidence
 
-On [IndoLEM fold 0](track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert), NusaBERT led when neutral counted as a miss. IndoBERTweet led when forced to choose, in all three runs. Both PRDECT-ID gaps were within seed noise.
+On [IndoLEM fold 0](track_b_public_v1_tables.md#exploratory-binary-gaps-indobertweet-minus-nusabert), NusaBERT led when neutral counted as a mistake. IndoBERTweet led when the models had to choose positive or negative. The order flipped in all three training runs. On PRDECT-ID, both gaps fell within normal training variation. That comparison is inconclusive.
 
 ## Step back
 
-The pair was chosen after inspecting ranks. The useful lesson is to report the allowed answers and neutral rate alongside the score. A winner on new comments remains unknown.
+We chose this pair after seeing the rankings. The finding is exploratory. Report the allowed answers and how often each model chose neutral alongside its score. We still don't know which model would lead on new comments.
 
 ## Next step
 
-Review the [post](public_blog.md) for your personal blog, especially the example of how to report both scores.
+Check the example in the [post](public_blog.md). Can a reader tell which answers each score allows?
 
 ## Agent
 
-I can adapt the post to your site and recheck the figures against the existing aggregate tables.
+If you keep the example, I can adapt the post to your site and recheck the figures against the existing aggregate tables.
 
 ## Your review
 
@@ -47,22 +47,40 @@ Confirm the claims, attribution and permitted disclosures before posting. Check 
 
 ## Reflection
 
-The exploratory paper concerns scoring rules. The [Track A ensemble lead under forced polarity](track_a_v1_tables.md#ensemble-gaps) is sampling noise. The intervals describe individual gaps. They do not test the change across rules or establish generalization to independent comments.
+**Could this result depend on the sample?** Each interval describes the gap under one scoring rule. Neither measures how much the gap changes between rules. We can describe the ranking change on these sentences. A claim about new comments would need independent evidence.
 
-Preserve [two independent readings](decisions.md#2026-12-22--d22--two-independent-human-readings-for-f3). Neither star ratings nor translated VADER labels satisfy that requirement. Revisit [workload estimates](../docs/stages/05-f3-design.md#hours-to-confirm) only when staffing and permissions change.
+**Does the other comparison confirm the finding?** The [Track A ensemble lead under forced polarity](track_a_v1_tables.md#ensemble-gaps) falls within sampling noise. Both tracks used the same IndoLEM sentences. Counting them as two independent replications would overstate the evidence.
+
+**What would change the plan?** Revisit [workload estimates](../docs/stages/05-f3-design.md#hours-to-confirm) when staffing and permissions change. Preserve [two independent human readings](decisions.md#2026-12-22--d22--two-independent-human-readings-for-f3). Neither star ratings nor translated VADER labels satisfy that requirement.
 
 ## Open decisions
 
-- **Blog:** Author review and approval to post are pending. The [paper](../docs/stages/09-publication.md#public-paper-readiness) still needs a fuller prior-work check before submission.
-- **IGAR eligibility:** Authorization is confirmed by the researcher. The [sampling frame](../docs/stages/05-source-eligibility.md#igar-v3-review), grouping and independence remain unverified.
-- **Capacity:** No annotation now. Keep other acquisition and diagnostic construction deferred. The approved guide remains in force.
-- **Scientific scope:** C1–C3 remain unchanged. No allocation is frozen. Any app-only study needs separate approval. [F3 and F4](../docs/stages/05-independent-benchmark.md#freeze-sequence) must close before annotation.
+**Waiting on evidence or capacity**
+
+- **Paper:** The [prior-work check](../docs/stages/09-publication.md#public-paper-readiness) is incomplete. Submission remains on hold.
+- **IGAR:** Access is authorised. The [sampling frame](../docs/stages/05-source-eligibility.md#igar-v3-review), grouping and independence remain unverified.
+- **Annotation:** Staffing and [F3 and F4](../docs/stages/05-independent-benchmark.md#freeze-sequence) are pending. Acquisition and diagnostic construction remain deferred. The approved guide and C1–C3 stand. No allocation is frozen. An app-only study would need separate approval.
+
+### P1 · Do first · Review the blog's explanation of the ranking change
+
+**Does the [draft](public_blog.md) explain why the models changed places?** The [chart](../docs/stages/09-publication.md#early-findings-blog) shows two different scoring rules. Readers could mistake a lead under one rule for an overall win.
+
+- **A. Keep the example.** It shows how to report both scores in a short paragraph.
+- **B. Revise it.** A longer explanation could make the limits clearer.
+
+I recommend A if the example names both rules and explains why the result is exploratory. Otherwise, choose B. Publication still requires separate approval.
 
 ## Experiments
 
-- **Completed:** [Public Track A](experiment_log.md#public-track-a-v1--2026-12-20) and [public Track B](experiment_log.md#track-b-public-evaluation--results-2026-12-20). The independent comparison remains pending.
-- **Completed simulation:** [P05f](experiment_log.md#p05f--joint-sampling-design-screen--2026-12-22) screened allocations. The [exploratory P05g follow-up](experiment_log.md#p05g--lower-cost-reference-candidate--2026-12-22) met reference targets at 4,430 submissions but lost power for C1 and C3 under adverse assumptions.
-- **Blocked:** Independent sampling awaits staffing, eligible sources across five domains and a supported allocation. The IGAR archive check covered file integrity only. No new run was launched. Live server state is unknown.
+| Work | Last recorded state | What we learned |
+| --- | --- | --- |
+| [Track A: released models](experiment_log.md#public-track-a-v1--2026-12-20) | Completed, 20 Dec | The [ensemble lead](track_a_v1_tables.md#ensemble-gaps) under forced choice was within sampling noise. |
+| [Track B: adapted models](experiment_log.md#track-b-public-evaluation--results-2026-12-20) | Completed, 20 Dec | The scoring rule changed which model led on IndoLEM. |
+| [P05f](experiment_log.md#p05f--joint-sampling-design-screen--2026-12-22) | Simulated, 22 Dec | The screen narrowed the allocation options. No sample size was frozen. |
+| [P05g](experiment_log.md#p05g--lower-cost-reference-candidate--2026-12-22) | Simulated, 22 Dec | The exploratory design with 4,430 submissions met the reference targets. Under less favourable assumptions it was less likely to detect effects for C1 and C3. |
+| Independent sampling | Blocked | We need staff, eligible sources across five domains and a supported sample allocation. The IGAR check covered file integrity only. |
+
+No new run was launched. Live server state is unknown.
 
 ## Milestones
 

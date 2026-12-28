@@ -10,7 +10,7 @@ but leave the design open.”
 | --- | --- |
 | `/status` | Recover the question, evidence, bottleneck and next step. |
 | `/status deep` | Reconsider what the study can show and what would change the plan. |
-| `/status decisions` | Separate unresolved scientific choices from routine work. |
+| `/status decisions` | Compare choices and trade-offs, then use the prioritised checklist. |
 | `/status experiments` | Review recorded outcomes, uncertainty and blockers. |
 | `/status week` | See milestones over the last seven local calendar days, including today. |
 
@@ -23,6 +23,39 @@ the same briefing outside OpenCode, run from the repository root:
 ```sh
 uv run --offline --no-project python -B scripts/research_status.py
 ```
+
+Append `deep`, `decisions`, `experiments` or `week` to select a view. NLP's
+reader takes precedence over the global briefing. It checks the whole
+checkpoint before showing any view. A stale record withholds the briefing.
+The weekly view groups dated milestones by local day. An empty week reports
+the gap without carrying an old task into the week's results.
+
+### Write a decision for the checklist
+
+In `Open decisions`, put constraints, deferred work and pending evidence
+in plain text first. Give each actionable choice its own heading and a
+short explanation. For example, this fictional choice has two alternatives:
+
+```markdown
+### P1 · Do first · Choose how to review the draft
+
+**Which review comes first?** A claims review catches unsupported conclusions.
+A copy edit is faster. I recommend checking the claims before polishing the text.
+```
+
+Use a unique `P` number for a briefing choice or an existing `D` number
+for a recorded open decision. Use `Do first` for blockers, `Do next` for
+upcoming work and `Can wait` for optional choices. For multiple choices
+the reader shows a summary table in priority order. Within each priority,
+list prerequisites first. Each heading produces one unchecked item below
+the details. `Agent` supplies a separate offer of help. Say what choice
+or permission it depends on. The reader rejects saved checkboxes.
+Context alone creates no tasks. If records are incomplete, say what is
+missing. If all decisions are resolved, say so explicitly.
+
+Reply with the ID and your choice. Ticks and suggested replies never change
+the records or authorise a run. During an authorised handoff, record an
+actual decision in the decision log before removing it from the checklist.
 
 ## Choose how much to delegate
 
@@ -90,7 +123,9 @@ only reads. After a decision, result, blocker or stage change:
    from dated evidence. Flag unresolved conflicts to the researcher; never
    infer consent from silence or mark a proposed run complete.
 2. Edit `research/current.md` in place. Keep its headings, set `Reviewed:`
-   to the local review date, and keep the default view concise. Separate
+   to the local review date, and aim for 150 to 250 words in the default view.
+   Write the finding and its limits in plain language. Use `Reflection` to
+   explain an alternative and what would change the plan. Separate
    observed results from planning estimates. Include any recorded running,
    failed, blocked or proposed experiments. Add dated `- YYYY-MM-DD · …`
    lines under Milestones. Retain at least the current week, pruning older

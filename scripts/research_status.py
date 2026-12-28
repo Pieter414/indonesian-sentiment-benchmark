@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import re
 import sys
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -23,15 +24,26 @@ RECORDS = (
     "research/track_a_v1_tables.md",
     "research/track_b_public_v1_tables.md",
 )
-BRIEF = ("Question", "Progress", "Evidence", "Step back")
 VIEWS = {
-    "brief": BRIEF,
-    "deep": (*BRIEF, "Reflection"),
-    "decisions": ("Open decisions",),
-    "experiments": ("Experiments",),
-    "week": ("Milestones", "Step back"),
+    "brief": "Project status",
+    "deep": "Are we heading in the right direction?",
+    "decisions": "Decisions needed",
+    "experiments": "Experiment overview",
+    "week": "Weekly research review",
 }
 HANDOFF = ("Next step", "Agent", "Your review")
+SECTIONS = {
+    "Question",
+    "Progress",
+    "Evidence",
+    "Step back",
+    "Reflection",
+    "Open decisions",
+    "Experiments",
+    "Milestones",
+    *HANDOFF,
+}
+PRIORITIES = ("Do first", "Do next", "Can wait")
 
 
 def read_record(root: Path, name: str) -> str:
@@ -75,6 +87,62 @@ def checked_links(text: str, records: dict[str, str]) -> str:
     return re.sub(r"\]\(([^)]+)\)", resolve, text)
 
 
+@dataclass(frozen=True)
+class Decision:
+    identifier: str
+    priority: str
+    action: str
+    details: str
+
+
+def read_decisions(text: str) -> tuple[str, list[Decision]]:
+    """Only explicit choice headings produce checkboxes. Keep other notes as context."""
+    context, *choices = re.split(r"^### ", text, flags=re.MULTILINE)
+    decisions = []
+    seen = set()
+    for choice in choices:
+        heading, _, body = choice.partition("\n")
+        match = re.fullmatch(r"([PD][1-9][0-9]*) · (.+?) · (\S.*)", heading)
+        if not match or match[2] not in PRIORITIES or not body.strip():
+            raise ValueError(f"Check the decision ID, priority, action and details: {heading}.")
+        identifier, priority, action = match.groups()
+        if identifier in seen:
+            raise ValueError(f"Duplicate open decision: {identifier}.")
+        seen.add(identifier)
+        decisions.append(Decision(identifier, priority, action.strip(), body.strip()))
+    decisions.sort(key=lambda item: PRIORITIES.index(item.priority))
+    return context.strip(), decisions
+
+
+def decision_brief(context: str, choices: list[Decision], sections: dict[str, str]) -> str:
+    count = len(choices)
+    noun = "decision" if count == 1 else "decisions"
+    blockers = sum(item.priority == "Do first" for item in choices)
+    output = [f"**{count} open {noun} · {blockers} blocking**"]
+    if count > 1:
+        rows = ["| ID | Priority | Decision |", "| --- | --- | --- |"]
+        for item in choices:
+            action = item.action.replace("|", r"\|")
+            rows.append(f"| {item.identifier} | {item.priority} | {action} |")
+        output.append("\n".join(rows))
+    for item in choices:
+        output.append(f"### {item.identifier} · {item.priority} · {item.action}\n\n{item.details}")
+    if context:
+        output.append(context)
+    output.append(f"**Your review:** {sections['Your review']}")
+    output.append("## Your to-do list")
+    for priority in PRIORITIES:
+        tasks = [f"- [ ] {c.identifier}: {c.action}" for c in choices if c.priority == priority]
+        if tasks:
+            output.append(f"**{priority}**\n\n" + "\n".join(tasks))
+    output.append(f"**Next step:** {sections['Next step']}")
+    output.append("## What I can help with afterwards")
+    output.append(f"- [ ] **Agent:** {sections['Agent']}")
+    reply = " · ".join(f"{item.identifier}: ___" for item in choices)
+    output.append(f"**Suggested reply:** `{reply}`")
+    return "\n\n".join(output)
+
+
 def render(checkpoint: str, records: dict[str, str], view: str, today: date) -> str:
     header, *parts = checkpoint.strip().split("\n## ")
     title, _, metadata = header.partition("\n")
@@ -91,29 +159,76 @@ def render(checkpoint: str, records: dict[str, str], view: str, today: date) -> 
         heading, _, body = part.partition("\n")
         if heading in sections or not body.strip():
             raise ValueError(f"Check the duplicate or empty section: {heading}.")
+        if re.search(r"^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[[ xX]\]", body, re.MULTILINE):
+            raise ValueError(f"Remove saved checkboxes from {heading}.")
         sections[heading] = checked_links(body.strip(), records)
-    required = set(HANDOFF).union(*VIEWS.values())
-    if sections.keys() != required:
+    if sections.keys() != SECTIONS:
         raise ValueError(
-            "Check checkpoint sections: " + ", ".join(sorted(required ^ sections.keys()))
+            "Check checkpoint sections: " + ", ".join(sorted(SECTIONS ^ sections.keys()))
         )
 
+    context, choices = read_decisions(sections["Open decisions"])
     start = today - timedelta(days=6)
-    recent = []
+    recent: dict[str, list[str]] = {}
     for line in sections["Milestones"].splitlines():
-        match = re.match(r"^- (\d{4}-\d{2}-\d{2}) · .+", line)
+        match = re.fullmatch(r"- (\d{4}-\d{2}-\d{2}) · (\S.*)", line)
         if not match or match[1] > reviewed[1]:
             raise ValueError("Review milestone dates and formatting in research/current.md.")
         if date.fromisoformat(match[1]) >= start:
-            recent.append(line)
-    sections["Milestones"] = "\n".join(recent) or "No milestones recorded in the last seven days."
-    output = [f"{title} · reviewed {reviewed[1]}"]
-    if view == "week":
+            recent.setdefault(match[1], []).append("- " + match[2])
+
+    output = [f"# {VIEWS[view]}", f"{title[2:]} · reviewed {reviewed[1]}"]
+    if view == "brief":
+        output.extend(
+            [
+                f"**Goal:** {sections['Question']}",
+                f"**In short:** {sections['Progress']}",
+                f"**What we learned:** {sections['Evidence']}",
+                f"**What needs attention:** {sections['Step back']}",
+            ]
+        )
+    elif view == "deep":
+        output.extend(
+            [
+                f"**Question:** {sections['Question']}",
+                f"**Where we stand:** {sections['Progress']}",
+                f"**What the evidence supports:** {sections['Evidence']}",
+                f"**What limits the conclusion:** {sections['Step back']}",
+                "## Assumptions worth questioning",
+                sections["Reflection"],
+            ]
+        )
+    elif view == "decisions":
+        if choices:
+            output.append(decision_brief(context, choices, sections))
+            return "\n\n".join(output)
+        output.append(context)
+    elif view == "experiments":
+        output.extend(
+            [
+                f"**Main finding:** {sections['Evidence']}",
+                "## Experiment history",
+                sections["Experiments"],
+                f"**What remains uncertain:** {sections['Step back']}",
+            ]
+        )
+    elif view == "week":
         output.append(f"{start} to {today} · recorded milestones")
-    for heading in (*VIEWS[view], *HANDOFF):
-        body = sections[heading]
-        separator = "\n" if body.startswith("- ") else " "
-        output.append(f"**{heading}:**{separator}{body}")
+        if date.fromisoformat(reviewed[1]) < today:
+            output.append(f"Coverage ends on {reviewed[1]}. Later changes are unknown.")
+        if not recent:
+            output.append("No milestones recorded in the last seven days.")
+            return "\n\n".join(output)
+        output.append("## What changed?")
+        for day, entries in sorted(recent.items(), reverse=True):
+            output.append(f"**{day}**\n\n" + "\n".join(entries))
+        output.append("## Carrying over")
+
+    for heading in HANDOFF:
+        if view == "week" and heading == "Next step":
+            output.append(f"- [ ] {sections[heading]}")
+        else:
+            output.append(f"**{heading}:** {sections[heading]}")
     return "\n\n".join(output)
 
 
